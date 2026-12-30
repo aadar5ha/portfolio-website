@@ -158,7 +158,7 @@
       {
         "id": "services",
         "title": "Career and Skills",
-        "intro": "What I do, and what I can help you with.",
+        "intro": null,
         "visible": true
       },
       {
@@ -170,13 +170,13 @@
       {
         "id": "credentials",
         "title": "Achievements and Certifications",
-        "intro": "A record of certificates, academic achievements and awards.",
+        "intro": null,
         "visible": true
       },
       {
         "id": "documents",
         "title": "Documentation",
-        "intro": "Papers kept on file, ready to read or download.",
+        "intro": null,
         "visible": true
       },
       {
