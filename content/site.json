@@ -134,8 +134,8 @@
   },
   "footer": {
     "handle": "@aadar5ha",
-    "since": 2026,
-    "tagline": "Developer working with Python and Django.",
+    "since": null,
+    "tagline": "Developer working with -------------",
     "rights": "All rights reserved.",
     "notice": "The design, map and artwork may not be copied or reused without permission."
   }
