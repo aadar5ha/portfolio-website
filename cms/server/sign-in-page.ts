@@ -6,7 +6,7 @@ const REASONS: Record<string, string> = {
   place: 'The dashboard is only available on the main website.',
 };
 /** Plain HTML with no scripts. Only the fixed sentences above can appear in it. */
-export const signInPage = (problem: string | null) => { const why = problem && Object.hasOwn(REASONS, problem) ? REASONS[problem] : ''; return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sign in</title><link rel="icon" href="/favicon.svg"><style>
+export const signInPage = (problem: string | null) => { const why = problem && Object.hasOwn(REASONS, problem) ? REASONS[problem] : ''; return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sign in</title><link rel="icon" href="/favicon.png"><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#efe8d8;color:#33311f;font:16px/1.55 Cabin,"Gill Sans","Segoe UI",sans-serif}
 main{width:min(400px,100%);background:#faf6ea;border:1px solid #d5ccb2;border-radius:14px;padding:36px 34px;position:relative;overflow:hidden}
 svg{position:absolute;right:-20px;top:-20px;width:220px;fill:none;stroke:#8a8c57;stroke-width:1.2;opacity:.35;pointer-events:none}h1{font-size:25px;line-height:1.2;margin:0 0 8px;font-weight:600}p{margin:0 0 22px;color:#5d5a43}
