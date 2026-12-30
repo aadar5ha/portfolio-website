@@ -31,7 +31,7 @@ function About({ head }: Props) {
       </div>
       <dl className="rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}{p.interests.length > 0 && <Row label="Interests"><Tags of={p.interests} /></Row>}</dl>
     </section>
-    {D.education.length > 0 && <section className="pane">
+    {D.education.length > 0 && <section className="pane" id="pane-education">
       <div className="head"><Prompt run="cat education.txt" note="my studies" /><h3>Education</h3></div>
       <ol className="timeline">{D.education.map((e) => {
         const years = e.status === 'ongoing' && e.startYear ? `${e.startYear} – ${e.endYear ? `${e.endYear} (expected)` : 'present'}` : span(e.startYear, e.endYear), where = joined(e.institution, e.location), when = joined(years, e.status === 'planned' ? 'Planned' : null);
@@ -60,7 +60,7 @@ function Experience({ head }: Props) {
     return <Job key={e.id} icon={e.icon} title={joined(e.role, e.organization)!} meta={e.status === 'goal' ? joined('Goal', e.location) : joined(kind, when, e.location)} text={e.description} />; })}</ul></section>;
 }
 
-/** Skills first, then what they were used for. With both, each part has its own heading; `head` belongs to the first. */
+/** Projects on one side, skills on the other, like the introduction and education in About me. `head` belongs to the first. */
 function SkillsAndProjects({ head }: Props) {
   if (!D.skills.length && !D.projects.length) return <Empty head={head}>Nothing here yet.</Empty>;
   const groups = skillGroups.map(([k, name]) => [name, D.skills.filter((s) => s.status === k)] as const).filter(([, l]) => l.length);
@@ -79,10 +79,12 @@ function SkillsAndProjects({ head }: Props) {
         {(p.github || p.demo) && <p className="links">{p.github && <Out href={p.github}>GitHub</Out>}{p.demo && <Out href={p.demo}>Live demo</Out>}</p>}
       </div>
     </li>); })}</ul>;
-  return <>
-    <section className="pane">{head}{groups.length > 0 ? groups.map(([name, l]) => <div className="skill-group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>) : projects}</section>
-    {groups.length > 0 && projects && <section className="pane below"><div className="head"><Prompt run="ls projects/" note="what I built" /><h3>Projects</h3></div>{projects}</section>}
-  </>;
+  const skills = groups.map(([name, l]) => <div className="skill-group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>);
+  if (!projects || !skills.length) return <section className="pane">{head}{projects || skills}</section>;
+  return <div className="panes">
+    <section className="pane" id="pane-projects">{head}{projects}</section>
+    <section className="pane" id="pane-skills"><div className="head"><Prompt run="ls skills/" note="what I know" /><h3>Skills</h3></div>{skills}</section>
+  </div>;
 }
 
 function Credentials({ head }: Props) {

@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { useScrollMap } from '../hooks/useScrollMap';
 import { FLIGHT_MS, prefersReducedMotion } from '../hooks/useScrollMap';
 import { checkpoints, welcome } from '../data';
@@ -30,13 +30,12 @@ export function AtlasMap({ map, name, active, visited, onSelect, onExplore, hint
     return () => clearTimeout(t);
   }, [active]);
   const focus = active === null ? hover : arrived;
-  const [drawn, setDrawn] = useState(prefersReducedMotion), [intro] = useState(!drawn);
-  useEffect(() => { const t = setTimeout(() => setDrawn(true), 3400); return () => clearTimeout(t); }, []);
+  const controls = useRef<HTMLDivElement>(null);
   /** The buttons over the map ride up as the footer comes into view. */
   useEffect(() => api.subscribe(() => {
     const f = frame.current; if (!f) return;
     const foot = f.querySelector<HTMLElement>('.footer')!.offsetHeight, left = f.scrollHeight - f.clientHeight - f.scrollTop;
-    f.parentElement!.style.setProperty('--foot', `${Math.max(0, Math.round(foot - left))}px`);
+    controls.current!.style.translate = `0 ${-Math.max(0, Math.round(foot - left))}px`;
   }), [api, frame]);
   /** The invitation brings the first island to the middle and lights it up. */
   const begin = () => { api.flyTo(markerAt(layout, 0), 0.5, 0.5); document.getElementById('checkpoint-1')!.focus({ preventScroll: true }); setHover(0); onExplore(); };
@@ -54,10 +53,10 @@ export function AtlasMap({ map, name, active, visited, onSelect, onExplore, hint
               <svg key={c.id} className={`island biome-${ISLANDS[i].biome}`} aria-hidden="true" viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} style={{ left: p.x + (b.x - cx) * p.s, top: p.y + (b.y - cy) * p.s, width: b.w * p.s, height: b.h * p.s }}
                 data-hot={focus === i || undefined}
                 onClick={() => onSelect(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(i)} onPointerLeave={() => setHover(null)}><Art index={i} id={c.id} /></svg>); })}
-            <svg className="sheet over" viewBox={over} aria-hidden="true"><Spans name={name} /><Route name={name} emphasis={focus} drawn={drawn} /><Clouds name={name} /></svg>
+            <svg className="sheet over" viewBox={over} aria-hidden="true"><Spans name={name} /><Route name={name} emphasis={focus} /><Clouds name={name} /></svg>
             {(welcome.greeting || welcome.summary || welcome.availability || welcome.invite) && <div className="welcome">{welcome.greeting && <h2>{welcome.greeting}</h2>}{welcome.summary && <p>{welcome.summary}</p>}{welcome.availability && <p className="open-to">{welcome.availability}</p>}{welcome.invite && <button type="button" className="invite" onClick={begin}>{welcome.invite} <span aria-hidden="true">↓</span></button>}</div>}
             <SkyToggle sky={sky} onToggle={onSky} place={layout.lamp} />
-            <ol id="checkpoints" className={intro ? 'intro' : ''}>
+            <ol id="checkpoints" className="intro">
               {checkpoints.map((c, i) => { const [x, y] = markerAt(layout, i); return (
                 <li key={c.id} style={{ left: x, top: y, animationDelay: `${0.3 + i * 0.5}s` }}>
                   <button type="button" id={`checkpoint-${i + 1}`} className="marker" aria-haspopup="dialog" aria-current={(active !== null && arrived === i) || undefined}
@@ -75,7 +74,7 @@ export function AtlasMap({ map, name, active, visited, onSelect, onExplore, hint
       </div>
       <div className="grain" aria-hidden="true" />
       <p className="hint" data-show={hint || undefined}>Scroll to follow the path. Choose an island to open it.</p>
-      <div className="controls" role="group" aria-label="Map controls">
+      <div ref={controls} className="controls" role="group" aria-label="Map controls">
         <button type="button" onClick={() => api.zoomBy(1.4)} aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></svg></button>
         <button type="button" onClick={() => api.zoomBy(1 / 1.4)} aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12" /></svg></button>
         <button type="button" onClick={api.reset} aria-label="Reset map position"><svg viewBox="0 0 20 20"><path d="M5 3h10M10 17V7M6 10.5L10 6.500l4 4" /></svg></button>

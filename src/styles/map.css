@@ -62,7 +62,6 @@
 .lm .wall-s { fill: #c4cbf0; } .lm .r1s { fill: #a82a72; } .lm .wall { fill: #edf1fc; } .lm .stone { fill: #ccd3ee; } .lm .wood { fill: #8a80c4; } .lm .r1 { fill: #e8479a; } .lm .r2 { fill: #7c5cf0; } .lm .leaf { fill: #3fc48c; } .lm .dark { fill: #2f2e66; stroke: none; }
 .lm .water, .lm .f2 { fill: #38c3f2; } .lm .gold, .lm .f3 { fill: #ffc83d; } .lm .f1 { fill: #f0386b; } .lm .f4 { fill: #3fc48c; } .lm [class^=f] { stroke-width: .7; }
 .lm .wheel { fill: #c9d0f5; stroke-width: 2; } .lm .thin { fill: none; stroke-width: .9; } .lm .thin.bold { stroke-width: 1.7; } .lm .ground { fill: none; }
-.lm .t1 { fill: #9fe37d; } .lm .t2 { fill: #ffd45e; } .lm .t3 { fill: #5fcf8d; }
 .viewpoint path { fill: #edf1fc; stroke: #25244f; stroke-width: 1.5; stroke-linejoin: round; } .viewpoint circle { fill: #25244f; }
 #compass .plate { fill: #eef2ff; opacity: .8; } #compass .ring { fill: none; stroke: #3f3f7c; stroke-width: 1; } #compass .thin { stroke: #3f3f7c; stroke-width: 1; }
 #compass .lt { fill: #edf1fc; stroke: #25244f; stroke-width: 1; stroke-linejoin: round; } #compass .dk { fill: #4a3fb0; stroke: #25244f; stroke-width: 1; stroke-linejoin: round; } #compass .n { fill: var(--red); }
@@ -82,9 +81,14 @@
 #route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #route .case { stroke: #edf1fc; stroke-width: 8; opacity: .8; }
 .dash { fill: none; stroke: var(--red); stroke-width: 4; stroke-dasharray: 11 8.5; stroke-linecap: butt !important; transition: opacity .35s; } .dash.dim { opacity: .5; }
-#route .reveal { stroke: #fff; stroke-width: 12; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .5s linear forwards; }
+.leg { animation: fade .5s backwards; }
 #route .trace { stroke: var(--red-dark); stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s var(--ease) forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* the network around the islands: scanner rings, circuit traces and addresses, quieter than the land */
+#signals { opacity: .62; } .ring { fill: none; stroke: var(--rim, #4a57c4); stroke-width: 1.5; stroke-dasharray: 38 4 10 4 1 3; } .ring.ticks { stroke-width: 7; stroke-dasharray: .35 4.65; opacity: .6; }
+.wire { fill: none; stroke: var(--rim, #4a57c4); stroke-width: 1.8; stroke-linejoin: round; } .tag { font: calc(17px * var(--t)) var(--mono); fill: var(--rim, #343c8c); } .bytes { font: calc(15px * var(--t)) var(--mono); fill: #5a63b8; opacity: .85; }
+.lock { fill: none; stroke: var(--rim, #6a24cf); stroke-width: 4; opacity: 0; transition: opacity .2s; } .island[data-hot] .lock { opacity: .9; }
 
 /* the welcome under the name; it keeps its size at every zoom, like the markers */
 .welcome { position: absolute; left: 30px; top: calc(26px - var(--room, 0px)); transform: scale(var(--inv)); transform-origin: 0 0; width: min(1100px, 64vw); font-size: clamp(17px, 1.3vw, 25px); text-wrap: balance; line-height: 1.45; color: var(--ink); }
@@ -120,7 +124,7 @@
 
 .hint { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; pointer-events: none; background: var(--plate); padding: 8px 16px; font-size: 15px; text-align: center; opacity: 0; transition: opacity .4s; white-space: nowrap; }
 .hint[data-show] { opacity: 1; }
-.controls { position: absolute; right: 22px; bottom: calc(16px + var(--foot, 0px)); display: grid; border-radius: 22px; background: var(--soft); }
+.controls { position: absolute; right: 22px; bottom: 16px; display: grid; border-radius: 22px; background: var(--soft); }
 .controls button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: background .2s; }
 .controls button:hover { background: var(--cream); } .controls button:focus-visible { outline-offset: -3px; }
 .controls svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
@@ -129,7 +133,7 @@
 @media (max-width: 899px) { .marker .name { padding: 4px 14px 7px; top: 46px; } .marker b { font-size: 31px; } }
 @media (max-width: 700px) {
   .marker .name { max-width: 184px; padding: 3px 10px 6px; top: 44px; } .marker b { font-size: 25px; line-height: 1; }
-  .viewport { scrollbar-width: none; } .controls { right: 8px; bottom: calc(10px + var(--foot, 0px)); grid-auto-flow: column; } .hint { left: 12px; right: 12px; translate: none; white-space: normal; bottom: 64px; padding: 7px 12px; font-size: 14px; }
+  .viewport { scrollbar-width: none; } .controls { right: 8px; bottom: 10px; grid-auto-flow: column; } .hint { left: 12px; right: 12px; translate: none; white-space: normal; bottom: 64px; padding: 7px 12px; font-size: 14px; }
 }
 .biome-alpine .mountains .body { fill: #e6ecfb; } .biome-alpine .mountains .shade { fill: #93a6dc; }
 /* Sagarmatha: the dark rock pyramid with its yellow band */
@@ -144,7 +148,7 @@
 .frame[data-open] .grain { display: none; } .frame[data-open] :is(.island, .glow, .coast, .dash, .marker .name, .marker .disc) { transition: none; } .frame[data-open] .island[data-hot] { scale: none; translate: none; }
 .frame[data-open] .bulb { animation-play-state: paused; }
 /* the map's own words step aside while a popup is being read; on phones the open island keeps its name above the sheet */
-.frame[data-open] :is(.welcome, .marker .name, .labels, .sky-name, .sky-note, .carving, .cue) { visibility: hidden; } .frame[data-open] .world.tall .marker[aria-current] .name { visibility: visible; }
+.frame[data-open] :is(.welcome, .marker .name, .labels, .tag, .bytes, .lock, .sky-name, .sky-note, .carving, .cue) { visibility: hidden; } .frame[data-open] .world.tall .marker[aria-current] .name { visibility: visible; }
 /* the note beside the sun and moon: left of it with an arrow, and on phones tucked in on the right */
 .sky-toggle .cue { position: absolute; right: 100%; top: 62%; display: flex; align-items: flex-end; gap: 6px; transform: scale(var(--inv)); transform-origin: 100% 0; font: italic 500 19px/1 var(--serif); letter-spacing: .03em; white-space: nowrap; color: var(--note); transition: color .2s; }
 .sky-toggle .cue br { display: none; } .sky-toggle .cue-arrow { position: static; flex: none; width: 38px; height: auto; margin-bottom: 7px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

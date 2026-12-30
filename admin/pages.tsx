@@ -6,7 +6,7 @@ import { useStore } from './store';
 import { Arrows, Confirm, Form, moved, Switch } from './ui';
 
 type Obj = Record<string, unknown> & { id: string; visible: boolean };
-export const go = (path: string) => { location.hash = `/${path}`; };
+const go = (path: string) => { location.hash = `/${path}`; };
 const list = (c: Content, k: CollectionKey) => c[k] as unknown as Obj[];
 const Head = ({ title, children }: { title: string; children?: React.ReactNode }) => <div className="head"><h1 tabIndex={-1}>{title}</h1>{children && <p>{children}</p>}</div>;
 
@@ -18,7 +18,7 @@ const STATUS: Record<Deployment['state'], [tone: string, title: string, text: st
   failed: ['bad', 'Deployment failed', 'Visitors still see the previous version.'],
   unknown: ['bad', 'Not confirmed', ''],
 };
-export function Status({ d }: { d: Deployment }) {
+function Status({ d }: { d: Deployment }) {
   const [tone, title, text] = STATUS[d.state];
   return <div className={`status ${tone}`} role="status"><i aria-hidden="true" /><div><strong>{title}</strong><p>{text} {d.detail}</p></div></div>;
 }

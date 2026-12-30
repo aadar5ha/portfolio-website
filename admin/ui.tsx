@@ -66,7 +66,7 @@ function Url({ field, value, set, id, describedby }: Input) {
 }
 
 /** One labelled input, chosen by the field's type in cms/schema.ts. */
-export function FieldInput({ field: f, value, set }: { field: Field; value: unknown; set: Set }) {
+function FieldInput({ field: f, value, set }: { field: Field; value: unknown; set: Set }) {
   const id = useId(), { content } = useStore(), [touched, setTouched] = useState(false), help = f.help ? `${id}h` : undefined, text = (value as string) ?? '';
   const p = { field: f, value, set, id, describedby: help };
   const wrong = f.required && !text ? 'This is needed before you can publish.' : f.type === 'url' && text && !goodUrl(text) ? 'Use a full address that starts with https://' : f.type === 'email' && text && !goodEmail(text) ? 'This is not a valid email address.' : null;

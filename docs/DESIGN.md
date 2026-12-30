@@ -11,6 +11,8 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 | Islands: shape, rivers, woods, peaks, place names | `ISLANDS` in `src/map/geography.ts`, then `npm run terrain` |
 | Where islands sit | `PLACED` in the same file, then `npm run terrain` |
 | Ground colours, and how layers are drawn | `src/styles/map.css`, `src/map/layers.tsx`, `src/map/Landmarks.tsx` |
+| Rings, circuit traces and addresses around the islands | `src/map/Signals.tsx`, colours under "the network" in `map.css` |
+| What slow devices leave out | `data-lite`: set in `src/main.tsx`, styled in `src/styles/night.css` |
 | Night theme | `src/styles/night.css`; the map's night colours follow the day colours |
 | Browser tab icon | `public/favicon.png` and `public/apple-touch-icon.png` |
 | The dashboard | `admin/admin.css` |

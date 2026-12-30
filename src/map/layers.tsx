@@ -4,6 +4,8 @@ import * as G from './geography';
 import { chartOf, SHOWN } from './shown';
 import { smoothPath } from './geometry';
 import { LandmarkArt } from './Landmarks';
+import { Signals } from './Signals';
+import { Trees } from './Trees';
 import type { Checkpoint } from '../../cms/schema';
 
 /* Every layer is its own component and its own SVG group. */
@@ -15,8 +17,6 @@ export const Defs = () => (
     {/* Peaks fade into the land at their feet instead of ending on a hard line. */}
     <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
     <mask id="feet" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#foot)" /></mask>
-    <g id="conifer"><ellipse className="cast" cx="5" cy="0" rx="9" ry="2.800" /><path className="trunk" d="M0 0V-4" /><path className="c" d="M0-21L-6.500-3.500C-3-2.500 3-2.500 6.500-3.500Z" /><path className="cs" d="M0-21L6.500-3.500C4.500-3 2.500-2.700 1-2.700Z" /></g>
-    <g id="broadleaf"><ellipse className="cast" cx="5" cy="0" rx="9" ry="2.800" /><path className="trunk" d="M0 0V-5" /><path className="b" d="M-1-4C-7-3-9-8-6-11-7-16 0-18 3-15 8-15 9-9 6-7 5-4 2-3-1-4Z" /><path className="bs" d="M3-15C8-15 9-9 6-7 5-4 2-3-1-4 4-6 5-10 3-15Z" /></g>
     <linearGradient id="fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="fall-a" /><stop offset=".55" className="fall-b" stopOpacity=".85" /><stop offset="1" className="fall-c" stopOpacity="0" /></linearGradient>
     <linearGradient id="beam"><stop offset="0" stopColor="#fff3b8" stopOpacity=".55" /><stop offset="1" stopColor="#fff3b8" stopOpacity="0" /></linearGradient>
     <radialGradient id="shadow"><stop offset="0" className="shadow-a" stopOpacity=".34" /><stop offset="1" className="shadow-a" stopOpacity="0" /></radialGradient>
@@ -48,6 +48,7 @@ export function Backdrop({ name }: { name: G.LayoutName }) {
       {stars(l.w, l.h).map((d, i) => <path key={i} className="star" d={d} opacity={0.35 + i * 0.15} />)}
     </g>
     <g id="shadows">{l.islands.map((p, i) => <ellipse key={i} fill="url(#shadow)" cx={p.x + 40 * p.s} cy={p.y + (G.ISLANDS[i].radius[1] * G.TILT + G.ISLANDS[i].depth + 45) * p.s} rx={G.ISLANDS[i].radius[0] * p.s} ry={46 * p.s} />)}</g>
+    <Signals name={name} />
     <g id="compass" transform={at(c)}>
       <circle className="plate" r="54" />
     <circle className="ring" r="54" /><circle className="ring" r="49" /><circle className="ring" r="20" />
@@ -61,7 +62,7 @@ export function Backdrop({ name }: { name: G.LayoutName }) {
     <g id="clouds">{l.clouds.filter((q) => !q.front).map((q, i) => <use key={i} href="#cloud" transform={at(q)} />)}</g>
     <g id="rocks">{l.rocks.map((q, i) => { const k = terrain.chart[name].rocks[i]; return (
       <g key={i} className="biome-valley" transform={at(q)}><Rock rock={k.rock} /><path className="rock-top" transform={`scale(1 ${G.TILT})`} d={k.coast} />
-        <g className="l-woods">{k.trees.map(([x, y, t], j) => <use key={j} href={t ? '#conifer' : '#broadleaf'} transform={`translate(${x} ${y})`} />)}</g></g>); })}</g>
+        <g className="l-woods"><Trees of={k.trees.map(([x, y, t]) => [x, y, 1, t] as const)} /></g></g>); })}</g>
     <g id="planes">{l.planes.map((q, i) => <g key={i} className="lm" transform={at(q)}>
       <path className="flight" d="M-190 34C-140 4-90 22-44 6" /><path className="r2" d="M-34-2L22-7C34-7 38 1 30 5L-30 8Z" /><path className="r2" d="M-34-2L-42-16H-33L-24-3Z" />
       <path className="wood" d="M-12-20H24L20-16H-16Z" /><path className="wood" d="M-14 5H24L18 11H-20Z" /><path className="thin" d="M-6-16L-8 5M16-16L12 5" /><path className="thin bold" d="M36-10V8" /><circle className="gold" cx="-20" cy="2" r="2.500" /><path className="dark" d="M2-7a5 5 0 0 1 10-1Z" />
@@ -71,7 +72,7 @@ export function Backdrop({ name }: { name: G.LayoutName }) {
       <path className="wall" d="M0-70C-34-70-40-34-24-14L-8 4H8L24-14C40-34 34-70 0-70Z" /><path className="r1" d="M0-70C-14-60-16-24-8 4H8C16-24 14-60 0-70Z" /><path className="r1s" d="M0-70C34-70 40-34 24-14L8 4C22-24 18-58 0-70Z" />
       <path className="thin" d="M-8 4L-6 16M8 4L6 16" /><path className="wood" d="M-7 16H7L5 26H-5Z" />
       <g className="night-only"><circle className="lamp-glow" cy="6" r="15" /><path className="lamp" d="M0-3C5 3 4 10 0 10S-5 3 0-3Z" />
-        {BULBS.map(([x, y], j) => <circle key={j} className={`bulb b${j % 3}`} cx={x} cy={y} r="3" />)}</g></g>)}</g>
+        {[0, 1, 2].map((b) => <path key={b} className={`bulb b${b}`} d={BULBS.filter((_, j) => j % 3 === b).map(([x, y]) => `M${x - 3} ${y}a3 3 0 1 0 6 0a3 3 0 1 0-6 0`).join('')} />)}</g></g>)}</g>
   </>;
 }
 export const FrontClouds = ({ name }: { name: G.LayoutName }) => <g>{SHOWN[name].clouds.filter((q) => q.front).map((q, i) => <use key={i} href="#cloud" transform={at(q)} />)}</g>;
@@ -92,11 +93,11 @@ const Terrain = ({ land }: LayerProps) => (
     <path className="t0" d={land.coast} />
     {land.tints.map((d, i) => <path key={i} className={`t${i + 1}`} d={d} />)}
     <path className="stipple" d={land.stipple} />
-    <g className="l-contours">{land.contourLines.map((c, i) => <path key={i} className={c.major ? 'contour major' : 'contour'} d={c.d} />)}<path className="hachure" d={land.hachures} /></g>
+    <g className="l-contours">{[false, true].map((major) => <path key={String(major)} className={major ? 'contour major' : 'contour'} d={land.contourLines.filter((c) => !!c.major === major).map((c) => c.d).join('')} />)}<path className="hachure" d={land.hachures} /></g>
   </g>
 );
 const Fields = ({ land }: LayerProps) => (
-  <g className="fields">{land.parcels.map((p, i) => <Fragment key={i}><path className={`parcel p${p.c}`} d={p.d} /><path className="furrow" d={p.furrows} /></Fragment>)}</g>
+  <g className="fields">{[0, 1, 2].map((c) => <path key={c} className={`parcel p${c}`} d={land.parcels.filter((p) => p.c === c).map((p) => p.d).join('')} />)}<path className="furrow" d={land.parcels.map((p) => p.furrows).join('')} /></g>
 );
 const Rivers = ({ land, geo }: LayerProps) => (
   <g className="rivers">
@@ -131,7 +132,7 @@ const Mountains = ({ land, geo }: LayerProps) => (
 const Forests = ({ land, geo }: LayerProps) => (
   <g className="l-woods forests">
     <path className="floor" transform={`matrix(1 0 0 ${G.TILT} 0 ${geo.centre[1] * (1 - G.TILT)})`} d={land.forestFloor} />
-    {land.trees.map(([x, y, s, c], i) => <use key={i} href={c ? '#conifer' : '#broadleaf'} transform={`translate(${x} ${y}) scale(${s})`} />)}
+    <Trees of={land.trees as [number, number, number, number][]} />
   </g>
 );
 const CLUSTER = [[-12, 0], [8, -5], [20, 6], [-2, 9], [-24, 7]];
@@ -153,6 +154,9 @@ const PAD = 90;
 /** The drawing's own frame, in island plan units. */
 export const islandBox = (g: G.Island) => { const top = g.radius[1] * G.TILT + 130; return { x: g.centre[0] - g.radius[0] - PAD, y: g.centre[1] - top, w: 2 * (g.radius[0] + PAD), h: top + g.radius[1] * G.TILT + g.depth * 1.35 + 60 }; };
 
+/** Corner brackets that close around the island you point at. */
+const lock = ({ centre: [x, y], radius: [rx, ry] }: G.Island) => { const l = x - rx - 22, r = x + rx + 22, t = y - ry * G.TILT - 34, b = y + ry * G.TILT + 56, n = 40; return `M${l} ${t + n}v${-n}h${n}M${r - n} ${t}h${n}v${n}M${r} ${b - n}v${n}h${-n}M${l + n} ${b}h${-n}v${-n}`; };
+
 export function IslandArt({ index, id }: { index: number; id: Checkpoint['id'] }) {
   const geo = G.ISLANDS[index], land = terrain.islands[index], [, cy] = geo.centre, up = (y: number) => cy + (y - cy) * G.TILT;
   /** The same island with everything that stands upright moved onto the tilted ground. */
@@ -160,6 +164,7 @@ export function IslandArt({ index, id }: { index: number; id: Checkpoint['id'] }
   const flat = { geo, land }, stood = { land, geo: { ...geo, settlements: lift(geo.settlements), viewpoints: lift(geo.viewpoints), spots: lift(geo.spots), labels: geo.labels.map((o) => ({ ...o, y: up(o.y) - (o.kind === 'place' ? 4 : 0) })) } };
   return <>
     <clipPath id={`coast-${index}`}><path d={land.coast} /></clipPath>
+    <path className="lock" d={lock(geo)} />
     <path className="glow" d={land.rock.outline} />
     <Rock rock={land.rock} />
     <path className="lip" d={land.rock.lip} />

@@ -4,3 +4,12 @@ dist
 .dev.vars
 *.log
 cms/server/pages.generated.json
+
+# never publish: keys, private settings, dashboard backups
+.env*
+.dev.vars*
+*.pem
+*.key
+*.p12
+*backup*.json
+*.sqlite*

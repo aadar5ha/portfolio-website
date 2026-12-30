@@ -5,7 +5,7 @@
  *   - the public site gets its types from it.
  * To add a field: add one line here, then show it in src/components/sections.tsx.
  */
-export type FieldType = 'text' | 'long' | 'year' | 'month' | 'url' | 'email' | 'select' | 'tags' | 'image' | 'file' | 'gallery' | 'toggle' | 'projects';
+type FieldType = 'text' | 'long' | 'year' | 'month' | 'url' | 'email' | 'select' | 'tags' | 'image' | 'file' | 'gallery' | 'toggle' | 'projects';
 export interface Field {
   key: string; label: string; type: FieldType;
   help?: string; required?: boolean; max?: number; options?: readonly (readonly [value: string, label: string])[]; placeholder?: string; half?: boolean;
@@ -35,7 +35,7 @@ export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Active
 const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
 
 /** The first one lets the website pick by the words in the title. The drawings are in src/components/Icon.tsx. */
-export const ICONS = [['auto', 'Chosen for you'], ['bug', 'Bug'], ['lock', 'Lock'], ['flag', 'Flag'], ['shield', 'Shield'], ['terminal', 'Terminal'], ['code', 'Code'], ['network', 'Network'], ['search', 'Magnifying glass'], ['tools', 'Wrench'], ['book', 'Book'], ['briefcase', 'Briefcase']] as const;
+const ICONS = [['auto', 'Chosen for you'], ['bug', 'Bug'], ['lock', 'Lock'], ['flag', 'Flag'], ['shield', 'Shield'], ['terminal', 'Terminal'], ['code', 'Code'], ['network', 'Network'], ['search', 'Magnifying glass'], ['tools', 'Wrench'], ['book', 'Book'], ['briefcase', 'Briefcase']] as const;
 export type IconName = (typeof ICONS)[number][0];
 const icon = f('icon', 'Drawing', 'select', { half: true, options: ICONS });
 
@@ -123,14 +123,14 @@ export const FOOTER: Field[] = [
 
 /* ---------------------------------------------------------------- the types that follow from it */
 type Maybe<T = string> = T | null;
-export interface Entry { id: string; visible: boolean }
-export interface Profile { fullName: string; displayName: string; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
-export interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
-export interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
+interface Entry { id: string; visible: boolean }
+interface Profile { fullName: string; displayName: string; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
+interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
+interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
 export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; description: Maybe; icon: Maybe; projects: string[] }
-export interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
-export interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
-export interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
+interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
+interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
+interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
 export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */

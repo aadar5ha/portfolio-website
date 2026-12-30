@@ -13,6 +13,8 @@
 .bulb { fill: #ffe08a; stroke: #6b4a12; stroke-width: .6; animation: blink 1.8s steps(1) infinite; } .bulb.b1 { fill: #ff9d6e; animation-delay: -.6s; } .bulb.b2 { fill: #fff6d8; animation-delay: -1.2s; } [data-sky=day] .bulb { animation: none; }
 @keyframes blink { 0% { opacity: 1; } 55% { opacity: .18; } }
 @media (prefers-reduced-motion: reduce) { .bulb { animation: none !important; } }
+/* slow devices: nothing blinks, no paper texture, and islands light up without growing */
+[data-lite] .bulb { animation: none; } [data-lite] .grain { display: none; } [data-lite] .island { transition: none; } [data-lite] .island[data-hot] { scale: none; translate: none; }
 /* lamps in the windows, lanterns on the bridges */
 [data-sky=night] .world .lit, [data-sky=night] .world .lm .lit, [data-sky=night] .world .lm .lit-pane { fill: #ffd36b; stroke: #4a2f14; } [data-sky=night] .world .lamp { fill: #ffd36b; } [data-sky=night] .world .lamp-glow { fill: #ffc75a; opacity: .2; }
 [data-sky=night] .world .glow { stroke: #6fe9ff; } [data-sky=night] .world .island[data-hot] .glow { opacity: .55; }
@@ -28,5 +30,6 @@
 [data-sky=night] .world { --sym-cloud-fill: #262b63; --sym-cloud-stroke: #6c74d6; --sym-cloud-ink-stroke: #6c74d6; --sym-cast-fill: #03060f; --sym-hl-fill: #ffd36b; } [data-sky=night] .world .flight { stroke: #8f97e6 !important; }
 [data-sky=night] .world #route .case { stroke: #0a0c26; opacity: .75; } [data-sky=night] .world .arrow { stroke: #0c0e2b !important; }
 [data-sky=night] .legend .trail, [data-sky=night] .legend .road-case { stroke: #929dff; } [data-sky=night] .legend .road { stroke: #161a44; }
+[data-sky=night] .world .bytes { fill: #7480ff; }
 [data-sky=night] .grain { opacity: .16; }
 [data-sky=night] .world .carving { fill: #d5e3ff; opacity: .72; }

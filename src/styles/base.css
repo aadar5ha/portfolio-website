@@ -10,7 +10,7 @@
   --ink: #1b1c3d; --ink-soft: #4b4f7d; --line: #8b94d1;
   --serif: 'Grenze', 'Palatino Linotype', Georgia, serif;
   --sans: 'Cabin', 'Gill Sans', 'Segoe UI', sans-serif;
-  --mono: 'Courier Prime', 'Courier New', monospace;
+  --mono: 'JetBrains Mono', 'Ubuntu Mono', 'DejaVu Sans Mono', monospace;
   --ease: cubic-bezier(.22, .7, .25, 1);
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -46,14 +46,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .index-panel ol button { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; padding: 3px 8px; min-height: 44px; }
 .index-panel ol button:hover, .index-panel summary:hover { background: var(--parchment); }
 .index-panel .disc { width: 26px; height: 26px; font-size: 16px; border-width: 1.5px; box-shadow: none; }
-.index-panel b { display: block; font: 500 18px/1.05 var(--serif); } .index-panel small { display: block; font-size: 13px; line-height: 1.2; color: var(--ink-soft); }
+.index-panel b { display: block; font: 500 18px/1.05 var(--serif); }
 .index-panel summary { min-height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font: 500 18px/1 var(--serif); cursor: pointer; list-style: none; } .index-panel summary::-webkit-details-marker { display: none; }
 .index-panel summary::after { content: ''; width: 7px; height: 7px; border: solid var(--ink-soft); border-width: 0 1.6px 1.6px 0; rotate: 45deg; margin: -4px 3px 0 0; } .index-panel [open] > summary::after { rotate: -135deg; margin-top: 4px; }
 .note { font-size: 13px; line-height: 1.35; color: var(--ink-soft); padding: 6px 10px 6px; }
-.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
-
-.margin { display: flex; align-items: center; gap: 14px 20px; padding: 12px 0 14px; font-size: 14px; color: var(--ink-soft); }
-.margin p { margin-left: auto; white-space: nowrap; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 4px 10px 10px; font-size: 13px; color: var(--ink-soft); }
 .legend li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .legend svg { flex: none; overflow: visible; }

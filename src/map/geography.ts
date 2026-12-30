@@ -19,9 +19,9 @@ export interface Island {
   marker: Pt;
   /** Landmark drawing, relative to the marker. */
   landmark: { dx: number; dy: number; s: number };
-  /** How high the ground rises, 0–1. */
   /** How far the rock hangs below the island. */
   depth: number;
+  /** How high the ground rises, 0–1. */
   relief: number;
   hills: { x: number; y: number; r: number; h: number }[];
   /** [x, baseline y, width, height] */

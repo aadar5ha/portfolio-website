@@ -2,7 +2,7 @@ import { Refusal, type Env } from './env.ts';
 
 export interface StoredFile { id: string; name: string; type: string; size: number; at: number; blob: string | null }
 const MB = 1024 * 1024;
-export const LIMITS = { image: 5 * MB, document: 10 * MB };
+const LIMITS = { image: 5 * MB, document: 10 * MB };
 const starts = (b: Uint8Array, ...sig: number[]) => sig.every((x, i) => b[i] === x), ascii = (b: Uint8Array, at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
 /** Looks at the file's own bytes. The name and the type the browser claims are not trusted. SVG and HTML are refused because they can carry scripts. */
 function kind(b: Uint8Array): { ext: string; type: string; image: boolean } | null {

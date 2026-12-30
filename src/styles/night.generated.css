@@ -62,9 +62,6 @@
 [data-sky=night] .world .lm .f1 { fill: #7b2057; }
 [data-sky=night] .world .lm .f4 { fill: #1c706b; }
 [data-sky=night] .world .lm .wheel { fill: #6173ae; }
-[data-sky=night] .world .lm .t1 { fill: #4c7f5e; }
-[data-sky=night] .world .lm .t2 { fill: #7d7548; }
-[data-sky=night] .world .lm .t3 { fill: #2c756b; }
 [data-sky=night] .world .viewpoint path { fill: #7284b0; stroke: #14194a; }
 [data-sky=night] .world .viewpoint circle { fill: #14194a; }
 [data-sky=night] .world #compass .plate { fill: #7385b2; }
@@ -82,6 +79,11 @@
 [data-sky=night] .world .shadow-a { stop-color: #1e2775; }
 [data-sky=night] .world .lm .lit { fill: #191f59; }
 [data-sky=night] .world #route .case { stroke: #7284b0; }
+[data-sky=night] .world .ring { stroke: var(--rim, #253495); }
+[data-sky=night] .world .wire { stroke: var(--rim, #253495); }
+[data-sky=night] .world .tag { fill: var(--rim, #1b2671); }
+[data-sky=night] .world .bytes { fill: #2c3a8c; }
+[data-sky=night] .world .lock { stroke: var(--rim, #37179e); }
 [data-sky=night] .world .sky-toggle .ray { stroke: #7f5938; }
 [data-sky=night] .world .sky-toggle .ray.short { stroke: #7e6c47; }
 [data-sky=night] .world .sky-toggle .shine { stroke: #7284b0; }

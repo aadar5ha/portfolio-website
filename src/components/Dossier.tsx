@@ -8,7 +8,7 @@ import { Shell, slug } from './Shell';
 
 /** The command that "opens" each section: cat reads one file, ls lists a folder. The note says so for people new to Linux. */
 const COMMANDS: Record<SectionId, [command: string, end: string, note: string]> = {
-  about: ['cat', '.txt', 'about me'], services: ['ls', '/', 'my path so far'], projects: ['ls', '/', 'what I know and what I built'],
+  about: ['cat', '.txt', 'about me'], services: ['ls', '/', 'my path so far'], projects: ['ls', '/', 'what I built and what I know'],
   credentials: ['ls', '/', 'list my certificates and awards'], documents: ['ls', '/', 'list my documents'], contact: ['cat', '.txt', 'read how to reach me'],
 };
 interface Props { index: number; onMove: (i: number) => void; onClosed: () => void }
@@ -20,8 +20,8 @@ export function Dossier({ index, onMove, onClosed }: Props) {
   /** The section on the sheet. It follows `index` once the old text has faded out. */
   const [shown, setShown] = useState(index);
   const c = checkpoints[shown], Section = sections[c.id], prev = checkpoints[shown - 1], next = checkpoints[shown + 1];
-  // The popup with skills and projects has a heading for each, so the first is just "Skills", whatever the island is called.
-  const both = c.id === 'projects' && skills.length > 0 && projects.length > 0, heading = both ? 'Skills' : c.title, [command, end, about] = COMMANDS[c.id], note = both ? 'what I know' : about;
+  // The popup with skills and projects has a heading for each, so the first is just "Projects", whatever the island is called.
+  const both = c.id === 'projects' && skills.length > 0 && projects.length > 0, heading = both ? 'Projects' : c.title, [command, end, about] = COMMANDS[c.id], note = both ? 'what I built' : about;
 
   useEffect(() => { const d = dialog.current!; if (!d.open) d.showModal(); return () => clearTimeout(timer.current); }, []);
   useEffect(() => {

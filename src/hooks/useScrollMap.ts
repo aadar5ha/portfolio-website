@@ -30,8 +30,9 @@ export function useScrollMap(layout: Layout) {
     };
     const size = () => {
       const { k } = get(), { w, h } = chart.current, el = world.current!, box = sizer.current!;
-      el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.transform = `scale(${k}) translateY(${room.current}px)`; el.style.setProperty('--room', `${room.current}px`);
-      el.style.setProperty('--inv', String(1 / k));
+      el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.transform = `scale(${k}) translateY(${room.current}px)`;
+      // Only the words and buttons need these. Set on the whole map, they would restyle every drawing at each step of a zoom.
+      for (const e of el.querySelectorAll<HTMLElement>('.welcome, #checkpoints, .sky-toggle')) { e.style.setProperty('--room', `${room.current}px`); e.style.setProperty('--inv', String(1 / k)); }
       box.style.width = `${w * k}px`; box.style.height = `${(h + room.current) * k}px`;
       frame.current!.dataset.zoomed = zoom.current > 1.01 ? 'in' : 'fit';
       emit();

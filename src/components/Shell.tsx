@@ -19,7 +19,10 @@ interface Props { index: number; onOpen: (i: number) => void; onExit: () => void
 export function Shell({ index, onOpen, onExit }: Props) {
   const [lines, setLines] = useState<{ id: number; run: string; out: React.ReactNode }[]>([]), [text, setText] = useState('');
   const count = useRef(0), past = useRef<string[]>([]), at = useRef(0), end = useRef<HTMLDivElement>(null);
-  useEffect(() => { setLines([]); }, [index]);
+  /** `skills` and `education` are the second half of a page. On narrow screens that half is further down, so the page scrolls to it. */
+  const part = useRef('');
+  const reach = () => { const box = end.current!.closest('.content')!, from = box.scrollTop, pane = box.querySelector(`#pane-${part.current || 'none'}`); part.current = ''; if (pane) box.scrollTop += pane.getBoundingClientRect().top - box.getBoundingClientRect().top - 20; return box.scrollTop !== from; };
+  useEffect(() => { setLines([]); end.current!.closest('.content')!.scrollTop = 0; reach(); }, [index]);
   useEffect(() => { if (lines.length) { const box = end.current!.closest('.content')!; box.scrollTop = box.scrollHeight; } }, [lines]);
 
   const run = (typed: string) => {
@@ -28,7 +31,7 @@ export function Shell({ index, onOpen, onExit }: Props) {
     past.current = [...past.current.slice(-29), line]; at.current = past.current.length;
     const [first, ...rest] = line.split(/\s+/), verb = first.toLowerCase(), target = rest.join(' ').replace(/^[~./]+|\/+$/g, '');
     const say = (out: React.ReactNode) => setLines((l) => [...l.slice(-7), { id: count.current++, run: line, out }]);
-    const open = (i: number) => (i === index ? say('You are already here. Scroll up to read it.') : onOpen(i));
+    const open = (i: number, word = '') => { part.current = slug(word); if (i !== index) onOpen(i); else if (!reach()) say('You are already here. Scroll up to read it.'); };
     if (verb === 'clear') return setLines([]);
     if (verb === 'exit' || verb === 'quit' || (verb === 'cd' && !target)) return onExit();
     if (verb === 'next' || verb === 'back') { const n = index + (verb === 'next' ? 1 : -1); return checkpoints[n] ? onOpen(n) : say(verb === 'next' ? 'This is the last section.' : 'This is the first section.'); }
@@ -36,8 +39,8 @@ export function Shell({ index, onOpen, onExit }: Props) {
     if (verb === 'ls' && !target) return say(<span className="names">{checkpoints.map((c, i) => <button key={c.id} type="button" className="link" onClick={() => open(i)}>{slug(c.title)}</button>)}</span>);
     if (verb === 'whoami') return say([profile.fullName, welcome.summary].filter(Boolean).join('. '));
     if (verb === 'sudo') return say('Permission denied. But giving up is not in the blood, sir.');
-    const i = find(['ls', 'cat', 'cd', 'open'].includes(verb) ? target : line);
-    return i >= 0 ? open(i) : say(<>I don’t know “{line}”. Type <b>help</b> to see what works.</>);
+    const word = ['ls', 'cat', 'cd', 'open'].includes(verb) ? target : line, i = find(word);
+    return i >= 0 ? open(i, word) : say(<>I don’t know “{line}”. Type <b>help</b> to see what works.</>);
   };
   const recall = (e: React.KeyboardEvent, d: number) => { const p = past.current; if (!p.length) return; e.preventDefault(); at.current = Math.max(0, Math.min(p.length, at.current + d)); setText(p[at.current] ?? ''); };
 

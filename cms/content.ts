@@ -9,7 +9,7 @@ const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice
 const str = (v: unknown, max = 200): string | null => (typeof v === 'string' && v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max)) || null;
 
 /** Files the dashboard uploads are named like this. The last pattern covers images that ship with the code. */
-export const UPLOAD = /^uploads\/([0-9a-f]{12}-[a-z0-9-]{1,60}\.(?:png|jpg|webp|pdf|docx))$/;
+const UPLOAD = /^uploads\/([0-9a-f]{12}-[a-z0-9-]{1,60}\.(?:png|jpg|webp|pdf|docx))$/;
 const SHIPPED = /^projects\/[a-z0-9-]+\.(?:png|jpg|webp)$/;
 const path = (v: unknown) => (typeof v === 'string' && (UPLOAD.test(v) || SHIPPED.test(v)) ? v : null);
 

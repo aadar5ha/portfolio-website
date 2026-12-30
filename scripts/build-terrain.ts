@@ -282,6 +282,23 @@ const chart = Object.fromEntries(layouts.map(([name, l]) => {
   const rocks = l.rocks.map((q) => { const c = coastOf(0, 0, 58, 40, q.seed, 0.13); return { coast: coastPath(c), rock: cliff(c, 0, 0, 74, q.seed), trees: [[-22, 4, 1], [-4, -6, 0], [18, 5, 1]] }; });
   return [name, { spans, posts, arrows, rocks, legs: legs[name] }];
 }));
-const out = JSON.stringify({ islands, chart });
+/** The same path written as steps from point to point, which is about a third shorter. Counted in tenths, so no rounding error builds up. */
+const short = (d: string) => {
+  let x = 0, y = 0, sx = 0, sy = 0, out = '', last = '';
+  for (const [, c, rest] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    const n = (rest.match(/-?\d*\.?\d+/g) ?? []).map((v) => Math.round(+v * 10)), up = c.toUpperCase(), size = { M: 2, L: 2, Q: 4, C: 6, H: 1, V: 1, Z: 0 }[up];
+    if (size === undefined) throw new Error(`short() does not know the command ${c}`);
+    if (up === 'Z') { out += 'z'; x = sx; y = sy; last = ''; continue; }
+    for (let i = 0; i < n.length; i += size) {
+      const step = n.slice(i, i + size).map((v, j) => (c !== up ? v : v - (up === 'V' || (up !== 'H' && j % 2) ? y : x)));
+      if (up === 'H') x += step[0]; else if (up === 'V') y += step[0]; else { x += step[size - 2]; y += step[size - 1]; }
+      const cmd = up === 'M' && i ? 'l' : up.toLowerCase(); if (up === 'M' && !i) { sx = x; sy = y; }
+      out += (cmd === last && cmd !== 'm' ? '' : cmd) + step.map((v, j) => { const t = String(v / 10).replace(/^(-?)0\./, '$1.'); return (v < 0 || (!j && cmd !== last) ? '' : ' ') + t; }).join('');
+      last = cmd;
+    }
+  }
+  return out.replace(/^m/, 'M');
+};
+const out = JSON.stringify({ islands, chart }, (_, v) => (typeof v === 'string' && /^M/.test(v) ? short(v) : v));
 writeFileSync(new URL('../src/map/generated/terrain.json', import.meta.url), out);
 console.log(`terrain.json ${(out.length / 1024).toFixed(0)} KB · ${islands.length} islands · ${islands.reduce((n, i) => n + i.trees.length, 0)} trees · bridges ${layouts.map(([n]) => `${n} ${chart[n].spans.length}`).join(', ')}`);
