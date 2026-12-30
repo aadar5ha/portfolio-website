@@ -71,7 +71,7 @@ export function AtlasMap({ map, name, active, visited, onSelect, onExplore, hint
             </ol>
           </div>
         </div>
-        <Footer onSelect={onSelect} onTop={api.reset} />
+        <Footer onTop={api.reset} />
       </div>
       <div className="grain" aria-hidden="true" />
       <p className="hint" data-show={hint || undefined}>Scroll to follow the path. Choose an island to open it.</p>

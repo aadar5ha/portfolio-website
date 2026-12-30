@@ -25,7 +25,7 @@ export const PROFILE: Field[] = [
   f('biography', 'Extended biography', 'long', { max: 6000, help: 'Optional. Follows the introduction.' }),
   f('interests', 'Career interests', 'tags'),
   f('goals', 'Goals', 'text', { max: 300 }),
-  f('experience', 'Experience', 'text', { max: 300 }),
+  f('experience', 'Experience in one line', 'text', { max: 300, help: 'Shown in About me. Your full list is on the Experience page.' }),
 ];
 
 export interface Collection { key: CollectionKey; label: string; one: string; title: string; fields: Field[]; blank: Record<string, unknown>; intro: string }
@@ -51,10 +51,10 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('description', 'Description', 'long', { max: 1500 }),
     f('image', 'Image or certificate', 'file'), visible,
   ] },
-  career: { key: 'career', label: 'Career', one: 'career entry', title: 'role', intro: 'Jobs, internships, freelance work, volunteering, and the role you are aiming for. Shown above your skills. While this is empty, nothing about it appears on the website.', blank: { status: 'current', kind: 'Job' }, fields: [
-    f('role', 'Role', 'text', { required: true, max: 120, half: true, placeholder: 'IT support intern' }),
+  career: { key: 'career', label: 'Experience', one: 'experience entry', title: 'role', intro: 'Bug bounties, CTFs, internships, freelance work, volunteering, and the role you are aiming for, in the order visitors see them.', blank: { status: 'current', kind: 'none' }, fields: [
+    f('role', 'Role', 'text', { required: true, max: 120, half: true, placeholder: 'Bug bounty hunter' }),
     f('organization', 'Company or organization', 'text', { max: 160, half: true }),
-    f('kind', 'Type', 'select', { half: true, options: [['Job', 'Job'], ['Internship', 'Internship'], ['Freelance', 'Freelance'], ['Volunteering', 'Volunteering'], ['Training', 'Training']] }),
+    f('kind', 'Type', 'select', { half: true, options: [['none', 'Not shown'], ['Internship', 'Internship'], ['Freelance', 'Freelance'], ['Independent', 'Independent: bug bounties, CTFs, home labs'], ['Volunteering', 'Volunteering'], ['Training', 'Training']] }),
     f('status', 'Status', 'select', { half: true, options: [['current', 'Doing it now'], ['past', 'Finished'], ['goal', 'A goal, not started']] }),
     f('start', 'Start date', 'month', { half: true }), f('end', 'End date', 'month', { half: true }),
     f('location', 'Location', 'text', { max: 80, half: true }), icon,
@@ -110,10 +110,10 @@ export const WELCOME: Field[] = [
   f('greeting', 'Greeting', 'text', { max: 80 }), f('summary', 'What you do', 'text', { max: 240 }),
   f('availability', 'Open to', 'text', { max: 120, help: 'Tell clients and recruiters early, for example freelance work, internships or junior roles. Left empty, it is not shown.' }), f('invite', 'Invitation to explore', 'text', { max: 120 }),
 ];
-/** `services` is the id of the career and skills section; saved content and the island's drawing refer to it. */
+/** `services` is the id of the experience section; saved content and the island's drawing refer to it. */
 export const SECTION_IDS = ['about', 'services', 'projects', 'credentials', 'documents', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
-export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Career and skills', projects: 'Projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
+export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Experience', projects: 'Skills and projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
 export const ISLAND_NAMES = ['Green meadow', 'Red quarry', 'Valley', 'Sagarmatha', 'Pine forest', 'Shore'];
 export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
 export const FOOTER: Field[] = [
@@ -133,6 +133,8 @@ export interface Achievement extends Entry { title: string; kind: 'Certificate' 
 export interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
 export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
 export interface Content {
+  /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */
+  edition: number;
   profile: Profile; education: Education[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
   contact: { email: Maybe; invitation: Maybe; topics: string[]; links: { id: string; label: string; url: Maybe }[] };
   map: { welcome: { greeting: Maybe; summary: Maybe; availability: Maybe; invite: Maybe }; checkpoints: Checkpoint[] };

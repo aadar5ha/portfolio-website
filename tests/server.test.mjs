@@ -71,13 +71,19 @@ try {
   draft.profile.location = 'Mistake'; r = await call('PUT', 'draft', { content: draft, version: v }); r = await call('POST', 'draft/revert', { from: 'published', version: r.d.saved.version }); ok('draft goes back to the published version', r.d.draft.profile.location === 'Edited here');
   for (const u of ['http://example.com', 'https://localhost/x', 'https://127.0.0.1/', 'https://a.internal/', 'https://[::1]/']) ok(`link check refuses ${u}`, (await call('POST', 'link', { url: u })).status === 400);
   ok('the publishing key goes only to GitHub', [...gh.seenTokens].join() === 'Bearer publish-key');
-  // ---- content saved before Career existed, when Services was still on the site
-  const { clean, publicContent } = await import('../cms/content.ts'), { career, ...older } = structuredClone(clean(draft)); older.services = [{ id: 's', title: 'Old service', detail: null, visible: true }]; Object.assign(older.map.checkpoints.find((c) => c.id === 'services'), { title: 'Services', intro: 'What I do, and what I can help you with.' });
-  const now = clean(older), point = now.map.checkpoints.find((c) => c.id === 'services'); ok('older content opens: no services, section is Career', now.career.length === 0 && !('services' in now) && point.title === 'Career' && point.intro === null);
-  const held = (await call('GET', 'state')).d, legacy = structuredClone(publicContent(held.published)); legacy.services = older.services; Object.assign(legacy.map.checkpoints.find((c) => c.id === 'services'), { title: 'Services' });
-  gh.commit({ 'content/site.json': JSON.stringify(legacy) }); const edited = structuredClone(held.draft); edited.profile.location = 'After the change';
-  Object.assign(edited.map.checkpoints.find((c) => c.id === 'services'), { title: 'Career' }); r = await call('PUT', 'draft', { content: edited, version: held.saved.version }); r = await call('POST', 'publish', { version: r.d.saved.version });
-  ok('older content on GitHub is not a false conflict', r.status === 200 && JSON.parse(gh.file('content/site.json')).profile.location === 'After the change' && !('services' in JSON.parse(gh.file('content/site.json'))), r);
+  // ---- content edited in the repository while the dashboard holds unpublished work
+  const { clean, merge, publicContent } = await import('../cms/content.ts'), held = (await call('GET', 'state')).d, mine = structuredClone(held.draft), point = (c, id) => c.map.checkpoints.find((x) => x.id === id);
+  mine.profile.location = 'Unpublished edit'; mine.skills[0].visible = false; mine.education.push({ ...mine.education[0], id: 'my-new-one', qualification: 'My new entry' }); r = await call('PUT', 'draft', { content: mine, version: held.saved.version });
+  const theirs = structuredClone(publicContent(held.published)), gone = theirs.skills.at(-1).id; theirs.edition += 1; point(theirs, 'projects').title = 'Skills and Projects'; theirs.skills = [...theirs.skills.filter((x) => x.id !== gone), { ...theirs.skills[0], id: 'from-repository', name: 'Repository skill' }];
+  gh.commit({ 'content/site.json': JSON.stringify(theirs) }); writeFileSync(join(s.dir, 'content/site.json'), JSON.stringify(theirs)); put(await fingerprint(theirs));
+  let after; for (let i = 0; i < 40; i++) { after = (await call('GET', 'state')).d; if (after?.published?.edition === theirs.edition) break; await new Promise((z) => setTimeout(z, 500)); }
+  const d2 = after.draft; ok('repository edits arrive in the draft', d2.edition === theirs.edition && point(d2, 'projects').title === 'Skills and Projects' && d2.skills.some((x) => x.id === 'from-repository') && !d2.skills.some((x) => x.id === gone), d2.skills);
+  ok('unpublished and hidden work stays', d2.profile.location === 'Unpublished edit' && d2.skills.some((x) => x.id === mine.skills[0].id && !x.visible) && d2.education.some((x) => x.id === 'my-new-one'));
+  ok('the website still counts as live', after.deployment.state === 'live', after.deployment);
+  r = await call('POST', 'publish', { version: after.saved.version }); const out = JSON.parse(gh.file('content/site.json')); ok('publishing then needs no conflict', r.status === 200 && out.profile.location === 'Unpublished edit' && out.skills.some((x) => x.id === 'from-repository'), r);
+  after = (await call('GET', 'state')).d; ok('nothing is left over afterwards', fingerprint && JSON.stringify(after.draft) === JSON.stringify(after.published));
+  ok('both sides changed the same field: the dashboard wins', merge({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 3, b: 4 }).a === 2 && merge({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 3, b: 4 }).b === 4);
+  const old = clean({ ...held.published, edition: undefined, services: [{ id: 's', title: 'Old' }], career: [{ id: 'q', role: 'Tester', kind: 'Job' }] }); ok('older content opens', !('services' in old) && old.edition === 1 && old.career[0].kind === 'none');
   // ---- ending
   ok('logout', (await call('POST', 'auth/logout')).status === 200 && (await get('/api/state', { headers: { cookie } })).status === 401);
   let last; for (let i = 0; i < 25; i++) last = await get('/api/auth/login'); ok('too many sign-ins are slowed down', last.headers.get('location') === '/admin/?problem=slow');

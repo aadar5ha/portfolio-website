@@ -21,8 +21,8 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 
 - **Profile:** your name, introduction, photo and so on. Empty fields never appear.
 - **Education, Projects, Achievements, Documentation:** "New…" adds an entry. In the list you can hide, move, duplicate or delete.
-- **Career:** jobs, internships, freelance work, volunteering, or the role you are aiming for (Status → “A goal, not started”). It shows once you add the first entry.
-- **Drawings:** each career entry gets a small drawing. The website picks one from the words in the title; choose another under "Drawing".
+- **Experience:** bug bounties and CTFs (Type → “Independent”), internships, freelance work, volunteering, or the role you are aiming for (Status → “A goal, not started”).
+- **Drawings:** each experience entry gets a small drawing. The website picks one from the words in the title; choose another under "Drawing".
 - **Skill descriptions:** a skill with a description gets its own lines, one without is a small tag.
 - **Skills:** change the group beside a skill to move it from learning to current.
 - **Contact & Social Links:** only what you enter is published. Email addresses on websites get spam; a separate address is a good idea.
@@ -60,6 +60,6 @@ Every upload is private until you publish a visible entry that uses it. **Your r
 
 ## Without the dashboard
 
-The website does not need it. Everything visitors see is in `content/site.json`. Edit that file on GitHub, commit, and Cloudflare rebuilds the site. The build checks the file first, and a mistake leaves the old version online.
+The website does not need it. Everything visitors see is in `content/site.json`. Edit that file on GitHub, commit, and Cloudflare rebuilds the site. The build checks the file first, and a mistake leaves the old version online. If you use the dashboard too, raise `edition` at the top of the file by one. The dashboard then merges your edit into its draft.
 
 If Cloudflare Pages is ever unavailable: run `npm ci && npm run build` and upload the `dist` folder to any web host. The map works anywhere; only the dashboard needs Cloudflare.

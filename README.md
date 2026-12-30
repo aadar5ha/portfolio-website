@@ -10,11 +10,11 @@
 
 </div>
 
-Six islands, one path. Each island opens a terminal window with one part of the story: about me, career and skills, projects, credentials, documentation and contact.
+Six islands, one path. Each island opens a terminal window with one part of the story: about me, experience, skills and projects, credentials, documentation and contact.
 
 | Day | Terminal |
 | --- | --- |
-| <img src="docs/images/map-day.jpg" alt="The same map by day, with a sun and bright islands"> | <img src="docs/images/terminal.jpg" alt="A terminal window showing career and skills, with a command line at the bottom"> |
+| <img src="docs/images/map-day.jpg" alt="The same map by day, with a sun and bright islands"> | <img src="docs/images/terminal.jpg" alt="A terminal window showing skills and projects, with a command line at the bottom"> |
 
 ## Highlights
 

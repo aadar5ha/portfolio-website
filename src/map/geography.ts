@@ -82,7 +82,7 @@ export const ISLANDS: Island[] = [
     peaks: [[940, 285, 180, 135], [1010, 255, 160, 100], [1115, 250, 190, 122], [1205, 290, 220, 158], [1295, 322, 140, 88], [1175, 385, 170, 104], [1040, 440, 350, 310]],
     rivers: [{ w: [2, 9], pts: [[905, 385], [890, 430], [915, 520]] }], ponds: [], roads: [], trails: [[[1040, 385], [1150, 425], [1222, 428]]],
     woods: [{ x: 815, y: 412, rx: 55, ry: 22 }, { x: 965, y: 446, rx: 36, ry: 18 }, { x: 1270, y: 385, rx: 48, ry: 30 }], conifer: 1,
-    settlements: [], fields: [], viewpoints: [{ x: 800, y: 92, elev: '8848.86' }], spots: [], labels: [{ text: 'Sagarmatha Chuchuro', kind: 'region', x: 850, y: 58 }],
+    settlements: [], fields: [], viewpoints: [{ x: 800, y: 92, elev: '8848.86' }], spots: [], labels: [{ text: 'Sagarmatha', kind: 'region', x: 822, y: 58 }],
   },
   { // 5 — The Archive: a library deep in the pine forest
     biome: 'forest', centre: [1620, 435], radius: [262, 210], seed: 33, rough: 0.1, marker: [1610, 490], landmark: { dx: 4, dy: -36, s: 1.5 }, depth: 165, relief: 0.45,

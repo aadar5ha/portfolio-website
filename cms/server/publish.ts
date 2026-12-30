@@ -1,4 +1,4 @@
-import { canonical, clean, filesIn, fingerprint, problems, publicContent } from '../content.ts';
+import { canonical, clean, filesIn, fingerprint, merge, problems, publicContent } from '../content.ts';
 import type { Content } from '../schema.ts';
 import { hosts, Refusal, type Env } from './env.ts';
 import { base64 } from './files.ts';
@@ -16,8 +16,18 @@ async function github<T>(env: Env, path: string, body?: unknown, method = body ?
 const ok = <T>(r: { status: number; data: T }, what: string): T => { if (r.status >= 300) throw new Refusal(502, `GitHub could not ${what} (code ${r.status}). Nothing was published. Your draft is safe.`, 'github'); return r.data; };
 
 export interface Published { id: number; sha: string; print: string; json: string; at: number }
-/** The fingerprint is worked out again from the saved content, so it stays right when the shape of the content changes. */
-export const lastPublish = async (env: Env) => { const p = await env.DB.prepare('SELECT * FROM publishes ORDER BY id DESC LIMIT 1').first<Published>(); return p && { ...p, print: await fingerprint(publicContent(clean(JSON.parse(p.json)))) }; };
+/**
+ * What the website was last given, by this dashboard or by an edit in the repository, whichever is newer (see `edition`).
+ * `adopt` brings a draft up to that point: the repository's edits come in, and unpublished and hidden work stays.
+ */
+export async function current(env: Env, deployed: unknown): Promise<{ last: Published | null; content: Content; print: string; adopt: (c: Content) => Content }> {
+  const ship = clean(deployed), last = await env.DB.prepare('SELECT * FROM publishes ORDER BY id DESC LIMIT 1').first<Published>();
+  const before = last ? clean(JSON.parse(last.json)) : ship, newer = ship.edition > before.edition, edition = Math.max(ship.edition, before.edition);
+  const adopt = (c: Content) => (newer && c.edition < ship.edition ? { ...merge(publicContent(before), c, ship), edition } : { ...c, edition });
+  const content = adopt(before);
+  // The fingerprint is worked out from the content each time, so it stays right when the shape of the content changes.
+  return { last, content, print: await fingerprint(publicContent(content)), adopt };
+}
 
 /** The content on GitHub right now. */
 async function remote(env: Env, ref: string): Promise<Content> {
@@ -42,11 +52,10 @@ export async function sendFile(id: string, env: Env): Promise<void> {
 export async function publish(draft: Content, deployed: unknown, replace: boolean, env: Env): Promise<{ sha: string; unchanged: boolean }> {
   const bad = problems(draft);
   if (bad.length) throw new Refusal(422, 'Some entries need attention before publishing.', 'problems', bad);
-  const content = publicContent(draft), print = await fingerprint(content), last = await lastPublish(env), parent = await head(env);
+  const content = publicContent(draft), print = await fingerprint(content), { last, print: known } = await current(env, deployed), parent = await head(env);
   // Someone may have edited the file on GitHub by hand. Never overwrite that without asking.
   let there: string | null = null;
   try { there = await fingerprint(await remote(env, parent)); } catch (e) { if (!(replace && e instanceof Refusal && e.code === 'conflict')) throw e; }
-  const known = last?.print ?? (await fingerprint(deployed));
   if (!replace && there !== print && there !== known) throw new Refusal(409, 'The content on GitHub was changed outside this dashboard since your last publish.', 'conflict');
   const record = (sha: string) => env.DB.prepare('INSERT INTO publishes (sha, print, json, at) VALUES (?, ?, ?, ?)').bind(sha, print, canonical(draft), Date.now()).run();
   if (there === print) { await record(last?.sha ?? parent); return { sha: parent, unchanged: true }; }
@@ -71,11 +80,11 @@ export async function publish(draft: Content, deployed: unknown, replace: boolea
 
 export type Deployment = { state: 'none' | 'live' | 'pending' | 'failed' | 'unknown'; at?: number; sha?: string; detail?: string };
 /** "Live" is only said when the running website itself carries the published content's fingerprint. */
-export async function deployment(env: Env): Promise<Deployment> {
-  const last = await lastPublish(env); if (!last) return { state: 'none' };
+export async function deployment(env: Env, deployed: unknown): Promise<Deployment> {
+  const { last, print } = await current(env, deployed); if (!last) return { state: 'none' };
   const base = { at: last.at, sha: last.sha };
   const v = await env.ASSETS.fetch(new URL('/version.json', env.SITE_URL)).then((r) => (r.ok ? (r.json() as Promise<{ content: string }>) : null)).catch(() => null);
-  if (v?.content === last.print) return { ...base, state: 'live' };
+  if (v?.content === print) return { ...base, state: 'live' };
   if (env.CF_API_TOKEN && env.CF_ACCOUNT_ID && env.CF_PAGES_PROJECT) {
     type D = { latest_stage?: { name: string; status: string }; deployment_trigger?: { metadata?: { commit_hash?: string } } };
     const r = await fetch(`${hosts(env).cloudflare}/accounts/${env.CF_ACCOUNT_ID}/pages/projects/${env.CF_PAGES_PROJECT}/deployments?env=production`, { headers: { authorization: `Bearer ${env.CF_API_TOKEN}` } }).then((x) => (x.ok ? (x.json() as Promise<{ result: D[] }>) : null)).catch(() => null);

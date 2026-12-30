@@ -29,7 +29,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .footer { position: sticky; left: 0; width: 100%; cursor: default; padding: 26px 28px 12px; background: var(--bar); color: var(--ink); font-size: 15px; line-height: 1.45; }
 .footer-main { display: flex; justify-content: space-between; align-items: center; gap: 14px 48px; max-width: 1240px; margin: 0 auto; }
 .footer-name { width: max-content; font: 500 40px/1.05 var(--serif); margin-bottom: 4px; background: var(--next); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.footer-sections { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 26px; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 26px; }
 .footer button, .footer a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-weight: 600; text-align: left; text-decoration: none; transition: color .2s; } .footer button:hover, .footer a:hover { color: var(--red-dark); }
 .footer-legal { display: flex; justify-content: space-between; align-items: center; gap: 0 24px; max-width: 1240px; margin: 14px auto 0; font-size: 14px; } .footer-legal p { color: var(--ink-soft); } .footer-legal button { flex: none; }
 
@@ -61,6 +61,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .scale .bar { display: flex; height: 6px; border: 1px solid var(--ink-soft); }
 .scale i { flex: 1; } .scale i:nth-child(odd) { background: var(--ink-soft); }
 
-@media (max-width: 1000px) { .footer-main { flex-direction: column; align-items: flex-start; } .footer-sections { justify-content: flex-start; } .footer button, .footer a { min-height: 44px; } }
-@media (max-width: 560px) { .footer { padding: 22px 20px 8px; } .footer-sections { gap: 0 22px; } .footer-legal { flex-direction: column; align-items: flex-start; margin-top: 6px; font-size: 13px; } }
+@media (max-width: 1000px) { .footer-main { flex-direction: column; align-items: flex-start; } .footer-links { justify-content: flex-start; } .footer button, .footer a { min-height: 44px; } }
+@media (max-width: 560px) { .footer { padding: 22px 20px 8px; } .footer-links { gap: 0 22px; } .footer-legal { flex-direction: column; align-items: flex-start; margin-top: 6px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }

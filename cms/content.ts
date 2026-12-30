@@ -34,17 +34,14 @@ function value(f: Field, v: unknown): unknown {
 const fields = (defs: Field[], v: unknown): Obj => Object.fromEntries(defs.map((f) => [f.key, value(f, obj(v)[f.key]) ?? (f.required ? '' : null)]));
 const ident = (v: unknown, used: Set<string>) => { let id = typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) && !used.has(v) ? v : crypto.randomUUID().slice(0, 8); while (used.has(id)) id = crypto.randomUUID().slice(0, 8); used.add(id); return id; };
 
-/** Services left the website, and its section became Career. Drafts and backups from before still carry the old name. */
-const renamed = (p: Obj): Obj => ({ ...p, title: /^(career (and|&) )?services$/i.test(String(p.title).trim()) ? 'Career' : p.title, intro: p.intro === 'What I do, and what I can help you with.' ? null : p.intro });
-
 /** Rebuilds content field by field. Anything the schema does not describe is dropped, so nothing unexpected can be stored or published. */
 export function clean(input: unknown): Content {
-  const c = obj(input), out: Obj = { profile: fields(PROFILE, c.profile) };
+  const c = obj(input), out: Obj = { edition: Number.isInteger(c.edition) && (c.edition as number) > 0 ? c.edition : 1, profile: fields(PROFILE, c.profile) };
   for (const k of Object.keys(COLLECTIONS) as CollectionKey[]) { const used = new Set<string>(); out[k] = list(c[k], 200).map((e) => ({ id: ident(obj(e).id, used), ...fields(COLLECTIONS[k].fields, e) })); }
   const used = new Set<string>(), contact = obj(c.contact), map = obj(c.map);
   out.contact = { ...fields(CONTACT, contact), links: list(contact.links, 20).map((l) => ({ id: ident(obj(l).id, used), ...fields(LINK, l) })) };
   const seen = new Map<SectionId, Obj>();
-  for (const p of list(map.checkpoints, 6).map(obj)) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p.id === 'services' ? renamed(p) : p);
+  for (const p of list(map.checkpoints, 6).map(obj)) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p);
   for (const id of SECTION_IDS) if (!seen.has(id)) seen.set(id, { title: id, visible: false });
   out.map = { welcome: fields(WELCOME, map.welcome), checkpoints: [...seen].map(([id, p]) => ({ id, ...fields(CHECKPOINT, p), visible: p.visible !== false })) };
   out.footer = fields(FOOTER, c.footer);
@@ -94,6 +91,22 @@ export function publicContent(c: Content): Content {
     contact: { ...c.contact, email: c.contact.email && goodEmail(c.contact.email) ? c.contact.email : null, links: c.contact.links.filter((l) => url(l.url)) },
     map: { ...c.map, checkpoints: on(c.map.checkpoints) },
   };
+}
+
+/** Joins two sets of changes made to the same content. Entries are matched by id. Where both sides changed the same field, `mine` wins. */
+export function merge<T>(before: T, mine: T, theirs: T): T {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  if (same(mine, before)) return theirs;
+  if (same(theirs, before) || same(theirs, mine)) return mine;
+  const lists = [before, mine, theirs] as unknown[];
+  if (lists.every((l) => Array.isArray(l) && l.every((e) => typeof obj(e).id === 'string'))) {
+    const [b, m, t] = lists as { id: string }[][], at = (l: { id: string }[], id: string) => l.find((e) => e.id === id), out: unknown[] = [];
+    for (const e of t) { const old = at(b, e.id), my = at(m, e.id); if (my) out.push(old ? merge(old, my, e) : my); else if (!old) out.push(e); }
+    for (const e of m) if (!at(t, e.id) && !same(at(b, e.id), e)) out.push(e);
+    return out as T;
+  }
+  if (lists.every((v) => v && typeof v === 'object' && !Array.isArray(v))) return Object.fromEntries(Object.keys(theirs as object).map((k) => [k, merge(obj(before)[k], obj(mine)[k], obj(theirs)[k])])) as T;
+  return mine;
 }
 
 /** Every file name the content points to. */

@@ -5,13 +5,13 @@ import { Prompt } from './Prompt';
 
 /** Words that open a section, besides its own name on the map. Add more freely. */
 const WORDS: Record<SectionId, string[]> = {
-  about: ['about', 'profile', 'education'], services: ['career', 'skills', 'experience', 'jobs'], projects: ['projects', 'work'],
+  about: ['about', 'profile', 'education'], services: ['experience', 'career', 'work'], projects: ['projects', 'skills'],
   credentials: ['credentials', 'achievements', 'certificates'], documents: ['documents', 'documentation', 'docs', 'cv', 'resume'], contact: ['contact', 'email', 'hire'],
 };
 export const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 const find = (word: string) => { const w = slug(word.replace(/\.txt$/, '')); return checkpoints.findIndex((c) => WORDS[c.id].includes(w) || slug(c.title) === w); };
 /** The buttons under the command line. Sections hidden in the dashboard leave the list by themselves. */
-const QUICK = ['help', 'ls', 'about', 'skills', 'projects', 'contact'].filter((w) => w === 'help' || w === 'ls' || find(w) >= 0);
+const QUICK = ['help', 'ls', 'about', 'experience', 'skills', 'projects', 'contact'].filter((w) => w === 'help' || w === 'ls' || find(w) >= 0);
 const HELP = [['ls', 'list every section'], ['cat about', 'open a section; its name alone works too'], ['next, back', 'move along the path'], ['whoami', 'who made this'], ['clear', 'tidy this window'], ['exit', 'go back to the map']];
 
 interface Props { index: number; onOpen: (i: number) => void; onExit: () => void }
@@ -46,7 +46,7 @@ export function Shell({ index, onOpen, onExit }: Props) {
     <div className="shell">
       <form onSubmit={(e) => { e.preventDefault(); run(text); }}>
         <label htmlFor="command"><span className="sr">Command</span><Prompt /></label><span className="cursor" aria-hidden="true" />
-        <input id="command" value={text} onChange={(e) => setText(e.target.value)} placeholder="type or pick a command" maxLength={80} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
+        <input id="command" value={text} onChange={(e) => setText(e.target.value)} placeholder="type a command" maxLength={80} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
           onKeyDown={(e) => { if (e.key === 'ArrowUp') recall(e, -1); if (e.key === 'ArrowDown') recall(e, 1); }} />
       </form>
       <div className="quick-run" role="group" aria-label="Quick commands">{QUICK.map((w) => <button key={w} type="button" onClick={() => run(w)}>{w}</button>)}</div>

@@ -1,4 +1,5 @@
 {
+  "edition": 2,
   "profile": {
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
@@ -41,38 +42,44 @@
       "visible": true
     }
   ],
-  "career": [
-    {
-      "id": "917f1c86",
-      "role": "Unemployed",
-      "organization": null,
-      "kind": "Job",
-      "status": "current",
-      "start": null,
-      "end": null,
-      "location": null,
-      "icon": "search",
-      "description": null,
-      "visible": true
-    }
-  ],
+  "career": [],
   "skills": [
     {
-      "id": "41d812d8",
-      "name": "Linux and Bash",
+      "id": "web-security",
+      "name": "Web and API security",
       "category": "Cybersecurity",
       "status": "learning",
-      "description": null,
+      "description": "How logins, access control and cross-site scripting (XSS) go wrong, and how to fix them",
       "icon": null,
       "projects": [],
       "visible": true
     },
     {
-      "id": "8202a826",
-      "name": "Networking",
-      "category": "Networking",
-      "status": "current",
-      "description": null,
+      "id": "red-teaming",
+      "name": "Red teaming",
+      "category": "Cybersecurity",
+      "status": "learning",
+      "description": "Finding weak spots on Linux and Windows, and how attackers gain higher access",
+      "icon": null,
+      "projects": [],
+      "visible": true
+    },
+    {
+      "id": "ai-security",
+      "name": "AI security",
+      "category": "Cybersecurity",
+      "status": "learning",
+      "description": "How prompt injection tricks AI assistants, and how to guard against it",
+      "icon": null,
+      "projects": [],
+      "visible": true
+    },
+    {
+      "id": "defence",
+      "name": "Defence",
+      "category": "Cybersecurity",
+      "status": "learning",
+      "description": "Spotting suspicious activity, looking into malware and responding to incidents",
       "icon": null,
       "projects": [],
       "visible": true
@@ -141,13 +148,13 @@
       },
       {
         "id": "services",
-        "title": "Career and Skills",
+        "title": "Experience",
         "intro": null,
         "visible": true
       },
       {
         "id": "projects",
-        "title": "Projects",
+        "title": "Skills and Projects",
         "intro": null,
         "visible": true
       },
