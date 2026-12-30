@@ -16,7 +16,8 @@ async function github<T>(env: Env, path: string, body?: unknown, method = body ?
 const ok = <T>(r: { status: number; data: T }, what: string): T => { if (r.status >= 300) throw new Refusal(502, `GitHub could not ${what} (code ${r.status}). Nothing was published. Your draft is safe.`, 'github'); return r.data; };
 
 export interface Published { id: number; sha: string; print: string; json: string; at: number }
-export const lastPublish = (env: Env) => env.DB.prepare('SELECT * FROM publishes ORDER BY id DESC LIMIT 1').first<Published>();
+/** The fingerprint is worked out again from the saved content, so it stays right when the shape of the content changes. */
+export const lastPublish = async (env: Env) => { const p = await env.DB.prepare('SELECT * FROM publishes ORDER BY id DESC LIMIT 1').first<Published>(); return p && { ...p, print: await fingerprint(publicContent(clean(JSON.parse(p.json)))) }; };
 
 /** The content on GitHub right now. */
 async function remote(env: Env, ref: string): Promise<Content> {

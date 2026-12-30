@@ -29,7 +29,7 @@ export const PROFILE: Field[] = [
 ];
 
 export interface Collection { key: CollectionKey; label: string; one: string; title: string; fields: Field[]; blank: Record<string, unknown>; intro: string }
-export type CollectionKey = 'education' | 'career' | 'skills' | 'services' | 'projects' | 'achievements' | 'documents';
+export type CollectionKey = 'education' | 'career' | 'skills' | 'projects' | 'achievements' | 'documents';
 
 export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Actively learning'], ['future', 'Future interest']] as const;
 const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
@@ -51,7 +51,7 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('description', 'Description', 'long', { max: 1500 }),
     f('image', 'Image or certificate', 'file'), visible,
   ] },
-  career: { key: 'career', label: 'Career', one: 'career entry', title: 'role', intro: 'Jobs, internships, freelance work, volunteering, and the role you are aiming for. Shown above your services. While this is empty, nothing about it appears on the website.', blank: { status: 'current', kind: 'Job' }, fields: [
+  career: { key: 'career', label: 'Career', one: 'career entry', title: 'role', intro: 'Jobs, internships, freelance work, volunteering, and the role you are aiming for. Shown above your skills. While this is empty, nothing about it appears on the website.', blank: { status: 'current', kind: 'Job' }, fields: [
     f('role', 'Role', 'text', { required: true, max: 120, half: true, placeholder: 'IT support intern' }),
     f('organization', 'Company or organization', 'text', { max: 160, half: true }),
     f('kind', 'Type', 'select', { half: true, options: [['Job', 'Job'], ['Internship', 'Internship'], ['Freelance', 'Freelance'], ['Volunteering', 'Volunteering'], ['Training', 'Training']] }),
@@ -67,9 +67,6 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('description', 'Description', 'text', { max: 300, help: 'What you can do with it, for example the kinds of problem you solve. With a description, the skill gets its own lines; without one it is a small tag.' }),
     f('icon', 'Icon', 'image', { help: 'Optional. A small square image works best.' }),
     f('projects', 'Projects that use it', 'projects'), visible,
-  ] },
-  services: { key: 'services', label: 'Services', one: 'service', title: 'title', intro: 'What you can do for someone. Shown beside your skills.', blank: {}, fields: [
-    f('title', 'Service', 'text', { required: true, max: 80, half: true }), icon, f('detail', 'Description', 'text', { max: 300, help: 'To add a link, write [name](https://…).' }), visible,
   ] },
   projects: { key: 'projects', label: 'Projects', one: 'project', title: 'name', intro: 'Featured projects come first, then the order below.', blank: { status: 'Ongoing', featured: false }, fields: [
     f('name', 'Project name', 'text', { required: true, max: 100, half: true }),
@@ -113,9 +110,10 @@ export const WELCOME: Field[] = [
   f('greeting', 'Greeting', 'text', { max: 80 }), f('summary', 'What you do', 'text', { max: 240 }),
   f('availability', 'Open to', 'text', { max: 120, help: 'Tell clients and recruiters early, for example freelance work, internships or junior roles. Left empty, it is not shown.' }), f('invite', 'Invitation to explore', 'text', { max: 120 }),
 ];
+/** `services` is the id of the career and skills section; saved content and the island's drawing refer to it. */
 export const SECTION_IDS = ['about', 'services', 'projects', 'credentials', 'documents', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
-export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Career, services and skills', projects: 'Projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
+export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Career and skills', projects: 'Projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
 export const ISLAND_NAMES = ['Green meadow', 'Red quarry', 'Valley', 'Sagarmatha', 'Pine forest', 'Shore'];
 export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
 export const FOOTER: Field[] = [
@@ -130,13 +128,12 @@ export interface Profile { fullName: string; displayName: string; status: Maybe;
 export interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
 export interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
 export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; description: Maybe; icon: Maybe; projects: string[] }
-export interface Service extends Entry { title: string; icon?: IconName; detail: Maybe }
 export interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
 export interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
 export interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
 export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
 export interface Content {
-  profile: Profile; education: Education[]; career: Career[]; skills: Skill[]; services: Service[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
+  profile: Profile; education: Education[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
   contact: { email: Maybe; invitation: Maybe; topics: string[]; links: { id: string; label: string; url: Maybe }[] };
   map: { welcome: { greeting: Maybe; summary: Maybe; availability: Maybe; invite: Maybe }; checkpoints: Checkpoint[] };
   footer: { handle: Maybe; since: Maybe<number>; tagline: Maybe; rights: Maybe; notice: Maybe };

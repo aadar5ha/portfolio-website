@@ -52,15 +52,14 @@ function SkillList({ skills }: { skills: Skill[] }) {
     {plain.length > 0 && <Tags of={plain.map((s) => s.name)} />}
   </div>;
 }
-function Services({ head }: Props) {
-  if (!D.career.length && !D.services.length && !D.skills.length) return <Empty head={head}>Nothing here yet.</Empty>;
-  const services = D.services.length > 0 && <ul className={D.career.length ? 'jobs two' : 'jobs'}>{D.services.map((s) => <Job key={s.id} icon={s.icon} title={s.title} text={s.detail} />)}</ul>;
+function CareerAndSkills({ head }: Props) {
+  if (!D.career.length && !D.skills.length) return <Empty head={head}>Nothing here yet.</Empty>;
   const groups = skillGroups.map(([k, name]) => [name, D.skills.filter((s) => s.status === k)] as const).filter(([, l]) => l.length);
   return <>
-    <section className="pane">{head}{D.career.length ? <ul className="jobs">{D.career.map((e) => {
+    <section className="pane">{head}{D.career.length > 0 && <ul className="jobs">{D.career.map((e) => {
       const from = month(e.start), to = month(e.end), when = e.status === 'current' && from ? `${from} – ${to ?? 'present'}` : span(from, to);
-      return <Job key={e.id} icon={e.icon} title={joined(e.role, e.organization)!} meta={joined(e.status === 'goal' ? 'Goal' : e.kind, e.status === 'goal' ? null : when, e.location)} text={e.description} />; })}</ul> : services}</section>
-    {D.career.length > 0 && services && <section className="pane below"><div className="head"><Prompt run="ls services/" note="what I offer" /><h3>Services</h3></div>{services}</section>}
+      const kind = e.kind === 'Job' && !e.organization && !when ? null : e.kind;   // "Job" on its own says nothing
+      return <Job key={e.id} icon={e.icon} title={joined(e.role, e.organization)!} meta={e.status === 'goal' ? joined('Goal', e.location) : joined(kind, when, e.location)} text={e.description} />; })}</ul>}</section>
     {groups.length > 0 && <section className="pane below"><div className="head"><Prompt run="ls skills/" note="what I know" /><h3>Skills</h3></div>
       {groups.map(([name, l]) => <div className="skill-group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>)}</section>}
   </>;
@@ -113,4 +112,4 @@ function Contact({ head }: Props) {
   </div>;
 }
 
-export const sections: Record<SectionId, React.ComponentType<Props>> = { about: About, services: Services, projects: Projects, credentials: Credentials, documents: Documents, contact: Contact };
+export const sections: Record<SectionId, React.ComponentType<Props>> = { about: About, services: CareerAndSkills, projects: Projects, credentials: Credentials, documents: Documents, contact: Contact };

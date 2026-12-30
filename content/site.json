@@ -78,22 +78,6 @@
       "visible": true
     }
   ],
-  "services": [
-    {
-      "id": "programming",
-      "title": "Programming",
-      "icon": "auto",
-      "detail": "Writing clear, working code for a defined task.",
-      "visible": true
-    },
-    {
-      "id": "technical-problem-solving",
-      "title": "Technical problem-solving",
-      "icon": "auto",
-      "detail": "Tracing a problem to its cause and working out a fix.",
-      "visible": true
-    }
-  ],
   "projects": [
     {
       "id": "aadar5ha-portfolio",
@@ -157,8 +141,8 @@
       },
       {
         "id": "services",
-        "title": "Services",
-        "intro": "What I do, and what I can help you with.",
+        "title": "Career",
+        "intro": null,
         "visible": true
       },
       {

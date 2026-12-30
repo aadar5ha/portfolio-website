@@ -6,7 +6,7 @@ import type { Content } from '../../cms/schema';
 const draft = (globalThis as { portfolioDraft?: Content }).portfolioDraft;
 const content = draft ?? (saved as unknown as Content);
 
-export const { profile, education, skills, services, achievements, documents, contact, footer } = content;
+export const { profile, education, skills, achievements, documents, contact, footer } = content;
 export const career = content.career ?? [];
 export const projects = [...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured));
 export const { welcome, checkpoints } = content.map;

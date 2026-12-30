@@ -34,6 +34,9 @@ function value(f: Field, v: unknown): unknown {
 const fields = (defs: Field[], v: unknown): Obj => Object.fromEntries(defs.map((f) => [f.key, value(f, obj(v)[f.key]) ?? (f.required ? '' : null)]));
 const ident = (v: unknown, used: Set<string>) => { let id = typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) && !used.has(v) ? v : crypto.randomUUID().slice(0, 8); while (used.has(id)) id = crypto.randomUUID().slice(0, 8); used.add(id); return id; };
 
+/** Services left the website, and its section became Career. Drafts and backups from before still carry the old name. */
+const renamed = (p: Obj): Obj => ({ ...p, title: /^(career (and|&) )?services$/i.test(String(p.title).trim()) ? 'Career' : p.title, intro: p.intro === 'What I do, and what I can help you with.' ? null : p.intro });
+
 /** Rebuilds content field by field. Anything the schema does not describe is dropped, so nothing unexpected can be stored or published. */
 export function clean(input: unknown): Content {
   const c = obj(input), out: Obj = { profile: fields(PROFILE, c.profile) };
@@ -41,7 +44,7 @@ export function clean(input: unknown): Content {
   const used = new Set<string>(), contact = obj(c.contact), map = obj(c.map);
   out.contact = { ...fields(CONTACT, contact), links: list(contact.links, 20).map((l) => ({ id: ident(obj(l).id, used), ...fields(LINK, l) })) };
   const seen = new Map<SectionId, Obj>();
-  for (const p of list(map.checkpoints, 6).map(obj)) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p);
+  for (const p of list(map.checkpoints, 6).map(obj)) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p.id === 'services' ? renamed(p) : p);
   for (const id of SECTION_IDS) if (!seen.has(id)) seen.set(id, { title: id, visible: false });
   out.map = { welcome: fields(WELCOME, map.welcome), checkpoints: [...seen].map(([id, p]) => ({ id, ...fields(CHECKPOINT, p), visible: p.visible !== false })) };
   out.footer = fields(FOOTER, c.footer);
@@ -84,7 +87,7 @@ export function publicContent(c: Content): Content {
   const url = (v: string | null) => (v && goodUrl(v) ? v : null), on = <T extends { visible: boolean }>(l: T[]) => l.filter((e) => e.visible);
   const projects = on(c.projects).map((p) => ({ ...p, github: url(p.github), demo: url(p.demo) })), ids = new Set(projects.map((p) => p.id));
   return {
-    ...c, projects, education: on(c.education), career: on(c.career), services: on(c.services),
+    ...c, projects, education: on(c.education), career: on(c.career),
     skills: on(c.skills).map((s) => ({ ...s, projects: s.projects.filter((p) => ids.has(p)) })),
     achievements: on(c.achievements).map((a) => ({ ...a, link: url(a.link) })),
     documents: on(c.documents).map((d) => ({ ...d, link: url(d.link) })).filter((d) => d.file || d.link),
@@ -99,9 +102,7 @@ export const filesIn = (c: unknown): string[] => [...new Set([...JSON.stringify(
 /** One fixed spelling of the content, so that the same content always has the same fingerprint. */
 export const canonical = (c: unknown): string => JSON.stringify(clean(c));
 export async function fingerprint(c: unknown): Promise<string> {
-  // Career and the drawings were added later. While unused they are left out, so content published before they existed keeps its fingerprint.
-  const plain = <T extends { icon?: string }>(l: T[]) => l.map(({ icon, ...e }) => (icon && icon !== 'auto' ? { ...e, icon } : e)), all = clean(c), rest: Partial<Content> = { ...all, services: plain(all.services) as Content['services'] }, career = plain(all.career); delete rest.career;
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(career.length ? { ...rest, career } : rest)));
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(c)));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

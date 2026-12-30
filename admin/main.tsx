@@ -20,7 +20,7 @@ function Shell() {
   const { setDeployment } = s, waiting = state.deployment.state === 'pending'; // only while a deployment is under way
   useEffect(() => { if (!waiting) return; const t = setInterval(() => { if (!document.hidden) api<Deployment>('GET', 'deployment').then(setDeployment).catch(() => {}); }, 10_000); return () => clearInterval(t); }, [waiting]); // eslint-disable-line
   const logout = () => { api('POST', 'auth/logout').then(() => location.replace('/admin/')).catch((e: Error) => s.tell({ kind: 'bad', text: e.message })); };
-  const bad = new Set(issues.map((p) => (p.page === 'services' ? 'skills' : p.page))), here = page === 'services' ? 'skills' : page;
+  const bad = new Set(issues.map((p) => p.page)), here = page;
   return <div className="shell">
     <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current!.focus(); }}>Skip to the content</a>
     <aside data-open={menu || undefined}>
