@@ -56,7 +56,7 @@ Needs [Node.js](https://nodejs.org) 22 or newer.
 | Part | Where |
 | --- | --- |
 | Colours and type | top of `src/styles/base.css` |
-| The popup | `src/components/Dossier.tsx`, `src/components/sections.tsx`, `src/styles/dossier.css` |
+| The terminal popup | `src/components/Dossier.tsx` (its commands and their notes are at the top), `src/components/sections.tsx`, `src/styles/dossier.css` |
 | Islands: shape, rivers, woods, peaks, place names | `ISLANDS` in `src/map/geography.ts`, then `npm run terrain` |
 | Where islands sit | `PLACED` in the same file, then `npm run terrain` |
 | Ground colours; how layers are drawn | `src/styles/map.css`, `src/map/layers.tsx`, `src/map/Landmarks.tsx` |

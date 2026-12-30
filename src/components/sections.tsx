@@ -1,6 +1,7 @@
 import * as D from '../data';
 import type { SectionId, Skill } from '../../cms/schema';
 import { Markdown } from './Markdown';
+import { Prompt } from './Prompt';
 
 /* One component per section. They only lay out what content/site.json provides; no personal details belong here.
    Everything is built from the same plain rows: a label on the left, the information on the right. A field left empty is not shown. */
@@ -23,6 +24,7 @@ function About() {
     {p.biography && <Markdown text={p.biography} />}
     <dl className="rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}</dl>
     </div>{D.education.length > 0 && <div>
+    <Prompt run="cat education.txt" note="read where I studied" />
     <h3>Education</h3>
     <dl className="rows">{D.education.map((e) => {
       const years = e.status === 'ongoing' && e.startYear ? `${e.startYear} – ${e.endYear ? `${e.endYear} (expected)` : 'present'}` : span(e.startYear, e.endYear), where = joined(e.institution, e.location, years, e.status === 'planned' ? 'Planned' : null);
@@ -47,6 +49,7 @@ function Services() {
     <h3>What I offer</h3>
     <dl className="rows">{D.services.map((s) => <Row key={s.id} label={s.title}>{s.detail}</Row>)}</dl>
     </div>}{D.skills.length > 0 && <div>
+    <Prompt run="ls skills/" note="list what I know" />
     <h3>Skills</h3>
     <dl className="rows">{skillGroups.map(([k, name]) => { const l = D.skills.filter((s) => s.status === k); return l.length > 0 && <Row key={k} label={name}><SkillList skills={l} /></Row>; })}</dl>
   </div>}</div>;

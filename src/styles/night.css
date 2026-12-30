@@ -1,7 +1,7 @@
 /* Night: the interface palette and the lights. The map's own night colours are in night.generated.css. */
 [data-sky=night] {
   color-scheme: dark;
-  --sky: #0c0e2b; --note: #b3bcff; --bar: #080a1f; --page: #12153a; --glass: #12153ae0; --cream: #161a44; --parchment: #262c66; --sand: #333a80; --white: #1d2252;
+  --sky: #0c0e2b; --note: #b3bcff; --bar: #080a1f; --page: #12153a; --cream: #161a44; --parchment: #262c66; --sand: #333a80; --white: #1d2252;
   --forest: #5fe3f7; --brown: #9aa4f0; --blue-dark: #4fc9f5;
   --red: #ff62c0; --red-dark: #74e6fa; --on-red: #170b2e; --next: linear-gradient(100deg, #46dcf5, #b39bff); --next-ink: #0c0e2b; --next-base: #7fbcfa;
   --ink: #eef1ff; --ink-soft: #b4bbe6; --line: #6a74c8; --rule: #6a74c855;

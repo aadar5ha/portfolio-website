@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { checkpoints } from '../data';
+import type { SectionId } from '../../cms/schema';
+import { checkpoints, profile } from '../data';
 import { prefersReducedMotion } from '../hooks/useScrollMap';
+import { Prompt } from './Prompt';
 import { sections } from './sections';
 
-/** A few quiet map contours in the corner of the sheet. */
-const RINGS = ['M420 214C352 232 300 196 262 158 214 112 166 104 150 58 142 34 150 14 158 0', 'M420 176C366 190 330 158 298 128 256 90 214 80 202 44 197 26 202 12 207 0', 'M420 138C382 148 356 124 332 100 300 68 266 60 256 32 253 20 255 10 258 0', 'M420 100C396 106 380 90 364 74 344 54 318 44 312 20 311 12 311 6 312 0', 'M420 62C408 64 400 56 392 46 382 34 368 24 366 0'];
+const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+/** The command that "opens" each section: cat reads one file, ls lists a folder. The note says so for people new to Linux. */
+const COMMANDS: Record<SectionId, [command: string, end: string, note: string]> = {
+  about: ['cat', '.txt', 'read about me'], services: ['ls', '/', 'list what I do'], projects: ['ls', '/', 'list my projects'],
+  credentials: ['ls', '/', 'list my certificates and awards'], documents: ['ls', '/', 'list my documents'], contact: ['cat', '.txt', 'read how to reach me'],
+};
 interface Props { index: number; onMove: (i: number) => void; onClosed: () => void }
 
 /** The one popup used by all six checkpoints. A native modal <dialog> traps focus and makes the map inert. */
@@ -14,6 +20,7 @@ export function Dossier({ index, onMove, onClosed }: Props) {
   /** The section on the sheet. It follows `index` once the old text has faded out. */
   const [shown, setShown] = useState(index);
   const c = checkpoints[shown], Section = sections[c.id], prev = checkpoints[shown - 1], next = checkpoints[shown + 1];
+  const name = slug(c.title), [command, end, note] = COMMANDS[c.id];
 
   useEffect(() => { const d = dialog.current!; if (!d.open) d.showModal(); return () => clearTimeout(timer.current); }, []);
   useEffect(() => {
@@ -35,10 +42,10 @@ export function Dossier({ index, onMove, onClosed }: Props) {
       onPointerDown={(e) => { pressedOutside.current = outside(e); }} onClick={(e) => { if (outside(e) && pressedOutside.current) close(); }}
       onKeyDown={(e) => { if ((e.target as Element).matches('input,textarea,select')) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}>
       <div className="folder"><article className="paper" data-section={c.id}>
-        <svg className="contours" viewBox="0 0 420 260" aria-hidden="true">{RINGS.map((d) => <path key={d} d={d} />)}</svg>
-        <header key={`h${shown}`}><h2 id="dossier-title">{c.title}</h2></header>
+        <div className="bar" aria-hidden="true"><svg viewBox="0 0 24 20"><rect x="1" y="1" width="22" height="18" rx="3" /><path d="M6 6.500l4 3.500-4 3.500M12.500 14H18" /></svg><span>{profile.displayName}@portfolio: ~/{name}</span></div>
+        <header key={`h${shown}`}><Prompt run={`${command} ${name}${end}`} note={note} /><h2 id="dossier-title">{c.title}</h2></header>
         <button type="button" className="close" onClick={close} aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
-        <div ref={scroller} className="content" key={`c${shown}`} tabIndex={0} role="region" aria-label={c.title}>{c.intro && <p>{c.intro}</p>}<Section /></div>
+        <div ref={scroller} className="content" key={`c${shown}`} tabIndex={0} role="region" aria-label={c.title}>{c.intro && <p>{c.intro}</p>}<Section /><Prompt /></div>
         <footer>
           <button type="button" className="prev" aria-disabled={!prev || undefined} onClick={() => go(-1)}><span className="sr">Previous: </span>{prev && `← ${prev.title}`}</button>
           <span className="step" aria-hidden="true">{shown + 1} of {checkpoints.length}</span>
