@@ -141,7 +141,7 @@
       },
       {
         "id": "services",
-        "title": "Career",
+        "title": "Career and Skills",
         "intro": null,
         "visible": true
       },
@@ -153,14 +153,14 @@
       },
       {
         "id": "credentials",
-        "title": "Achievements",
-        "intro": "A record of certificates, academic achievements and awards.",
+        "title": "Achievements and Certifications",
+        "intro": null,
         "visible": true
       },
       {
         "id": "documents",
         "title": "Documentation",
-        "intro": "Papers kept on file, ready to read or download.",
+        "intro": null,
         "visible": true
       },
       {
