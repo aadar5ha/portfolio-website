@@ -41,8 +41,35 @@
       "visible": true
     }
   ],
-  "skills": [],
+  "skills": [
+    {
+      "id": "41d812d8",
+      "name": "Linux and Bash",
+      "category": "Cybersecurity",
+      "status": "learning",
+      "description": null,
+      "icon": null,
+      "projects": [],
+      "visible": true
+    },
+    {
+      "id": "8202a826",
+      "name": "Networking",
+      "category": "Networking",
+      "status": "current",
+      "description": null,
+      "icon": null,
+      "projects": [],
+      "visible": true
+    }
+  ],
   "services": [
+    {
+      "id": "programming",
+      "title": "Programming",
+      "detail": "Writing clear, working code for a defined task.",
+      "visible": true
+    },
     {
       "id": "technical-problem-solving",
       "title": "Technical problem-solving",
@@ -84,12 +111,23 @@
       "Hiring inquiry",
       "Something else"
     ],
-    "links": []
+    "links": [
+      {
+        "id": "feb6e7c5",
+        "label": "Github",
+        "url": "https://github.com/aadar5ha"
+      },
+      {
+        "id": "8292c8e9",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/aadar5ha/"
+      }
+    ]
   },
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "I build --------------------------------------------.",
+      "summary": "I like to break things.",
       "availability": null,
       "invite": "Go through the islands below to know more about me"
     },
@@ -114,7 +152,7 @@
       },
       {
         "id": "credentials",
-        "title": "Credentials and achievements",
+        "title": "Achievements",
         "intro": "A record of certificates, academic achievements and awards.",
         "visible": true
       },
@@ -135,7 +173,7 @@
   "footer": {
     "handle": "@aadar5ha",
     "since": null,
-    "tagline": "Developer working with -------------",
+    "tagline": "Problem Solver.",
     "rights": "All rights reserved.",
     "notice": "The design, map and artwork may not be copied or reused without permission."
   }
