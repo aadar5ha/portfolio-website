@@ -127,7 +127,7 @@
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "I like to break things.",
+      "summary": "Understanding systems. Uncovering weaknesses. Securing the future",
       "availability": null,
       "invite": "Go through the islands below to know more about me"
     },
@@ -173,7 +173,7 @@
   "footer": {
     "handle": "@aadar5ha",
     "since": null,
-    "tagline": "Problem Solver.",
+    "tagline": "If you're reading this, have a good dayy : )",
     "rights": "All rights reserved.",
     "notice": "The design, map and artwork may not be copied or reused without permission."
   }
