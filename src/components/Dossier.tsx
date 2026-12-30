@@ -4,18 +4,18 @@ import { checkpoints, profile } from '../data';
 import { prefersReducedMotion } from '../hooks/useScrollMap';
 import { Prompt } from './Prompt';
 import { sections } from './sections';
+import { Shell, slug } from './Shell';
 
-const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 /** The command that "opens" each section: cat reads one file, ls lists a folder. The note says so for people new to Linux. */
 const COMMANDS: Record<SectionId, [command: string, end: string, note: string]> = {
-  about: ['cat', '.txt', 'read about me'], services: ['ls', '/', 'list what I do'], projects: ['ls', '/', 'list my projects'],
+  about: ['cat', '.txt', 'about me'], services: ['ls', '/', 'list what I do'], projects: ['ls', '/', 'list my projects'],
   credentials: ['ls', '/', 'list my certificates and awards'], documents: ['ls', '/', 'list my documents'], contact: ['cat', '.txt', 'read how to reach me'],
 };
 interface Props { index: number; onMove: (i: number) => void; onClosed: () => void }
 
 /** The one popup used by all six checkpoints. A native modal <dialog> traps focus and makes the map inert. */
 export function Dossier({ index, onMove, onClosed }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null), scroller = useRef<HTMLDivElement>(null), pressedOutside = useRef(false), timer = useRef(0);
+  const dialog = useRef<HTMLDialogElement>(null), pressedOutside = useRef(false), timer = useRef(0);
   const [closing, setClosing] = useState(false);
   /** The section on the sheet. It follows `index` once the old text has faded out. */
   const [shown, setShown] = useState(index);
@@ -43,9 +43,11 @@ export function Dossier({ index, onMove, onClosed }: Props) {
       onKeyDown={(e) => { if ((e.target as Element).matches('input,textarea,select')) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}>
       <div className="folder"><article className="paper" data-section={c.id}>
         <div className="bar" aria-hidden="true"><svg viewBox="0 0 24 20"><rect x="1" y="1" width="22" height="18" rx="3" /><path d="M6 6.500l4 3.500-4 3.500M12.500 14H18" /></svg><span>{profile.displayName}@portfolio: ~/{name}</span></div>
-        <header key={`h${shown}`}><Prompt run={`${command} ${name}${end}`} note={note} /><h2 id="dossier-title">{c.title}</h2></header>
         <button type="button" className="close" onClick={close} aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
-        <div ref={scroller} className="content" key={`c${shown}`} tabIndex={0} role="region" aria-label={c.title}>{c.intro && <p>{c.intro}</p>}<Section /><Prompt /></div>
+        <div className="content" tabIndex={0} role="region" aria-label={c.title}>
+          <div className="page" key={shown}><Section head={<header className="head"><Prompt run={`${command} ${name}${end}`} note={note} /><h2 id="dossier-title">{c.title}</h2>{c.intro && <p>{c.intro}</p>}</header>} /></div>
+          <Shell index={shown} onOpen={onMove} onExit={close} />
+        </div>
         <footer>
           <button type="button" className="prev" aria-disabled={!prev || undefined} onClick={() => go(-1)}><span className="sr">Previous: </span>{prev && `← ${prev.title}`}</button>
           <span className="step" aria-hidden="true">{shown + 1} of {checkpoints.length}</span>
