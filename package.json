@@ -1,7 +1,10 @@
 {
   "name": "aadar5ha-portfolio",
-  "version": "1.0.0",
   "description": "aadar5ha portfolio",
+  "homepage": "https://www.aadarsha-neupane.com.np",
+  "repository": "github:aadar5ha/portfolio-website",
+  "license": "UNLICENSED",
+  "version": "1.0.0",
   "scripts": {
     "dev": "vite",
     "build": "npm run check && npm run night && tsc && tsc -p admin && tsc -p functions && vite build",

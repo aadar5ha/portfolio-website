@@ -1,13 +1,15 @@
-/* Starts the built site with Cloudflare's own local runtime, an empty database and the stand-in GitHub. Used by the tests. */
-import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync, cpSync } from 'node:fs';
+/* Builds the site with its own sample content, so your real content never affects a test, and starts it with Cloudflare's own local runtime, an empty database and the stand-in GitHub. Used by the tests. */
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync, cpSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fakeGithub } from './fake-github.mjs';
 const root = new URL('..', import.meta.url).pathname;
 export async function start(port, extra = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'portfolio-test-')), gh = fakeGithub(port + 1), site = `http://localhost:${port}`;
-  for (const d of ['dist', 'functions', 'cms', 'content']) cpSync(join(root, d), join(dir, d), { recursive: true });
+  for (const d of ['admin', 'cms', 'functions', 'public', 'src', 'index.html', 'package.json', 'tsconfig.json', 'vite.config.ts']) cpSync(join(root, d), join(dir, d), { recursive: true });
+  cpSync(join(root, 'tests/sample-content.json'), join(dir, 'content/site.json')); symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'));
+  execFileSync(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'error'], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
   const vars = { SITE_URL: site, GITHUB_CLIENT_ID: 'id', GITHUB_CLIENT_SECRET: 'test-secret', ADMIN_GITHUB_ID: '4242', GITHUB_TOKEN: 'publish-key', GITHUB_REPO: 'me/site', TEST_GITHUB: `http://localhost:${port + 1}`, ...extra };
   writeFileSync(join(dir, '.dev.vars'), Object.entries(vars).filter(([, v]) => v !== null).map(([k, v]) => `${k}=${v}`).join('\n'));
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/proxy/i.test(k)));

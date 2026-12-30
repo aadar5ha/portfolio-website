@@ -1,16 +1,25 @@
-# Setting it up, once
+# Setting it up
 
-About an hour the first time. You need your GitHub account and a free Cloudflare account. You never paste a key into the code.
+Do this once. It takes about an hour, with a GitHub account and a free Cloudflare account. Keys go into Cloudflare only: never into the code, a chat or a screenshot.
 
-**Before you start:** the website currently runs on GitHub Pages. It stays online until step 6, so you can stop at any point without breaking anything.
+**This website's own setup is finished up to step 6.** Step 7 is the last bit of tidying.
 
-## 1. The code is on GitHub
+Menu names change now and then. If one looks different, look for the closest match.
 
-It is in `aadar5ha/portfolio-website`, on the branch **`site`**. The branch `main` still holds the old "Working on it." page, which GitHub Pages keeps showing until step 6. Leave `main` alone.
+## 1. The branches
 
-## 2. Create the Cloudflare Pages project
+| Branch | What it is |
+| --- | --- |
+| `site` | The website. Every push goes live. The dashboard publishes here. |
+| `main` | The old placeholder page. Keep it until step 7 is done. |
 
-Cloudflare → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → choose the repository.
+## 2. Cloudflare Pages project
+
+Cloudflare's **Create application** menu makes a Worker, which is the wrong kind. Open the Pages setup directly instead:
+
+`https://dash.cloudflare.com/?to=/:account/pages/new/provider/github`
+
+Give Cloudflare access to this repository only, then use:
 
 | Setting | Value |
 | --- | --- |
@@ -19,73 +28,103 @@ Cloudflare → **Workers & Pages** → **Create** → **Pages** → **Connect to
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 
-Then **Save and Deploy**. You get an address like `https://portfolio-website.pages.dev`. The map should work there. Then, in the project's **Settings → Builds**, set preview branches to **None**, so Cloudflare does not try to build `main`. `/admin/` says it is not set up yet, which is right.
+A **Build output directory** box means you are in the right place. A **Deploy command** box means you are not.
 
-## 3. Create the database and the file storage
+## 3. Database and file storage
 
-Both have free plans.
+Create the two stores first, then connect them.
 
-1. **Storage & databases → D1** → Create a database called `portfolio`.
-2. **Storage & databases → KV** → Create a namespace called `portfolio-files`.
-3. Your Pages project → **Settings → Bindings** → add, for **Production** only:
-   - D1 database, variable name `DB`, database `portfolio`
-   - KV namespace, variable name `FILES`, namespace `portfolio-files`
+1. **Storage & databases → D1** → create `portfolio`. Add no tables; the first sign-in makes them.
+2. **Storage & databases → KV** → create `portfolio-files`.
+3. Your Pages project → **Settings → Bindings**, for **Production**:
 
-The tables are made by themselves the first time you sign in.
+| Type | Variable name | Value |
+| --- | --- | --- |
+| D1 database | `DB` | `portfolio` |
+| KV namespace | `FILES` | `portfolio-files` |
 
-## 4. Create the two GitHub keys
+The **variable name** must be exactly `DB` and `FILES`. It is not the name of the store.
 
-**A. For signing in** (it can only see who you are). GitHub → Settings → Developer settings → **OAuth Apps** → New.
+## 4. Two GitHub keys
 
-- Homepage URL: `https://www.aadarsha-neupane.com.np`
-- Authorization callback URL: `https://www.aadarsha-neupane.com.np/api/auth/callback`
+GitHub shows each secret once, so paste it into Cloudflare (step 5) straight away.
 
-Copy the client ID, then generate a client secret.
+**A. For signing in:** [new OAuth app](https://github.com/settings/applications/new)
 
-**B. For publishing** (it can write to one repository). GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate.
+| Field | Value |
+| --- | --- |
+| Homepage URL | `https://www.aadarsha-neupane.com.np` |
+| Redirect URI (once called "Authorization callback URL") | `https://www.aadarsha-neupane.com.np/api/auth/callback` |
+| Allow wildcard matching, Enable Device Flow | off |
 
-- Repository access: **Only select repositories** → `portfolio-website`
-- Permissions → Repository → **Contents: Read and write**. Nothing else.
-- Expiration: choose a date and put a reminder in your calendar. When it expires, publishing stops, and the website and your drafts stay as they are.
+Register it, copy the **Client ID**, then generate a **client secret**.
 
-**Your account number:** open `https://api.github.com/users/aadar5ha` and copy the number after `"id"`. A number is used because a user name can be changed and then taken by someone else.
+**B. For publishing:** [new fine-grained token](https://github.com/settings/personal-access-tokens/new)
 
-Turn on two-factor sign-in for your GitHub account: it now protects your website too.
+- Repository access: **Only select repositories** → this one
+- Repository permissions: **Contents: Read and write**, nothing else
+- Expiration: pick a date and set a reminder. When it expires, publishing stops. The website and your drafts stay.
 
-## 5. Give the settings to Cloudflare
+Turn on two-factor sign-in for GitHub. That account now protects your website too.
 
-Pages project → **Settings → Variables and Secrets**, for **Production** only. Choose the type **Secret** where the table says so.
+## 5. Settings
+
+Pages project → **Settings → Variables and Secrets**, for **Production**:
 
 | Name | Type | Value |
 | --- | --- | --- |
 | `SITE_URL` | Text | `https://www.aadarsha-neupane.com.np` |
-| `GITHUB_CLIENT_ID` | Text | from 4A |
-| `GITHUB_CLIENT_SECRET` | **Secret** | from 4A |
-| `ADMIN_GITHUB_ID` | Text | your account number |
-| `GITHUB_TOKEN` | **Secret** | from 4B |
+| `ADMIN_GITHUB_ID` | Text | the number after `"id"` at `https://api.github.com/users/aadar5ha` |
 | `GITHUB_REPO` | Text | `aadar5ha/portfolio-website` |
 | `GITHUB_BRANCH` | Text | `site` |
+| `GITHUB_CLIENT_ID` | Text | from 4A |
+| `GITHUB_CLIENT_SECRET` | **Secret** | from 4A |
+| `GITHUB_TOKEN` | **Secret** | from 4B |
 
-Optional, so the dashboard can say exactly why a deployment failed. Without these it still knows when your content is live.
+Then **Deployments → ⋯ → Retry deployment**. Settings only reach new deployments, so do this after every change here.
+
+<details>
+<summary>Optional: let the dashboard say why a deployment failed</summary>
 
 | Name | Type | Value |
 | --- | --- | --- |
 | `CF_ACCOUNT_ID` | Text | on the Workers & Pages overview |
 | `CF_PAGES_PROJECT` | Text | the project's name |
-| `CF_API_TOKEN` | **Secret** | My Profile → API Tokens → custom token with **Cloudflare Pages: Read** only |
+| `CF_API_TOKEN` | **Secret** | a custom API token with **Cloudflare Pages: Read** only |
 
-Settings only reach new deployments: **Deployments** → newest → **Retry deployment**.
+Without these the dashboard still knows when your content is live.
+</details>
 
-Never add `TEST_GITHUB`. It is for the tests on your own computer.
+Never add `TEST_GITHUB`. It is for the automatic tests.
 
-## 6. Move the domain
+## 6. Domain and first sign-in
 
-1. Pages project → **Custom domains** → add `www.aadarsha-neupane.com.np`, and follow what Cloudflare shows. If your domain's DNS is not at Cloudflare, that means changing the `www` CNAME record to your `.pages.dev` address where the domain is managed.
-2. Add `aadarsha-neupane.com.np` too. The address without `www` needs the DNS to be at Cloudflare. Then add a redirect rule from it to `www`.
-3. When `www` shows the map: GitHub repository → Settings → Pages → remove the custom domain and turn Pages off.
+1. Pages project → **Custom domains → Set up a custom domain** → `www.aadarsha-neupane.com.np`. Accept the DNS record and wait for **Active**.
+2. Open `/admin/` on that address and sign in with GitHub.
+3. Change something small, save, preview and publish. Wait for **Published and live**.
+4. Open `/admin/` in a private window. It must ask you to sign in.
 
-## 7. Sign in
+## 7. Retire the old GitHub Pages site
 
-Open `https://www.aadarsha-neupane.com.np/admin/` → **Sign in with GitHub**. Try it from another GitHub account or a private window too: it must be refused.
+The address without `www` still goes through GitHub Pages, which sends visitors on to `www`. It works, so there is no hurry. To let Cloudflare do it, keep this order:
 
-Then change something small, save, preview and publish it. Wait for **Published and live**.
+1. Cloudflare → your domain → **Rules → Redirect Rules** → create one:
+   - When the **hostname** equals `aadarsha-neupane.com.np`
+   - Dynamic redirect to `concat("https://www.aadarsha-neupane.com.np", http.request.uri.path)`, status **301**, keep the query string
+2. **DNS → Records**: delete the four `A` records that start with `185.199`, then add one `A` record: name `@`, address `192.0.2.1`, **Proxied** (orange cloud). That address goes nowhere on purpose; the rule answers first.
+3. Open `https://aadarsha-neupane.com.np`. It must land on the `www` address.
+4. Only then: GitHub repository → **Settings → Pages** → remove the custom domain and unpublish the site. After that, `main` can be deleted.
+
+Do not touch the `www` record.
+
+## When something does not work
+
+| What you see | What to do |
+| --- | --- |
+| "Not set up yet" on `/admin/` | A name is missing or misspelled in step 3 or 5, is saved under Preview, or needs a new deployment. |
+| GitHub says the redirect address does not match | The Redirect URI in 4A must be exactly as shown. |
+| Sign-in fails right after GitHub | Make a new client secret, save it, retry the deployment. |
+| "Site can't be reached" just after adding the domain | Your internet provider remembers the time before. It clears by itself, usually within an hour. Check with [dnschecker.org](https://dnschecker.org). |
+| The old page still shows | Your browser saved it. Press Ctrl + Shift + R. |
+| A red ✗ called "Workers Builds" on GitHub | Left over from the wrong Cloudflare menu. The website is fine. Disconnect the repository from that Worker in Cloudflare. |
+| A secret was visible in a screenshot | Make a new one, save it as type **Secret**, retry the deployment, then delete the old one on GitHub. |

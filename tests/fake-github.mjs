@@ -9,7 +9,7 @@ export function fakeGithub(port) {
   const g = { userId: 4242, status: 200, stage: null, log, blobs, refs: {}, seenTokens: new Set(),
     file: (p) => { const t = trees.get(commits.get(g.refs.main).tree); return t[p] ? blobs.get(t[p]) : null; }, paths: () => Object.keys(trees.get(commits.get(g.refs.main).tree)),
     commit: (files) => { const parent = g.refs.main, t = { ...(parent ? trees.get(commits.get(parent).tree) : {}) }; for (const [p, v] of Object.entries(files)) t[p] = blob(Buffer.from(v)); const th = sha(JSON.stringify(t)); trees.set(th, t); const c = { tree: th, parents: parent ? [parent] : [] }, ch = sha(JSON.stringify(c) + Math.random()); commits.set(ch, c); g.refs.main = ch; return ch; }, commits };
-  g.commit({ 'content/site.json': readFileSync(new URL('../content/site.json', import.meta.url)), 'README.md': 'x' });
+  g.commit({ 'content/site.json': readFileSync(new URL('./sample-content.json', import.meta.url)), 'README.md': 'x' });
   const server = createServer(async (q, s) => {
     const chunks = []; for await (const c of q) chunks.push(c);
     const url = new URL(q.url, 'http://x'), text = Buffer.concat(chunks).toString(), body = text ? JSON.parse(text) : null, p = url.pathname, send = (d, c = 200) => { s.writeHead(c, { 'content-type': 'application/json' }); s.end(JSON.stringify(d)); };
