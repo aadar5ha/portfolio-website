@@ -3,11 +3,11 @@
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
     "status": null,
-    "location": null,
+    "location": "Kathmandu, Nepal",
     "currentEducation": null,
-    "photo": null,
+    "photo": "uploads/7b7a14b51871-unnamed.webp",
     "shortBio": null,
-    "introduction": "I’m Aadarsha Neupane, a developer working with Python and Django. My bachelor studies are in BSc CSIT, Computer Science and Information Technology.",
+    "introduction": "I’m Aadarsha Neupane, a developer working with -------. My bachelor studies are in BSc CSIT, Computer Science and Information Technology.",
     "biography": null,
     "interests": [],
     "goals": null,
@@ -41,53 +41,8 @@
       "visible": true
     }
   ],
-  "skills": [
-    {
-      "id": "python",
-      "name": "Python",
-      "category": "Programming",
-      "status": "current",
-      "description": null,
-      "icon": null,
-      "projects": [],
-      "visible": true
-    },
-    {
-      "id": "django",
-      "name": "Django",
-      "category": "Backend",
-      "status": "current",
-      "description": null,
-      "icon": null,
-      "projects": [],
-      "visible": true
-    }
-  ],
+  "skills": [],
   "services": [
-    {
-      "id": "web-development",
-      "title": "Web development",
-      "detail": "Websites and web applications, from structure to working pages.",
-      "visible": true
-    },
-    {
-      "id": "backend-development",
-      "title": "Backend development",
-      "detail": "The server side of an application: data, logic and the interfaces between them.",
-      "visible": true
-    },
-    {
-      "id": "python-and-django",
-      "title": "Python and Django",
-      "detail": "Applications built with Python and the Django framework.",
-      "visible": true
-    },
-    {
-      "id": "programming",
-      "title": "Programming",
-      "detail": "Writing clear, working code for a defined task.",
-      "visible": true
-    },
     {
       "id": "technical-problem-solving",
       "title": "Technical problem-solving",
@@ -122,7 +77,7 @@
   "achievements": [],
   "documents": [],
   "contact": {
-    "email": null,
+    "email": "aadarshaneupane400@gmail.com",
     "invitation": "Have a project to build, a role to fill or an idea to work on together? Send a message.",
     "topics": [
       "Collaboration",
@@ -134,7 +89,7 @@
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "I build scalable web backends and interactive digital experiences with Python and Django. BSc CSIT student.",
+      "summary": "I build --------------------------------------------.",
       "availability": null,
       "invite": "Go through the islands below to know more about me"
     },
