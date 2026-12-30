@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SectionId } from '../../cms/schema';
-import { checkpoints, profile } from '../data';
+import { career, checkpoints, profile } from '../data';
 import { prefersReducedMotion } from '../hooks/useScrollMap';
 import { Prompt } from './Prompt';
 import { sections } from './sections';
@@ -20,7 +20,8 @@ export function Dossier({ index, onMove, onClosed }: Props) {
   /** The section on the sheet. It follows `index` once the old text has faded out. */
   const [shown, setShown] = useState(index);
   const c = checkpoints[shown], Section = sections[c.id], prev = checkpoints[shown - 1], next = checkpoints[shown + 1];
-  const name = slug(c.title), [command, end, note] = COMMANDS[c.id];
+  // The popup with career and skills has a heading for each, so the first is just "Career", whatever the island is called.
+  const heading = c.id === 'services' && career.length ? 'Career' : c.title, [command, end, note] = COMMANDS[c.id];
 
   useEffect(() => { const d = dialog.current!; if (!d.open) d.showModal(); return () => clearTimeout(timer.current); }, []);
   useEffect(() => {
@@ -42,10 +43,10 @@ export function Dossier({ index, onMove, onClosed }: Props) {
       onPointerDown={(e) => { pressedOutside.current = outside(e); }} onClick={(e) => { if (outside(e) && pressedOutside.current) close(); }}
       onKeyDown={(e) => { if ((e.target as Element).matches('input,textarea,select')) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}>
       <div className="folder"><article className="paper" data-section={c.id}>
-        <div className="bar" aria-hidden="true"><svg viewBox="0 0 24 20"><rect x="1" y="1" width="22" height="18" rx="3" /><path d="M6 6.500l4 3.500-4 3.500M12.500 14H18" /></svg><span>{profile.displayName}@portfolio: ~/{name}</span></div>
+        <div className="bar" aria-hidden="true"><svg viewBox="0 0 24 20"><rect x="1" y="1" width="22" height="18" rx="3" /><path d="M6 6.500l4 3.500-4 3.500M12.500 14H18" /></svg><span>{profile.displayName}@portfolio: ~/{slug(c.title)}</span></div>
         <button type="button" className="close" onClick={close} aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
         <div className="content" tabIndex={0} role="region" aria-label={c.title}>
-          <div className="page" key={shown}><Section head={<header className="head"><Prompt run={`${command} ${name}${end}`} note={note} /><h2 id="dossier-title">{c.title}</h2>{c.intro && <p>{c.intro}</p>}</header>} /></div>
+          <div className="page" key={shown}><Section head={<header className="head"><Prompt run={`${command} ${slug(heading)}${end}`} note={note} /><h2 id="dossier-title">{heading}</h2>{c.intro && <p>{c.intro}</p>}</header>} /></div>
           <Shell index={shown} onOpen={onMove} onExit={close} />
         </div>
         <footer>
