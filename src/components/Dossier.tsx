@@ -8,7 +8,7 @@ import { Shell, slug } from './Shell';
 
 /** The command that "opens" each section: cat reads one file, ls lists a folder. The note says so for people new to Linux. */
 const COMMANDS: Record<SectionId, [command: string, end: string, note: string]> = {
-  about: ['cat', '.txt', 'about me'], services: ['ls', '/', 'list what I do'], projects: ['ls', '/', 'list my projects'],
+  about: ['cat', '.txt', 'about me'], services: ['ls', '/', 'my work'], projects: ['ls', '/', 'list my projects'],
   credentials: ['ls', '/', 'list my certificates and awards'], documents: ['ls', '/', 'list my documents'], contact: ['cat', '.txt', 'read how to reach me'],
 };
 interface Props { index: number; onMove: (i: number) => void; onClosed: () => void }

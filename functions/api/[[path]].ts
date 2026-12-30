@@ -34,7 +34,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (on('POST', 'auth', 'logout')) return logout(request, env, new URL(request.url).searchParams.has('everywhere'));
   if (on('GET', 'state')) {
     const [d, before, last, files, status] = await Promise.all([readDraft(env), base(env), lastPublish(env), allFiles(env), deployment(env)]);
-    return json({ user: me.login, csrf: me.csrf, expires: me.expires, draft: d ? JSON.parse(d.json) : before, saved: d && { version: d.version, at: d.at }, published: before, publishedAt: last?.at ?? null, files, deployment: status, repo: env.GITHUB_REPO });
+    return json({ user: me.login, csrf: me.csrf, expires: me.expires, draft: d ? clean(JSON.parse(d.json)) : before, saved: d && { version: d.version, at: d.at }, published: before, publishedAt: last?.at ?? null, files, deployment: status, repo: env.GITHUB_REPO });
   }
   if (on('PUT', 'draft')) {
     const v = await body(request), text = canonical(v.content); if (text.length > MAX) throw new Refusal(413, 'This is too much text to save.');

@@ -71,6 +71,8 @@ try {
   draft.profile.location = 'Mistake'; r = await call('PUT', 'draft', { content: draft, version: v }); r = await call('POST', 'draft/revert', { from: 'published', version: r.d.saved.version }); ok('draft goes back to the published version', r.d.draft.profile.location === 'Edited here');
   for (const u of ['http://example.com', 'https://localhost/x', 'https://127.0.0.1/', 'https://a.internal/', 'https://[::1]/']) ok(`link check refuses ${u}`, (await call('POST', 'link', { url: u })).status === 400);
   ok('the publishing key goes only to GitHub', [...gh.seenTokens].join() === 'Bearer publish-key');
+  // ---- content saved before Career existed
+  const { clean } = await import('../cms/content.ts'), { career, ...older } = clean(draft); ok('older content opens and keeps its fingerprint', clean(older).career.length === 0 && await fingerprint(older) === await fingerprint({ ...older, career: [] }) && await fingerprint(older) !== await fingerprint({ ...older, career: [{ id: 'a', role: 'Tester' }] }));
   // ---- ending
   ok('logout', (await call('POST', 'auth/logout')).status === 200 && (await get('/api/state', { headers: { cookie } })).status === 401);
   let last; for (let i = 0; i < 25; i++) last = await get('/api/auth/login'); ok('too many sign-ins are slowed down', last.headers.get('location') === '/admin/?problem=slow');

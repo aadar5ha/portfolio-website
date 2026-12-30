@@ -65,6 +65,7 @@ export function problems(c: Content): Problem[] {
       check(defs, e, k, name, e.id as string);
       if (k === 'documents' && !e.file && !e.link) add('Add a file or a link, or hide this document.');
       if (k === 'education' && e.startYear && e.endYear && (e.endYear as number) < (e.startYear as number)) add('The end year is before the start year.');
+      if (k === 'career' && e.start && e.end && (e.end as string) < (e.start as string)) add('The end date is before the start date.');
       if (k === 'projects' && e.start && e.end && (e.end as string) < (e.start as string)) add('The completion date is before the start date.');
     });
   }
@@ -83,7 +84,7 @@ export function publicContent(c: Content): Content {
   const url = (v: string | null) => (v && goodUrl(v) ? v : null), on = <T extends { visible: boolean }>(l: T[]) => l.filter((e) => e.visible);
   const projects = on(c.projects).map((p) => ({ ...p, github: url(p.github), demo: url(p.demo) })), ids = new Set(projects.map((p) => p.id));
   return {
-    ...c, projects, education: on(c.education), services: on(c.services),
+    ...c, projects, education: on(c.education), career: on(c.career), services: on(c.services),
     skills: on(c.skills).map((s) => ({ ...s, projects: s.projects.filter((p) => ids.has(p)) })),
     achievements: on(c.achievements).map((a) => ({ ...a, link: url(a.link) })),
     documents: on(c.documents).map((d) => ({ ...d, link: url(d.link) })).filter((d) => d.file || d.link),
@@ -98,7 +99,8 @@ export const filesIn = (c: unknown): string[] => [...new Set([...JSON.stringify(
 /** One fixed spelling of the content, so that the same content always has the same fingerprint. */
 export const canonical = (c: unknown): string => JSON.stringify(clean(c));
 export async function fingerprint(c: unknown): Promise<string> {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(c)));
+  // Career was added later. While it is empty it is left out, so content published before it existed keeps its fingerprint.
+  const { career, ...rest } = clean(c), h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(career.length ? { ...rest, career } : rest)));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

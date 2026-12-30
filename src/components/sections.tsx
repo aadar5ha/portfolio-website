@@ -50,12 +50,19 @@ function SkillList({ skills }: { skills: Skill[] }) {
   </>;
 }
 function Services({ head }: Props) {
-  if (!D.services.length && !D.skills.length) return <Empty head={head}>Nothing here yet.</Empty>;
-  const skills = D.skills.length > 0 && <section className="pane"><div className="head"><Prompt run="ls skills/" note="what I know" /><h3>Skills</h3></div>
-    {skillGroups.map(([k, name]) => { const l = D.skills.filter((s) => s.status === k); return l.length > 0 && <div className="group" key={k}><h4>{name}</h4><SkillList skills={l} /></div>; })}</section>;
-  return <div className="panes"><section className="pane">{head}
-    {D.services.length > 0 && <ul className={skills ? 'cards one' : 'cards'}>{D.services.map((s) => <li className="card" key={s.id}><h3>{s.title}</h3>{s.detail && <p>{s.detail}</p>}</li>)}</ul>}
-  </section>{skills}</div>;
+  if (!D.career.length && !D.services.length && !D.skills.length) return <Empty head={head}>Nothing here yet.</Empty>;
+  const services = D.services.length > 0 && <ul className={D.career.length ? 'cards one' : 'cards'}>{D.services.map((s) => <li className="card" key={s.id}><h3>{s.title}</h3>{s.detail && <p>{s.detail}</p>}</li>)}</ul>;
+  const groups = skillGroups.map(([k, name]) => [name, D.skills.filter((s) => s.status === k)] as const).filter(([, l]) => l.length);
+  return <>
+    <div className="panes">
+      <section className="pane">{head}{D.career.length ? <ol className="timeline">{D.career.map((e) => {
+        const from = month(e.start), to = month(e.end), when = e.status === 'current' && from ? `${from} – ${to ?? 'present'}` : span(from, to), about = joined(e.organization, e.location), line = e.status === 'goal' ? 'Goal' : joined(e.kind, when);
+        return <li key={e.id} data-now={e.status === 'current' || undefined}><h4>{e.role}</h4>{about && <p>{about}</p>}{line && <p className="soft">{line}</p>}{e.description && <Markdown text={e.description} />}</li>; })}</ol> : services}</section>
+      {D.career.length > 0 && services && <section className="pane"><div className="head"><Prompt run="ls services/" note="what I offer" /><h3>Services</h3></div>{services}</section>}
+    </div>
+    {groups.length > 0 && <section className="pane below"><div className="head"><Prompt run="ls skills/" note="what I know" /><h3>Skills</h3></div>
+      <div className="thirds">{groups.map(([name, l]) => <div className="group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>)}</div></section>}
+  </>;
 }
 
 function Projects({ head }: Props) {

@@ -10,7 +10,7 @@
 
 </div>
 
-Six islands, one path. Each island opens a terminal window with one part of the story: about me, services, projects, credentials, documentation and contact.
+Six islands, one path. Each island opens a terminal window with one part of the story: about me, career and services, projects, credentials, documentation and contact.
 
 | Day | Terminal |
 | --- | --- |
