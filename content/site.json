@@ -41,6 +41,21 @@
       "visible": true
     }
   ],
+  "career": [
+    {
+      "id": "917f1c86",
+      "role": "Unemployed",
+      "organization": null,
+      "kind": "Job",
+      "status": "current",
+      "start": null,
+      "end": null,
+      "location": null,
+      "icon": "search",
+      "description": null,
+      "visible": true
+    }
+  ],
   "skills": [
     {
       "id": "41d812d8",
@@ -67,12 +82,14 @@
     {
       "id": "programming",
       "title": "Programming",
+      "icon": "auto",
       "detail": "Writing clear, working code for a defined task.",
       "visible": true
     },
     {
       "id": "technical-problem-solving",
       "title": "Technical problem-solving",
+      "icon": "auto",
       "detail": "Tracing a problem to its cause and working out a fix.",
       "visible": true
     }
@@ -127,7 +144,7 @@
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "Understanding systems. Uncovering weaknesses. Securing the future",
+      "summary": "Understanding systems. Uncovering weaknesses. Securing the system.",
       "availability": null,
       "invite": "Go through the islands below to know more about me"
     },
