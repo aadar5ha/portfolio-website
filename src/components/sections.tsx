@@ -1,6 +1,7 @@
 import * as D from '../data';
-import type { SectionId, Skill } from '../../cms/schema';
+import type { IconName, SectionId, Skill } from '../../cms/schema';
 import { Markdown } from './Markdown';
+import { Icon } from './Icon';
 import { Prompt } from './Prompt';
 
 /* One component per section. They only lay out what content/site.json provides; no personal details belong here.
@@ -39,29 +40,29 @@ function About({ head }: Props) {
   </div>;
 }
 
+/** One line of work: a drawing, what it is, and a few plain sentences. */
+const Job = ({ icon, title, meta, text }: { icon?: IconName; title: string; meta?: Maybe; text: Maybe }) => <li><Icon name={icon} title={title} /><div><h3>{title}</h3>{meta && <p className="soft">{meta}</p>}{text && <Markdown text={text} />}</div></li>;
 const skillGroups = [['current', 'Using now'], ['learning', 'Learning'], ['future', 'Exploring next']] as const;
-/** Skills with nothing more to say are tags; the others get their own line, with their description, icon and projects. */
+/** Skills with a description get their own lines; the others are tags. */
 function SkillList({ skills }: { skills: Skill[] }) {
-  const plain = skills.filter((s) => !s.description && !s.icon && !s.projects.length), rich = skills.filter((s) => !plain.includes(s)), groups = [...new Set(plain.map((s) => s.category))];
-  return <>
-    {plain.length > 0 && (plain.length > 6 && groups.length > 1 ? groups.map((g) => <div className="item" key={g}><p className="soft">{g}</p><Tags of={plain.filter((s) => s.category === g).map((s) => s.name)} /></div>) : <Tags of={plain.map((s) => s.name)} />)}
-    {rich.map((s) => { const used = D.projects.filter((p) => s.projects.includes(p.id)).map((p) => p.name); return (
-      <div className="item" key={s.id}><p>{s.icon && <img className="skill-icon" src={s.icon} alt="" width="20" height="20" />}<b>{s.name}</b></p>{s.description && <p className="soft">{s.description}</p>}{used.length > 0 && <p className="soft">Used in {used.join(', ')}</p>}</div>); })}
-  </>;
+  const plain = skills.filter((s) => !s.description && !s.icon && !s.projects.length), rich = skills.filter((s) => !plain.includes(s));
+  return <div className="skill-list">
+    {rich.length > 0 && <dl>{rich.map((s) => { const used = D.projects.filter((p) => s.projects.includes(p.id)).map((p) => p.name); return (
+      <div key={s.id}><dt>{s.icon && <img className="skill-icon" src={s.icon} alt="" width="20" height="20" />}{s.name}</dt>{s.description && <dd>{s.description}</dd>}{used.length > 0 && <dd className="soft">Used in {used.join(', ')}</dd>}</div>); })}</dl>}
+    {plain.length > 0 && <Tags of={plain.map((s) => s.name)} />}
+  </div>;
 }
 function Services({ head }: Props) {
   if (!D.career.length && !D.services.length && !D.skills.length) return <Empty head={head}>Nothing here yet.</Empty>;
-  const services = D.services.length > 0 && <ul className={D.career.length ? 'cards one' : 'cards'}>{D.services.map((s) => <li className="card" key={s.id}><h3>{s.title}</h3>{s.detail && <p>{s.detail}</p>}</li>)}</ul>;
+  const services = D.services.length > 0 && <ul className={D.career.length ? 'jobs two' : 'jobs'}>{D.services.map((s) => <Job key={s.id} icon={s.icon} title={s.title} text={s.detail} />)}</ul>;
   const groups = skillGroups.map(([k, name]) => [name, D.skills.filter((s) => s.status === k)] as const).filter(([, l]) => l.length);
   return <>
-    <div className="panes">
-      <section className="pane">{head}{D.career.length ? <ol className="timeline">{D.career.map((e) => {
-        const from = month(e.start), to = month(e.end), when = e.status === 'current' && from ? `${from} – ${to ?? 'present'}` : span(from, to), about = joined(e.organization, e.location), line = e.status === 'goal' ? 'Goal' : joined(e.kind, when);
-        return <li key={e.id} data-now={e.status === 'current' || undefined}><h4>{e.role}</h4>{about && <p>{about}</p>}{line && <p className="soft">{line}</p>}{e.description && <Markdown text={e.description} />}</li>; })}</ol> : services}</section>
-      {D.career.length > 0 && services && <section className="pane"><div className="head"><Prompt run="ls services/" note="what I offer" /><h3>Services</h3></div>{services}</section>}
-    </div>
+    <section className="pane">{head}{D.career.length ? <ul className="jobs">{D.career.map((e) => {
+      const from = month(e.start), to = month(e.end), when = e.status === 'current' && from ? `${from} – ${to ?? 'present'}` : span(from, to);
+      return <Job key={e.id} icon={e.icon} title={joined(e.role, e.organization)!} meta={joined(e.status === 'goal' ? 'Goal' : e.kind, e.status === 'goal' ? null : when, e.location)} text={e.description} />; })}</ul> : services}</section>
+    {D.career.length > 0 && services && <section className="pane below"><div className="head"><Prompt run="ls services/" note="what I offer" /><h3>Services</h3></div>{services}</section>}
     {groups.length > 0 && <section className="pane below"><div className="head"><Prompt run="ls skills/" note="what I know" /><h3>Skills</h3></div>
-      <div className="thirds">{groups.map(([name, l]) => <div className="group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>)}</div></section>}
+      {groups.map(([name, l]) => <div className="skill-group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>)}</section>}
   </>;
 }
 

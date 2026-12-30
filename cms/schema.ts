@@ -34,6 +34,11 @@ export type CollectionKey = 'education' | 'career' | 'skills' | 'services' | 'pr
 export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Actively learning'], ['future', 'Future interest']] as const;
 const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
 
+/** The first one lets the website pick by the words in the title. The drawings are in src/components/Icon.tsx. */
+export const ICONS = [['auto', 'Chosen for you'], ['bug', 'Bug'], ['lock', 'Lock'], ['flag', 'Flag'], ['shield', 'Shield'], ['terminal', 'Terminal'], ['code', 'Code'], ['network', 'Network'], ['search', 'Magnifying glass'], ['tools', 'Wrench'], ['book', 'Book'], ['briefcase', 'Briefcase']] as const;
+export type IconName = (typeof ICONS)[number][0];
+const icon = f('icon', 'Drawing', 'select', { half: true, options: ICONS });
+
 export const COLLECTIONS: Record<CollectionKey, Collection> = {
   education: { key: 'education', label: 'Education', one: 'education entry', title: 'qualification', intro: 'Schools, degrees and courses, in the order visitors see them.', blank: { status: 'ongoing' }, fields: [
     f('qualification', 'Qualification', 'text', { required: true, max: 120, half: true, placeholder: 'BSc CSIT' }),
@@ -52,19 +57,19 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('kind', 'Type', 'select', { half: true, options: [['Job', 'Job'], ['Internship', 'Internship'], ['Freelance', 'Freelance'], ['Volunteering', 'Volunteering'], ['Training', 'Training']] }),
     f('status', 'Status', 'select', { half: true, options: [['current', 'Doing it now'], ['past', 'Finished'], ['goal', 'A goal, not started']] }),
     f('start', 'Start date', 'month', { half: true }), f('end', 'End date', 'month', { half: true }),
-    f('location', 'Location', 'text', { max: 80, half: true }),
-    f('description', 'What you do, or want to do', 'long', { max: 1500 }), visible,
+    f('location', 'Location', 'text', { max: 80, half: true }), icon,
+    f('description', 'What you do, or want to do', 'long', { max: 1500, help: 'Two or three sentences read best. To add a link, write [name](https://…).' }), visible,
   ] },
   skills: { key: 'skills', label: 'Skills', one: 'skill', title: 'name', intro: 'Move a skill between the three groups as you grow. There are no ratings or percentages.', blank: { status: 'learning', category: 'Programming' }, fields: [
     f('name', 'Name', 'text', { required: true, max: 60, half: true }),
     f('category', 'Category', 'select', { half: true, options: CATEGORIES }),
     f('status', 'Status', 'select', { half: true, options: SKILL_STATUS }),
-    f('description', 'Description', 'text', { max: 300 }),
+    f('description', 'Description', 'text', { max: 300, help: 'What you can do with it, for example the kinds of problem you solve. With a description, the skill gets its own lines; without one it is a small tag.' }),
     f('icon', 'Icon', 'image', { help: 'Optional. A small square image works best.' }),
     f('projects', 'Projects that use it', 'projects'), visible,
   ] },
   services: { key: 'services', label: 'Services', one: 'service', title: 'title', intro: 'What you can do for someone. Shown beside your skills.', blank: {}, fields: [
-    f('title', 'Service', 'text', { required: true, max: 80 }), f('detail', 'Description', 'text', { max: 300 }), visible,
+    f('title', 'Service', 'text', { required: true, max: 80, half: true }), icon, f('detail', 'Description', 'text', { max: 300, help: 'To add a link, write [name](https://…).' }), visible,
   ] },
   projects: { key: 'projects', label: 'Projects', one: 'project', title: 'name', intro: 'Featured projects come first, then the order below.', blank: { status: 'Ongoing', featured: false }, fields: [
     f('name', 'Project name', 'text', { required: true, max: 100, half: true }),
@@ -123,9 +128,9 @@ type Maybe<T = string> = T | null;
 export interface Entry { id: string; visible: boolean }
 export interface Profile { fullName: string; displayName: string; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
 export interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
-export interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; description: Maybe }
+export interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
 export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; description: Maybe; icon: Maybe; projects: string[] }
-export interface Service extends Entry { title: string; detail: Maybe }
+export interface Service extends Entry { title: string; icon?: IconName; detail: Maybe }
 export interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
 export interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
 export interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }

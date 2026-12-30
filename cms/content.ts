@@ -99,8 +99,9 @@ export const filesIn = (c: unknown): string[] => [...new Set([...JSON.stringify(
 /** One fixed spelling of the content, so that the same content always has the same fingerprint. */
 export const canonical = (c: unknown): string => JSON.stringify(clean(c));
 export async function fingerprint(c: unknown): Promise<string> {
-  // Career was added later. While it is empty it is left out, so content published before it existed keeps its fingerprint.
-  const { career, ...rest } = clean(c), h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(career.length ? { ...rest, career } : rest)));
+  // Career and the drawings were added later. While unused they are left out, so content published before they existed keeps its fingerprint.
+  const plain = <T extends { icon?: string }>(l: T[]) => l.map(({ icon, ...e }) => (icon && icon !== 'auto' ? { ...e, icon } : e)), all = clean(c), rest: Partial<Content> = { ...all, services: plain(all.services) as Content['services'] }, career = plain(all.career); delete rest.career;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(career.length ? { ...rest, career } : rest)));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
