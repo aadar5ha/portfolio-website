@@ -1,0 +1,32 @@
+/* Night: the interface palette and the lights. The map's own night colours are in night.generated.css. */
+[data-sky=night] {
+  color-scheme: dark;
+  --sky: #0c0e2b; --note: #b3bcff; --bar: #080a1f; --page: #12153a; --glass: #12153ae0; --cream: #161a44; --parchment: #262c66; --sand: #333a80; --white: #1d2252;
+  --forest: #5fe3f7; --brown: #9aa4f0; --blue-dark: #4fc9f5;
+  --red: #ff62c0; --red-dark: #74e6fa; --on-red: #170b2e; --next: linear-gradient(100deg, #46dcf5, #b39bff); --next-ink: #0c0e2b; --next-base: #7fbcfa;
+  --ink: #eef1ff; --ink-soft: #b4bbe6; --line: #6a74c8; --rule: #6a74c855;
+  --plate: #12153aeb; --plate-hot: #20255c; --soft: #161a44b8; --visited: #4a2a63; --veil: #04051599; --shade: #02031080;
+}
+[data-sky=day] .night-only { display: none; }
+[data-sky=night] .world .star { fill: #e9eeff; } [data-sky=night] .world .moon { fill: #f3e6bd; } [data-sky=night] .world .moon-mark { fill: #d8c794; } [data-sky=night] .world .halo { fill: #f3e6bd; opacity: .1; }
+/* fairy lights on the balloons: stepped, so the map is only redrawn when a bulb changes */
+.bulb { fill: #ffe08a; stroke: #6b4a12; stroke-width: .6; animation: blink 1.8s steps(1) infinite; } .bulb.b1 { fill: #ff9d6e; animation-delay: -.6s; } .bulb.b2 { fill: #fff6d8; animation-delay: -1.2s; } [data-sky=day] .bulb { animation: none; }
+@keyframes blink { 0% { opacity: 1; } 55% { opacity: .18; } }
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none !important; } }
+/* lamps in the windows, lanterns on the bridges */
+[data-sky=night] .world .lit, [data-sky=night] .world .lm .lit, [data-sky=night] .world .lm .lit-pane { fill: #ffd36b; stroke: #4a2f14; } [data-sky=night] .world .lamp { fill: #ffd36b; } [data-sky=night] .world .lamp-glow { fill: #ffc75a; opacity: .2; }
+[data-sky=night] .world .glow { stroke: #6fe9ff; } [data-sky=night] .world .island[data-hot] .glow { opacity: .55; }
+/* every island has its own glowing edge */
+[data-sky=night] .world .biome-meadow { --rim: #4df0c0; } [data-sky=night] .world .biome-quarry { --rim: #ff9a7d; } [data-sky=night] .world .biome-valley { --rim: #ffe066; } [data-sky=night] .world .biome-alpine { --rim: #9cc9ff; } [data-sky=night] .world .biome-forest { --rim: #35ecdf; } [data-sky=night] .world .biome-shore { --rim: #ec94ff; } 
+[data-sky=night] .world .island .coast { stroke: var(--rim); stroke-width: 2.6; } [data-sky=night] .world .island .rock-line { stroke: var(--rim); opacity: .34; } [data-sky=night] .world .island[data-hot] .coast { stroke: #fff; }
+/* aeroplane lights */
+.nav-red { fill: #ff4d6d; } .nav-green { fill: #4dffa6; } .strobe { fill: #fff; } .lit-hull { fill: #ffd36b; }
+/* ink that has to turn light to stay readable */
+[data-sky=night] .world .labels text, [data-sky=night] .world .labels .view, [data-sky=night] .world .labels .spot text { fill: #f0f3ff; } [data-sky=night] .world .labels .spot circle { fill: #f0f3ff; } [data-sky=night] .world .labels text { stroke: #0b0d2ab8; } [data-sky=night] .world :is(.sky-name, .sky-note) { fill: #b3bcff; }
+[data-sky=night] .world .grid path, [data-sky=night] .world .rhumb { stroke: #7480ff; opacity: .17; }
+[data-sky=night] .world #compass text { fill: #d3daff; } [data-sky=night] .world #compass .ring, [data-sky=night] .world #compass .thin { stroke: #929dff; } [data-sky=night] .world #compass .dk { fill: #929dff; stroke: #0a0c26; } [data-sky=night] .world #compass .n { fill: var(--red); } [data-sky=night] .world #compass .lt { fill: #1e2358; stroke: #929dff; }
+[data-sky=night] .world { --sym-cloud-fill: #262b63; --sym-cloud-stroke: #6c74d6; --sym-cloud-ink-stroke: #6c74d6; --sym-cast-fill: #03060f; --sym-hl-fill: #ffd36b; } [data-sky=night] .world .flight { stroke: #8f97e6 !important; }
+[data-sky=night] .world #route .case { stroke: #0a0c26; opacity: .75; } [data-sky=night] .world .arrow { stroke: #0c0e2b !important; }
+[data-sky=night] .legend .trail, [data-sky=night] .legend .road-case { stroke: #929dff; } [data-sky=night] .legend .road { stroke: #161a44; }
+[data-sky=night] .grain { opacity: .16; }
+[data-sky=night] .world .carving { fill: #d5e3ff; opacity: .72; }

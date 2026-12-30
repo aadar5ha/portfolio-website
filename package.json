@@ -1,0 +1,35 @@
+{
+  "name": "aadar5ha-portfolio",
+  "version": "1.0.0",
+  "description": "aadar5ha portfolio",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && npm run night && tsc && tsc -p admin && tsc -p functions && vite build",
+    "preview": "vite preview",
+    "terrain": "node --experimental-strip-types scripts/build-terrain.ts",
+    "check": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-content.ts",
+    "night": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/build-night.ts",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning tests/server.test.mjs",
+    "test:browser": "node tests/dashboard.test.cjs"
+  },
+  "dependencies": {
+    "@fontsource/cabin": "^6.0.2",
+    "@fontsource/courier-prime": "^6.0.1",
+    "@fontsource/grenze": "^6.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "d3-contour": "^4.0.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  },
+  "private": true,
+  "type": "module"
+}

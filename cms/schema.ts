@@ -1,0 +1,128 @@
+/**
+ * THE SHAPE OF ALL CONTENT. One description, used in three places:
+ *   - the dashboard builds its forms from it,
+ *   - the server checks every save and publish against it,
+ *   - the public site gets its types from it.
+ * To add a field: add one line here, then show it in src/components/sections.tsx.
+ */
+export type FieldType = 'text' | 'long' | 'year' | 'month' | 'url' | 'email' | 'select' | 'tags' | 'image' | 'file' | 'gallery' | 'toggle' | 'projects';
+export interface Field {
+  key: string; label: string; type: FieldType;
+  help?: string; required?: boolean; max?: number; options?: readonly (readonly [value: string, label: string])[]; placeholder?: string; half?: boolean;
+}
+const f = (key: string, label: string, type: FieldType, more: Partial<Field> = {}): Field => ({ key, label, type, ...more });
+const visible = f('visible', 'Show on the public website', 'toggle', { help: 'When off, this entry stays in the dashboard only. It is never sent to GitHub.' });
+
+export const PROFILE: Field[] = [
+  f('fullName', 'Full name', 'text', { required: true, max: 80, half: true }),
+  f('displayName', 'Display name', 'text', { required: true, max: 40, half: true, help: 'Shown at the top of the map and in the browser tab.' }),
+  f('status', 'Current status', 'text', { max: 80, half: true, placeholder: 'Student, freelancer, open to opportunities' }),
+  f('location', 'Location', 'text', { max: 80, half: true, placeholder: 'City, Country' }),
+  f('currentEducation', 'Current education', 'text', { max: 120, half: true }),
+  f('photo', 'Profile photo', 'image'),
+  f('shortBio', 'Short biography', 'text', { max: 200, help: 'One sentence. Search engines and link previews use it.' }),
+  f('introduction', 'Professional introduction', 'long', { max: 1200, help: 'Opens the About section.' }),
+  f('biography', 'Extended biography', 'long', { max: 6000, help: 'Optional. Follows the introduction.' }),
+  f('interests', 'Career interests', 'tags'),
+  f('goals', 'Goals', 'text', { max: 300 }),
+  f('experience', 'Experience', 'text', { max: 300 }),
+];
+
+export interface Collection { key: CollectionKey; label: string; one: string; title: string; fields: Field[]; blank: Record<string, unknown>; intro: string }
+export type CollectionKey = 'education' | 'skills' | 'services' | 'projects' | 'achievements' | 'documents';
+
+export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Actively learning'], ['future', 'Future interest']] as const;
+const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
+
+export const COLLECTIONS: Record<CollectionKey, Collection> = {
+  education: { key: 'education', label: 'Education', one: 'education entry', title: 'qualification', intro: 'Schools, degrees and courses, in the order visitors see them.', blank: { status: 'ongoing' }, fields: [
+    f('qualification', 'Qualification', 'text', { required: true, max: 120, half: true, placeholder: 'BSc CSIT' }),
+    f('field', 'Field of study', 'text', { max: 120, half: true }),
+    f('institution', 'Institution', 'text', { max: 160, half: true }),
+    f('location', 'Location', 'text', { max: 80, half: true }),
+    f('startYear', 'Start year', 'year', { half: true }),
+    f('endYear', 'End year, or expected graduation', 'year', { half: true }),
+    f('status', 'Status', 'select', { half: true, options: [['completed', 'Completed'], ['ongoing', 'Ongoing'], ['planned', 'Planned']] }),
+    f('description', 'Description', 'long', { max: 1500 }),
+    f('image', 'Image or certificate', 'file'), visible,
+  ] },
+  skills: { key: 'skills', label: 'Skills', one: 'skill', title: 'name', intro: 'Move a skill between the three groups as you grow. There are no ratings or percentages.', blank: { status: 'learning', category: 'Programming' }, fields: [
+    f('name', 'Name', 'text', { required: true, max: 60, half: true }),
+    f('category', 'Category', 'select', { half: true, options: CATEGORIES }),
+    f('status', 'Status', 'select', { half: true, options: SKILL_STATUS }),
+    f('description', 'Description', 'text', { max: 300 }),
+    f('icon', 'Icon', 'image', { help: 'Optional. A small square image works best.' }),
+    f('projects', 'Projects that use it', 'projects'), visible,
+  ] },
+  services: { key: 'services', label: 'Services', one: 'service', title: 'title', intro: 'What you can do for someone. Shown beside your skills.', blank: {}, fields: [
+    f('title', 'Service', 'text', { required: true, max: 80 }), f('detail', 'Description', 'text', { max: 300 }), visible,
+  ] },
+  projects: { key: 'projects', label: 'Projects', one: 'project', title: 'name', intro: 'Featured projects come first, then the order below.', blank: { status: 'Ongoing', featured: false }, fields: [
+    f('name', 'Project name', 'text', { required: true, max: 100, half: true }),
+    f('status', 'Status', 'select', { half: true, options: [['Ongoing', 'Ongoing'], ['Completed', 'Completed'], ['Experiment', 'Experiment']] }),
+    f('summary', 'Short description', 'text', { required: true, max: 300 }),
+    f('details', 'Detailed description', 'long', { max: 8000 }),
+    f('stack', 'Technologies used', 'tags'),
+    f('github', 'GitHub URL', 'url', { half: true, placeholder: 'https://github.com/…' }),
+    f('demo', 'Live demo URL', 'url', { half: true, placeholder: 'https://…' }),
+    f('start', 'Start date', 'month', { half: true }), f('end', 'Completion date', 'month', { half: true }),
+    f('cover', 'Cover image', 'image', { help: 'A wide image (16:9) works best.' }),
+    f('coverAlt', 'Cover image description', 'text', { max: 200, help: 'Read aloud to visitors who cannot see the image.' }),
+    f('gallery', 'Screenshots', 'gallery'),
+    f('featured', 'Featured project', 'toggle'), visible,
+  ] },
+  achievements: { key: 'achievements', label: 'Achievements', one: 'achievement', title: 'title', intro: 'Certificates, academic results and awards you hold.', blank: { kind: 'Certificate' }, fields: [
+    f('title', 'Title', 'text', { required: true, max: 160 }),
+    f('kind', 'Type', 'select', { half: true, options: [['Certificate', 'Certificate'], ['Academic', 'Academic'], ['Award', 'Award']] }),
+    f('issuer', 'Issuing organization', 'text', { max: 120, half: true }),
+    f('date', 'Issue date', 'month', { half: true }), f('credentialId', 'Credential ID', 'text', { max: 120, half: true }),
+    f('link', 'Verification URL', 'url', { placeholder: 'https://…' }),
+    f('description', 'Description', 'long', { max: 1500 }),
+    f('file', 'Certificate file or image', 'file'), visible,
+  ] },
+  documents: { key: 'documents', label: 'Documentation', one: 'document', title: 'title', intro: 'Your CV, technical documents and links to published writing.', blank: { kind: 'technical', visible: false }, fields: [
+    f('title', 'Title', 'text', { required: true, max: 120, half: true }),
+    f('kind', 'Type', 'select', { half: true, options: [['cv', 'CV / Resume'], ['technical', 'Technical documentation'], ['publication', 'Publication or article'], ['other', 'Other']] }),
+    f('description', 'Description', 'text', { max: 300 }),
+    f('file', 'File', 'file', { help: 'To replace a document, upload the new file here. The old one leaves the website when you publish.' }),
+    f('link', 'Or a link', 'url', { placeholder: 'https://…', help: 'For articles published somewhere else.' }), visible,
+  ] },
+};
+
+export const CONTACT: Field[] = [
+  f('email', 'Public email address', 'email', { help: 'Anyone can see this once published. Leave it empty to show no email.' }),
+  f('invitation', 'Invitation', 'text', { max: 300, help: 'The sentence above your contact details.' }),
+  f('topics', 'Email subjects to offer', 'tags', { help: 'Each becomes a link that opens an email with that subject.' }),
+];
+export const LINK: Field[] = [f('label', 'Name', 'text', { required: true, max: 40, half: true, placeholder: 'GitHub' }), f('url', 'Address', 'url', { half: true, placeholder: 'https://…' })];
+export const WELCOME: Field[] = [
+  f('greeting', 'Greeting', 'text', { max: 80 }), f('summary', 'What you do', 'text', { max: 240 }),
+  f('availability', 'Open to', 'text', { max: 120, help: 'Tell clients and recruiters early, for example freelance work, internships or junior roles. Left empty, it is not shown.' }), f('invite', 'Invitation to explore', 'text', { max: 120 }),
+];
+export const SECTION_IDS = ['about', 'services', 'projects', 'credentials', 'documents', 'contact'] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
+export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Services and skills', projects: 'Projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
+export const ISLAND_NAMES = ['Green meadow', 'Red quarry', 'Valley', 'Sagarmatha', 'Pine forest', 'Shore'];
+export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
+export const FOOTER: Field[] = [
+  f('handle', 'Handle', 'text', { max: 40, half: true }), f('since', 'Copyright from', 'year', { half: true, help: 'The current year is added by itself.' }),
+  f('tagline', 'Tagline', 'text', { max: 160 }), f('rights', 'Rights', 'text', { max: 120 }), f('notice', 'Notice', 'text', { max: 240 }),
+];
+
+/* ---------------------------------------------------------------- the types that follow from it */
+type Maybe<T = string> = T | null;
+export interface Entry { id: string; visible: boolean }
+export interface Profile { fullName: string; displayName: string; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
+export interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
+export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; description: Maybe; icon: Maybe; projects: string[] }
+export interface Service extends Entry { title: string; detail: Maybe }
+export interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
+export interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
+export interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
+export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
+export interface Content {
+  profile: Profile; education: Education[]; skills: Skill[]; services: Service[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
+  contact: { email: Maybe; invitation: Maybe; topics: string[]; links: { id: string; label: string; url: Maybe }[] };
+  map: { welcome: { greeting: Maybe; summary: Maybe; availability: Maybe; invite: Maybe }; checkpoints: Checkpoint[] };
+  footer: { handle: Maybe; since: Maybe<number>; tagline: Maybe; rights: Maybe; notice: Maybe };
+}

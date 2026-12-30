@@ -1,0 +1,187 @@
+{
+  "profile": {
+    "fullName": "Aadarsha Neupane",
+    "displayName": "aadar5ha",
+    "status": null,
+    "location": null,
+    "currentEducation": null,
+    "photo": null,
+    "shortBio": null,
+    "introduction": "I’m Aadarsha Neupane, a developer working with Python and Django. My bachelor studies are in BSc CSIT, Computer Science and Information Technology.",
+    "biography": null,
+    "interests": [],
+    "goals": null,
+    "experience": null
+  },
+  "education": [
+    {
+      "id": "class-11-and-12",
+      "qualification": "Class 11 and 12",
+      "field": null,
+      "institution": null,
+      "location": null,
+      "startYear": null,
+      "endYear": null,
+      "status": "completed",
+      "description": null,
+      "image": null,
+      "visible": true
+    },
+    {
+      "id": "bsc-csit",
+      "qualification": "BSc CSIT",
+      "field": "Computer Science and Information Technology",
+      "institution": null,
+      "location": null,
+      "startYear": null,
+      "endYear": null,
+      "status": "ongoing",
+      "description": null,
+      "image": null,
+      "visible": true
+    }
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "Programming",
+      "status": "current",
+      "description": null,
+      "icon": null,
+      "projects": [],
+      "visible": true
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "category": "Backend",
+      "status": "current",
+      "description": null,
+      "icon": null,
+      "projects": [],
+      "visible": true
+    }
+  ],
+  "services": [
+    {
+      "id": "web-development",
+      "title": "Web development",
+      "detail": "Websites and web applications, from structure to working pages.",
+      "visible": true
+    },
+    {
+      "id": "backend-development",
+      "title": "Backend development",
+      "detail": "The server side of an application: data, logic and the interfaces between them.",
+      "visible": true
+    },
+    {
+      "id": "python-and-django",
+      "title": "Python and Django",
+      "detail": "Applications built with Python and the Django framework.",
+      "visible": true
+    },
+    {
+      "id": "programming",
+      "title": "Programming",
+      "detail": "Writing clear, working code for a defined task.",
+      "visible": true
+    },
+    {
+      "id": "technical-problem-solving",
+      "title": "Technical problem-solving",
+      "detail": "Tracing a problem to its cause and working out a fix.",
+      "visible": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "aadar5ha-portfolio",
+      "name": "aadar5ha portfolio",
+      "status": "Ongoing",
+      "summary": "This website: a portfolio explored as a scrolling chart of six floating islands, each opening a section.",
+      "details": null,
+      "stack": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "SVG"
+      ],
+      "github": null,
+      "demo": null,
+      "start": null,
+      "end": null,
+      "cover": "projects/personal-atlas.jpg",
+      "coverAlt": "Floating islands on a map, joined by rope bridges",
+      "gallery": [],
+      "featured": false,
+      "visible": true
+    }
+  ],
+  "achievements": [],
+  "documents": [],
+  "contact": {
+    "email": null,
+    "invitation": "Have a project to build, a role to fill or an idea to work on together? Send a message.",
+    "topics": [
+      "Collaboration",
+      "Hiring inquiry",
+      "Something else"
+    ],
+    "links": []
+  },
+  "map": {
+    "welcome": {
+      "greeting": "Hi, I’m Aadarsha Neupane.",
+      "summary": "I build scalable web backends and interactive digital experiences with Python and Django. BSc CSIT student.",
+      "availability": null,
+      "invite": "Go through the islands below to know more about me"
+    },
+    "checkpoints": [
+      {
+        "id": "about",
+        "title": "About me",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "services",
+        "title": "Services",
+        "intro": "What I do, and what I can help you with.",
+        "visible": true
+      },
+      {
+        "id": "projects",
+        "title": "Projects",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "credentials",
+        "title": "Credentials and achievements",
+        "intro": "A record of certificates, academic achievements and awards.",
+        "visible": true
+      },
+      {
+        "id": "documents",
+        "title": "Documentation",
+        "intro": "Papers kept on file, ready to read or download.",
+        "visible": true
+      },
+      {
+        "id": "contact",
+        "title": "Contact",
+        "intro": null,
+        "visible": true
+      }
+    ]
+  },
+  "footer": {
+    "handle": "@aadar5ha",
+    "since": 2026,
+    "tagline": "Developer working with Python and Django.",
+    "rights": "All rights reserved.",
+    "notice": "The design, map and artwork may not be copied or reused without permission."
+  }
+}

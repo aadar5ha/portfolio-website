@@ -1,0 +1,30 @@
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { fingerprint } from './cms/content.ts';
+import type { Content } from './cms/schema.ts';
+
+const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8')) as Content, { profile } = content;
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const page = (p: string) => new URL(p, import.meta.url).pathname;
+
+// The website and the dashboard are separate pages: visitors never download dashboard code.
+// A relative base lets the built site run from any folder or host.
+export default defineConfig({
+  base: './',
+  plugins: [react(), {
+    name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews
+    transformIndexHtml: (html) => html.replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
+  }, {
+    name: 'version', // lets the dashboard check that this exact content is live
+    async generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ content: await fingerprint(content), commit: process.env.CF_PAGES_COMMIT_SHA ?? null }) }); },
+  }, {
+    name: 'private-dashboard', // the dashboard's pages move into the server code, so they have no public address at all
+    closeBundle() {
+      const dir = page('./dist/admin'); if (!existsSync(`${dir}/index.html`)) return;
+      writeFileSync(page('./cms/server/pages.generated.json'), JSON.stringify({ dashboard: readFileSync(`${dir}/index.html`, 'utf8'), preview: readFileSync(`${dir}/preview.html`, 'utf8') }));
+      rmSync(dir, { recursive: true });
+    },
+  }],
+  build: { target: 'es2022', chunkSizeWarningLimit: 700, rollupOptions: { input: [page('./index.html'), ...(existsSync(page('./admin/index.html')) ? [page('./admin/index.html'), page('./admin/preview.html')] : [])] } },
+});
