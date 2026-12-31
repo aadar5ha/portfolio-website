@@ -205,8 +205,8 @@
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "I'm passionate about the system and architecture, how computer actually works and provides service.",
-      "availability": "Hire me !!!",
+      "summary": "I'm passionate about the system and architecture, how computer actually works.",
+      "availability": null,
       "invite": null
     },
     "checkpoints": [
