@@ -27,7 +27,7 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 - **Skill bars:** open a skill and fill in **Level in percent** (the bar) and **Experience** (for example “1 year”). Without a percentage, the skill has no bar.
 - **Skills:** change the group beside a skill to move it from learning to current.
 - **Contact & Social Links:** only what you enter is published. Email addresses on websites get spam; a separate address is a good idea.
-- **Map Navigation:** the names on the islands, their order, which ones show, and the welcome text. **Open to** tells visitors whether you want freelance work, internships or a junior role; it shows once you fill it in.
+- **Map Navigation:** the names on the islands, their network roles (**TYPE**), their order, which ones show, and the welcome text. **Open to** tells visitors whether you want freelance work, internships or a junior role; it shows once you fill it in.
 - **Settings:** light or dark for new visitors, footer, backup, earlier drafts, uploaded files.
 
 **Hide or delete?** Hidden entries stay in the dashboard and never reach GitHub. Deleted ones are gone from the draft.

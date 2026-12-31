@@ -19,9 +19,10 @@ Each island opens a panel with one part of the story: about me, services, skills
 ## Highlights
 
 - **The map is the navigation.** Scroll, drag, zoom or use the keyboard. Links and a menu are there for visitors in a hurry.
-- **Terrain on top, network underneath.** Every island is cut into contour layers from a short description, with a circuit layer below. All of it is SVG drawn by code.
+- **One network.** Every island is a machine with a host name, an address and a role. Glass fibre joins them, and data packets travel along it.
+- **Terrain on top, circuits underneath.** Every island is cut into contour layers from a short description, with a circuit layer below. All of it is SVG drawn by code.
 - **A command line that works.** Type `ls`, `cat about` or `help` in any panel. Nobody needs to know Linux: everything is also a button.
-- **Light on every device.** No endless animations, no map library, and a layout of its own for phones, where panels fill the screen.
+- **Light on every device.** Only the packets move by themselves: the graphics chip carries them, only where they can be seen, and never for visitors who ask for less motion. No map library, and a layout of its own for phones, where panels fill the screen.
 - **Light and dark.** The owner picks which one opens first; a visitor's own choice is remembered.
 - **A private dashboard.** Everything can be edited, previewed and published from the browser.
 - **For everyone.** Keyboard and screen-reader support, reduced motion and tested contrast.

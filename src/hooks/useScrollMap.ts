@@ -16,7 +16,7 @@ export function useScrollMap(layout: Chart) {
     /** On wide screens the welcome text stands beside the first island. The first label slides down to stay clear of it, and when that is not enough the whole map does (in chart units). */
     const measure = () => {
       const f = frame.current!, { w, islands } = chart.current, text = f.querySelector<HTMLElement>('.welcome'), k = f.clientWidth / w;
-      const need = text && getComputedStyle(text).position === 'absolute' ? Math.max(0, (text.offsetTop + text.offsetHeight + 48) / k - islands[0].label[1]) : 0;
+      const need = text && getComputedStyle(text).position === 'absolute' ? Math.max(0, (text.offsetTop + text.offsetHeight + 48) / k + 24 - islands[0].label[1]) : 0;
       drop.current = Math.min(need, 225); room.current = need - drop.current;
     };
     const size = () => { const k = scale(), box = sizer.current!, h = chart.current.h + room.current; box.style.setProperty('--k', String(k)); box.style.setProperty('--room', `${room.current}px`); box.style.setProperty('--drop', `${drop.current}px`); box.style.width = `${chart.current.w * k}px`; box.style.height = `${h * k}px`; frame.current!.dataset.zoomed = zoom.current > 1.01 ? 'in' : 'fit'; };

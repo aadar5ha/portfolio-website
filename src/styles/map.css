@@ -10,7 +10,14 @@
 .world > .air { top: 0; width: 100%; height: 100%; overflow: hidden; } .air > * { position: absolute; translate: 0 var(--room); } .glow { width: 1800px; height: 1160px; margin: -520px 0 0 -900px; background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 40%, transparent), transparent); } [data-theme=dark] .glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 26%, transparent), transparent); }
 .dawn { left: 0; top: calc(0px - var(--room)); width: 860px; height: 260px; background: linear-gradient(var(--canvas), transparent); }
 .quiet { background: radial-gradient(closest-side, var(--canvas) 55%, transparent); }
-.net path { stroke: var(--line-strong); stroke-width: 1.5; } .net text { fill: var(--soft); stroke: none; opacity: .7; }
+.net text { fill: var(--soft); stroke: none; opacity: .7; }
+
+/* the cables between the islands, and the packets inside them */
+.cable .halo { stroke: var(--signal); stroke-width: 30; opacity: .07; } .cable .near { stroke-width: 17; opacity: .13; } [data-theme=dark] .cable .halo { opacity: .09; } [data-theme=dark] .cable .near { opacity: .17; }
+.cable .sleeve { stroke: var(--board); stroke-width: 9; } .cable .core { stroke: var(--signal); stroke-width: 2.2; opacity: .8; } .cable .plug { fill: var(--board-side); stroke: var(--trace); stroke-width: 1.4; } .cable .led { stroke: var(--signal); stroke-width: 6; }
+.packets, .packets * { position: absolute; pointer-events: none; } .packets b { width: 1px; }
+.packets i { display: none; left: 0; top: 0; width: 54px; height: 24px; margin: -12px 0 0 -27px; background: radial-gradient(closest-side, color-mix(in srgb, var(--signal) 75%, transparent), transparent); } .packets [data-on] i { display: block; }
+.packets i::after { content: ''; position: absolute; left: 17px; top: 9px; width: 20px; height: 6px; border-radius: 2px; background: #effff8; }
 
 /* welcome */
 .welcome h2 { text-wrap: balance; }
@@ -59,10 +66,12 @@
 .island .carving { fill: color-mix(in oklab, var(--lo), var(--shade) 62%); } [data-theme=dark] .island .carving { fill: color-mix(in oklab, var(--hi), #fff 10%); }
 
 /* The words beside each island. Sizes are in chart units; dividing by --k gives screen pixels, which keeps small print readable on small windows. */
-.label { position: absolute; display: grid; justify-items: start; width: 430px; text-align: left; border-radius: 6px; } .label b { margin-top: 10px; text-wrap: balance; }
-.label .address { margin-top: 12px; color: var(--soft); overflow-wrap: anywhere; } .label .holds { margin-top: 4px; }
+.label { position: absolute; display: grid; justify-items: start; width: max-content; max-width: 430px; text-align: left; border-radius: 6px; } .label .name { display: flex; align-items: baseline; gap: .45em; } .name .no { word-spacing: -.3em; } .label b { text-transform: uppercase; text-wrap: balance; }
+/* the machine's own data, in columns */
+.node { display: grid; grid-template-columns: max-content 1fr; justify-self: stretch; column-gap: 1.9em; row-gap: .2em; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-strong); } .node > span { display: contents; } .node > span > :first-child { color: var(--soft); text-transform: uppercase; } .node > span > :last-child { overflow-wrap: anywhere; }
+.node .status > :last-child::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .55em; border-radius: 50%; background: var(--signal); }
 .label .open { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; min-height: 40px; color: var(--accent); } .label .open svg { width: 20px; transition: transform .2s var(--ease); }
-.tall .label { width: 772px; translate: 0 -100%; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; rotate: 90deg; }
+.tall .label { max-width: 772px; translate: 0 -100%; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; rotate: 90deg; }
 .tall .place text { transform: translateY(-9px); } .tall .place .note { transform: none; }
 /* the flag is cut and coloured like the land: weathered crimson and blue, snow for the signs, flat facets for the folds */
 .flag .cloth { fill: #b3364a; stroke: none; } .flag .hem { fill: #2c4a7c; stroke: #2c4a7c; stroke-width: .26; stroke-linejoin: miter; stroke-miterlimit: 6; } .flag .signs { fill: #eef1ee; stroke: none; } .flag .shade { fill: url(#folds); stroke: url(#folds); stroke-width: .26; stroke-miterlimit: 6; }

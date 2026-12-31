@@ -127,7 +127,9 @@ export const SECTION_IDS = ['about', 'services', 'skills', 'projects', 'experien
 export type SectionId = (typeof SECTION_IDS)[number];
 export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile, education and CV', services: 'Services', skills: 'Skills', projects: 'Projects', experience: 'Experience', credentials: 'Credentials', writeups: 'Write-ups', contact: 'Contact and social links' };
 export const ISLAND_NAMES = ['Lake hills', 'Temple terraces', 'Forest archive', 'Grid city', 'Open pit', 'Sagarmatha', 'Rhododendron hills', 'Harbour'];
-export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
+/** Every island is a machine on one network. Its host name follows from its title, its address from its place in the row. */
+export const ROLES: Record<SectionId, string> = { about: 'Gateway', services: 'Application Server', skills: 'Compute Cluster', projects: 'Data Center', experience: 'Log Server', credentials: 'Certificate Authority', writeups: 'Knowledge Base', contact: 'Mail Server' };
+export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('role', 'Network role', 'text', { max: 30, half: true, placeholder: 'Data Center', help: 'Shown as TYPE beside the island. Left empty, that row is not shown.' }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
 export const FOOTER: Field[] = [
   f('handle', 'Handle', 'text', { max: 40, half: true }), f('since', 'Copyright from', 'year', { half: true, help: 'The current year is added by itself.' }),
   f('tagline', 'Tagline', 'text', { max: 160 }), f('rights', 'Rights', 'text', { max: 120 }), f('notice', 'Notice', 'text', { max: 240 }),
@@ -144,7 +146,7 @@ export interface Skill extends Entry { name: string; category: string; status: '
 interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
 interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
 interface Writeup extends Entry { title: string; platform: Maybe; level: 'none' | 'Easy' | 'Medium' | 'Hard'; date: Maybe; link: Maybe; summary: Maybe; body: Maybe; tags: string[]; gallery: { file: string; alt: string }[] }
-interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
+interface Checkpoint { id: SectionId; title: string; role: Maybe; intro: Maybe; visible: boolean }
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */
   edition: number;

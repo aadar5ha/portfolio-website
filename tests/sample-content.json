@@ -152,48 +152,56 @@
       {
         "id": "about",
         "title": "About me",
+        "role": "Gateway",
         "intro": null,
         "visible": true
       },
       {
         "id": "services",
         "title": "Services",
+        "role": "Application Server",
         "intro": "What I do, and what I can help you with.",
         "visible": true
       },
       {
         "id": "skills",
         "title": "Skills",
+        "role": "Compute Cluster",
         "intro": null,
         "visible": true
       },
       {
         "id": "projects",
         "title": "Projects",
+        "role": "Data Center",
         "intro": null,
         "visible": true
       },
       {
         "id": "experience",
         "title": "Experience",
+        "role": "Log Server",
         "intro": null,
         "visible": true
       },
       {
         "id": "credentials",
         "title": "Credentials and achievements",
+        "role": "Certificate Authority",
         "intro": "A record of certificates, academic achievements and awards.",
         "visible": true
       },
       {
         "id": "writeups",
         "title": "Write-ups",
+        "role": "Knowledge Base",
         "intro": null,
         "visible": true
       },
       {
         "id": "contact",
         "title": "Contact",
+        "role": "Mail Server",
         "intro": null,
         "visible": true
       }

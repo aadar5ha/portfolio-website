@@ -1,5 +1,5 @@
 /** Checking, cleaning and comparing content. Shared by the dashboard, the server and the build, so they always agree. */
-import { CHECKPOINT, COLLECTIONS, CONTACT, CV, FOOTER, LINK, LOOK, PROFILE, SECTION_IDS, WELCOME, type CollectionKey, type Content, type Field, type SectionId } from './schema.ts';
+import { CHECKPOINT, COLLECTIONS, CONTACT, CV, FOOTER, LINK, LOOK, PROFILE, ROLES, SECTION_IDS, WELCOME, type CollectionKey, type Content, type Field, type SectionId } from './schema.ts';
 
 export interface Problem { where: string; page: string; id?: string; message: string }
 type Obj = Record<string, unknown>;
@@ -52,7 +52,7 @@ export function clean(input: unknown): Content {
   const seen = new Map<SectionId, Obj>();
   for (const p of points) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p);
   for (const id of SECTION_IDS) if (!seen.has(id)) seen.set(id, { title: id, visible: false });
-  out.map = { welcome: fields(WELCOME, map.welcome), checkpoints: [...seen].map(([id, p]) => ({ id, ...fields(CHECKPOINT, p), visible: p.visible !== false })) };
+  out.map = { welcome: fields(WELCOME, map.welcome), checkpoints: [...seen].map(([id, p]) => ({ id, ...fields(CHECKPOINT, { role: ROLES[id], ...p }), visible: p.visible !== false })) };
   out.footer = fields(FOOTER, c.footer); out.look = fields(LOOK, c.look);
   return out as unknown as Content;
 }

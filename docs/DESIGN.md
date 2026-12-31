@@ -11,6 +11,9 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 | Islands: shape, hills, lakes, woods, buildings, solar roofs, turbines, domes, dishes, masts, place names | `ISLANDS` in `src/map/geography.ts`, then `npm run terrain` |
 | Nepal's flag on Sagarmatha | `src/map/Flag.tsx`, colours under `.flag` in `src/styles/map.css` |
 | Where islands and their names sit | `src/map/layout.ts` |
+| Cables: route and bends | `src/map/routes.ts` |
+| Packets: how many, how fast | `PACKETS` in `src/map/Cables.tsx`; colours of cables and packets under `.cable` and `.packets` in `src/styles/map.css` |
+| Network roles an island starts with | `ROLES` in `cms/schema.ts`; change yours in the dashboard |
 | Ground colours of each island | `.biome-*` in `src/styles/map.css` |
 | Glass, lit windows and other modern parts | their colours are below "the modern parts" in `src/styles/map.css` |
 | Contour lines behind the islands | the end of `scripts/build-terrain.ts`, then `npm run terrain` |
@@ -24,7 +27,7 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 
 **The rules for type:** Space Grotesk names things, Inter is read and pressed, JetBrains Mono is for numbers, addresses, dates, tags and commands, never for sentences. Three weights: 400, 500 and 600.
 
-**The rules behind the look:** light falls from the upper left; ground colours stay muted; signal green belongs to the circuits and to things you can press; nothing moves unless a visitor does something.
+**The rules behind the look:** light falls from the upper left; ground colours stay muted; signal green belongs to the circuits and to things you can press; nothing moves unless a visitor does something, apart from the packets in the cables.
 
 **A new content field:** add a line to `cms/schema.ts`, add it to the type below, then show it in `src/components/sections.tsx`. The dashboard's form and the checks follow by themselves.
 

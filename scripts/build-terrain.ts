@@ -185,10 +185,15 @@ const build = (I: Island) => {
     const a: Pt = [p[0] - nx * 9, p[1] - ny * 26], lean = a[0] < x0 ? 1 : -1, b: Pt = [a[0], a[1] - 34];
     pads += dot(at(a, -84)); wires += `M${line([at(a, -84), at(b, -84), at([b[0] + lean * 60, b[1] - 60], -84)])}`;
   });
+  /** Where a line from back to front at x crosses these outlines: the nearest and the farthest y. */
+  const across = (rings: Ring[], x: number) => { const y = rings.flatMap((r) => r.flatMap((p, i) => { const q = r[(i + 1) % r.length]; return (p[0] < x) !== (q[0] < x) ? [p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0])] : []; })); return [Math.min(...y), Math.max(...y)]; };
+  /** For the cables (src/map/routes.ts): the skyline of the island, and a socket at each end of its circuit layer. */
+  const rim = Array.from({ length: 19 }, (_, i) => i * 40 - 360).map((x) => [x, Math.round(Math.min(...levels.map((l, i) => across(i ? cut(values, i / I.levels, 1500) : coast, x)[0] * TILT - l.z)))]);
+  const ports = [-1, 1].map((side) => { const x = 0.9 * (side < 0 ? Math.min(...coast.flat().map((p) => p[0])) : Math.max(...coast.flat().map((p) => p[0]))); return at([x, across([edge], x)[1]], -84); });
   const xs = coast.flat().map((p) => p[0]), ys = coast.flat().map((p) => p[1] * TILT), left = coast.flat().reduce((a, b) => (b[0] < a[0] ? b : a)), right = coast.flat().reduce((a, b) => (b[0] > a[0] ? b : a));
   const top = Math.min(Math.min(...ys), ...(I.peak ? [I.peak[1] * TILT - I.levels * I.rise] : [])), marks = ([k, z]: [number, number], [x, y]: Pt) => at([x * k, y * k], z);
   return {
-    box: [Math.min(...xs), top, Math.max(...xs), Math.max(...ys) + 136].map(Math.round), levels: levels.map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== ''))),
+    rim, ports, box: [Math.min(...xs), top, Math.max(...xs), Math.max(...ys) + 136].map(Math.round), levels: levels.map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== ''))),
     plates: [{ ...plate(0.955, -84), wires, pads }, plate(0.86, -136)],
     blocks: [...blocks, ...things].sort((a, b) => a.y - b.y).map(({ y, ...b }) => b), ties: [left, right].map((p) => `M${line([at(p, -30), marks([0.955, -84], p), marks([0.86, -136], p)])}`).join(''),
     place: at([I.place.x, I.place.y], on(I.place.x, I.place.y).z), carving: I.carving && at([I.carving.x, I.carving.y], on(I.carving.x, I.carving.y).z),
