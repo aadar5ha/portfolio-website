@@ -175,7 +175,26 @@
     }
   ],
   "achievements": [],
-  "writeups": [],
+  "writeups": [
+    {
+      "id": "48638ea5",
+      "title": "Take screenshots in VM",
+      "platform": "VM - Kali",
+      "level": "Easy",
+      "date": null,
+      "link": null,
+      "summary": null,
+      "body": "#Process\n- minimize / readjust the window such that main machine is also in same screen \n- get mouse pointer outside of the VM box, click screenshoting keyboard shortcut\n- get a screenshot and then crop and save",
+      "tags": [],
+      "gallery": [
+        {
+          "file": "uploads/d09a0b7f9979-screenshot-2026-12-31-22-43-42.webp",
+          "alt": ""
+        }
+      ],
+      "visible": true
+    }
+  ],
   "cv": "uploads/d7bd92898a82-aadarsha-neupane-cv.pdf",
   "contact": {
     "email": "aadarshaneupane400@gmail.com",
