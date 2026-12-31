@@ -12,6 +12,8 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 | Nepal's flag on Sagarmatha | `src/map/Flag.tsx`, colours under `.flag` in `src/styles/map.css` |
 | Where islands and their names sit | `src/map/layout.ts` |
 | Ground colours of each island | `.biome-*` in `src/styles/map.css` |
+| Contour lines behind the islands | the end of `scripts/build-terrain.ts`, then `npm run terrain` |
+| The glow around each island, and the quiet places behind the words | `.glow` and `.quiet` in `src/styles/map.css` |
 | How the layers are cut and drawn | `scripts/build-terrain.ts`, `src/map/Island.tsx` |
 | Panels: layouts | `src/components/sections.tsx`, `src/styles/dossier.css` |
 | Panels: words visitors can type | `WORDS` and `HELP` in `src/components/useShell.tsx` |

@@ -3,7 +3,7 @@
   color-scheme: light;
   --canvas: #e6eae5; --surface: #f4f6f1; --raised: #fafbf7; --sunken: #e9ede7; --line: #12212a24; --line-strong: #12212a4d;
   --ink: #12212a; --soft: #48585f; --accent: #00674f; --signal: #12b886; --solid: #12212a; --on-solid: #f4f6f1; --solid-hot: #00674f;
-  --shade: #12212a; --veil: #12212a66; --grid: #12212a12;
+  --shade: #12212a; --veil: #12212a66;
   /* the circuit layer under every island is dark in both themes */
   --board: #16303a; --board-side: #0c1f27; --trace: #4f8c86; --plate: #c3cbc5; --plate-side: #a3aea8;
   --ease: cubic-bezier(.22, .7, .25, 1);
@@ -12,7 +12,7 @@
   color-scheme: dark;
   --canvas: #0b1317; --surface: #111c21; --raised: #18262c; --sunken: #0d171b; --line: #dcebe424; --line-strong: #dcebe44d;
   --ink: #e4ece7; --soft: #a0b1af; --accent: #4fe3b0; --signal: #3fe0aa; --solid: #4fe3b0; --on-solid: #08231b; --solid-hot: #8af0cc;
-  --shade: #000; --veil: #04090bb3; --grid: #dcebe40d;
+  --shade: #000; --veil: #04090bb3;
   --board: #123039; --board-side: #081c22; --trace: #3f8f86; --plate: #1d2b30; --plate-side: #142025;
 }
 * { box-sizing: border-box; min-width: 0; }

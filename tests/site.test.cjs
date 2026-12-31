@@ -22,6 +22,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   const check = async ([size, w, h]) => {
     const { page, errors, context } = await open(w, h), t = (n) => `${size}: ${n}`;
     ok(t('light theme first'), await page.evaluate(() => document.documentElement.dataset.theme === 'light' && getComputedStyle(document.documentElement).colorScheme === 'light'));
+    ok(t('each island has its glow, behind it and out of the way'), await page.evaluate(() => { const g = [...document.querySelectorAll('.glow')], l = [...document.querySelectorAll('.land')]; return g.length === l.length && getComputedStyle(g[0]).pointerEvents === 'none' && /contours/.test(getComputedStyle(document.querySelector('.world')).backgroundImage) && g.every((e, i) => { const a = e.getBoundingClientRect(), b = l[i].getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < b.width * 0.1; }); }));
     ok(t('all eight islands are there'), await page.locator('.stop .island').count() === 8 && stops.length === 8);
     const view = await page.evaluate(() => { const v = document.querySelector('.viewport'), l = document.querySelector('.land').getBoundingClientRect(); return { side: v.scrollWidth - v.clientWidth, page: document.documentElement.scrollWidth - innerWidth, land: l.width / innerWidth }; });
     ok(t('no sideways scroll'), view.side <= 0 && view.page <= 0, JSON.stringify(view));
@@ -106,6 +107,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await page.locator('#checkpoint-8').click(); await page.waitForSelector('.dossier'); await page.waitForTimeout(300); ok('the open island keeps its outline', await page.evaluate(() => getComputedStyle(document.querySelectorAll('.outline')[7]).visibility === 'visible' && document.querySelectorAll('.stop[data-open]').length === 1)); await page.locator('.close').click(); await closed(page);
   const gap = () => page.evaluate(() => document.querySelector('#checkpoint-1').getBoundingClientRect().top - document.querySelector('.welcome').getBoundingClientRect().bottom);
   await page.evaluate(() => { document.querySelector('.viewport').scrollTop = 0; document.querySelector('.welcome p').textContent = 'A much longer introduction. '.repeat(16); }); await page.waitForTimeout(80);
+  ok('the map cannot slide inside its own frame', await page.evaluate(() => { const s = document.querySelector('.sizer'), a = s.scrollTop; s.scrollTop = 500; return a === 0 && s.scrollTop === 0 && document.querySelector('.air').getBoundingClientRect().bottom <= s.getBoundingClientRect().bottom + 1; }));
   ok('a long welcome text pushes the map down', await gap() >= 20, await gap());
   await page.locator('button[aria-label="Reset map position"]').click(); ok('reset returns to the start', await scroll() === 0);
   await page.locator('button[aria-label="Zoom in"]').click(); ok('zoom in', await page.evaluate(() => { const v = document.querySelector('.viewport'); return v.dataset.zoomed === 'in' && v.scrollWidth > v.clientWidth; }));

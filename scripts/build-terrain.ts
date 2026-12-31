@@ -1,4 +1,4 @@
-/* Cuts the islands of src/map/geography.ts into layers.  Run: npm run terrain */
+/* Cuts the islands of src/map/geography.ts into layers and draws the contour lines behind them.  Run: npm run terrain */
 import { writeFileSync } from 'node:fs';
 import { contours } from 'd3-contour';
 import { ISLANDS, TILT, type Island, type Pt } from '../src/map/geography.ts';
@@ -161,3 +161,25 @@ const short = (d: string) => {
 const islands = ISLANDS.map(build), out = JSON.stringify(islands, (_, v) => (typeof v === 'string' && /^M/.test(v) ? short(v) : v));
 writeFileSync(new URL('../src/map/generated/terrain.json', import.meta.url), out);
 console.log(`terrain.json ${(out.length / 1024).toFixed(0)} KB · ${islands.map((i) => i.levels.length).join(', ')} layers`);
+
+/* ---------- the chart behind the islands: contour lines of an open country, on a tile that repeats without a seam ---------- */
+const TILE = 1600, STEP = 20, PAD = 12, SIDE = TILE / STEP + PAD * 2, corner: Record<string, number> = {};
+const wave = (x: number, y: number, n: number) => {
+  const u = (x / TILE) * n, v = (y / TILE) * n, i = Math.floor(u), j = Math.floor(v), f = (t: number) => t * t * t * (t * (t * 6 - 15) + 10), a = f(u - i), b = f(v - j);
+  const c = (p: number, q: number) => { const t = (corner[`${n} ${(p + n) % n} ${(q + n) % n}`] ??= rnd() * Math.PI * 2); return Math.cos(t) * (u - p) + Math.sin(t) * (v - q); };
+  return (c(i, j) * (1 - a) + c(i + 1, j) * a) * (1 - b) + (c(i, j + 1) * (1 - a) + c(i + 1, j + 1) * a) * b;
+};
+const country = Array.from({ length: SIDE * SIDE }, (_, k) => { const x = ((k % SIDE) - PAD + 0.5) * STEP, y = (Math.floor(k / SIDE) - PAD + 0.5) * STEP; return wave(x, y, 5) + wave(x, y, 10) * 0.35; });
+/** Smooth curves through the middle of each side, in whole numbers and in steps from point to point. */
+const curve = (r: Ring) => {
+  let d = '', x = 0, y = 0; const say = (a: number, b: number) => `${a}${b < 0 ? '' : ' '}${b}`, join = (l: string[]) => l.reduce((s, t) => s + (s && t[0] !== '-' ? ' ' : '') + t, '');
+  r.forEach((p, i) => { const q = r[(i + 1) % r.length], [cx, cy, ex, ey] = [p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2].map(Math.round); d += i ? (i > 1 ? (cx - x < 0 ? '' : ' ') : 'q') + join([say(cx - x, cy - y), say(ex - x, ey - y)]) : `M${ex} ${ey}`; x = ex; y = ey; });
+  return `${d}z`;
+};
+const lines = ['', '']; // thin ones, and every fifth one a little stronger
+for (let i = 0; i < 18; i++) lines[+(i % 5 === 2)] += contours().size([SIDE, SIDE]).thresholds([-0.6 + i * 0.07])(country)[0].coordinates.flat()
+  .map((ring) => simplify(ring.slice(0, -1).map(([x, y]) => [(x - PAD) * STEP, (y - PAD) * STEP] as Pt), 2.6)).filter((r) => r.length > 5 && Math.abs(area(r)) > 9000 && r.some(([x, y]) => x > 0 && x < TILE && y > 0 && y < TILE)).map(curve).join('');
+// One grey for both themes: it darkens the light chart and lightens the dark one.
+const chart = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${TILE}" fill="none" stroke="#748785"><path stroke-opacity=".27" d="${lines[0]}"/><path stroke-opacity=".45" stroke-width="1.4" d="${lines[1]}"/></svg>`;
+writeFileSync(new URL('../src/map/generated/contours.svg', import.meta.url), chart);
+console.log(`contours.svg ${(chart.length / 1024).toFixed(0)} KB`);
