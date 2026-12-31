@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Glyph } from '../components/Glyph';
 import { checkpoints, slug } from '../data';
 import { ISLANDS } from './geography';
@@ -8,14 +9,20 @@ import type { Place } from './layout';
 export function Stop({
   index,
   place,
+  drawn,
   open,
   onSelect,
 }: {
   index: number;
   place: Place;
+  /** False for a moment at the start: the islands on the first screen are drawn before the others. */
+  drawn: boolean;
+  /** Its popup is open. */
   open: boolean;
   onSelect: (i: number) => void;
 }) {
+  /** The outline is only made once somebody points at the island. */
+  const [touched, setTouched] = useState(false);
   const { title, role } = checkpoints[index];
   const { x, y, s, label } = place;
   const frame = frameOf(index);
@@ -27,7 +34,11 @@ export function Stop({
   ] as const;
 
   return (
-    <li className={`stop biome-${ISLANDS[index].biome}`} data-open={open || undefined}>
+    <li
+      className={`stop biome-${ISLANDS[index].biome}`}
+      data-open={open || undefined}
+      onPointerEnter={() => setTouched(true)}
+    >
       <div
         className="land"
         style={{
@@ -38,7 +49,7 @@ export function Stop({
         }}
         onClick={() => onSelect(index)}
       >
-        <Island index={index} />
+        {drawn && <Island index={index} outlined={touched || open} />}
       </div>
       <button
         type="button"

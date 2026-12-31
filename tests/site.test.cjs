@@ -257,6 +257,17 @@ const SIZES = [
         .map((r) => r.name.split('/').pop()),
     );
     ok(t('loads three font files'), files.length === 3, files.join());
+    ok(
+      t('every island is drawn soon after the first picture'),
+      await page
+        .waitForFunction(
+          (n) => document.querySelectorAll('.land .island').length === n,
+          Math.min(stops.length, 8),
+          { timeout: 3000 },
+        )
+        .then(() => true)
+        .catch(() => false),
+    );
     const sides = await page.evaluate(() =>
       [...document.querySelectorAll('.stop')].map((s) => {
         const m = (e) => {
@@ -265,7 +276,7 @@ const SIZES = [
         };
         const open = s.querySelector('.open');
         const arrow = open.querySelector('svg');
-        const right = m(s.querySelector('.outline')) > open.getBoundingClientRect().left;
+        const right = m(s.querySelector('.land')) > open.getBoundingClientRect().left;
         return (
           !document.querySelector('.wide') ||
           (right ? m(arrow) > m(open) : m(arrow) < m(open) && getComputedStyle(arrow).rotate === '180deg')
@@ -416,7 +427,14 @@ const SIZES = [
           const box = (q) => s.querySelector(q).getBoundingClientRect();
           const l = box('.label');
           const i = box('.ground');
-          const o = box('.outline');
+          const shapes = [
+            ...s.querySelectorAll('.ground path, .signal .side, .signal .top, .level .top, .block path'),
+          ].map((e) => e.getBoundingClientRect());
+          const o = {
+            top: Math.min(...shapes.map((r) => r.top)),
+            left: Math.min(...shapes.map((r) => r.left)),
+            right: Math.max(...shapes.map((r) => r.right)),
+          };
           const p = box('.place');
           const a = box('.open svg');
           return {
@@ -549,11 +567,11 @@ const SIZES = [
     const look = () =>
       land.evaluate((e) => {
         const o = e.querySelector('.outline');
-        const r = o.getBoundingClientRect();
+        const r = o?.getBoundingClientRect(); // an outline is only made once somebody points at its island
         return {
           w: e.getBoundingClientRect().width,
-          line: getComputedStyle(o).visibility === 'visible' && +getComputedStyle(o).opacity > 0.9,
-          inside: r.left >= 0 && r.right <= document.querySelector('.viewport').clientWidth,
+          line: !!o && getComputedStyle(o).visibility === 'visible' && +getComputedStyle(o).opacity > 0.9,
+          inside: !!r && r.left >= 0 && r.right <= document.querySelector('.viewport').clientWidth,
         };
       });
     await page.mouse.move(5, 5);
@@ -618,7 +636,7 @@ const SIZES = [
     'the open island keeps its outline',
     await page.evaluate(
       () =>
-        getComputedStyle(document.querySelectorAll('.outline')[7]).visibility === 'visible' &&
+        getComputedStyle(document.querySelector('.stop[data-open] .outline')).visibility === 'visible' &&
         document.querySelectorAll('.stop[data-open]').length === 1,
     ),
   );

@@ -315,6 +315,12 @@
     opacity 0.2s,
     visibility 0.2s;
 }
+/* it is only made when it is first needed, and fades in then too */
+@starting-style {
+  .stop .outline {
+    opacity: 0;
+  }
+}
 @media (hover: hover) {
   .stop:hover {
     z-index: 1;

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, startTransition, useEffect, useState } from 'react';
 import { Footer } from '../components/Footer';
 import { Glyph } from '../components/Glyph';
 import type { useScrollMap } from '../hooks/useScrollMap';
@@ -9,6 +9,8 @@ import { Stop } from './Stop';
 import { Welcome } from './Welcome';
 
 const ZOOM_STEP = 1.35;
+/** As many islands as the first screen can show. */
+const DRAWN_FIRST = 2;
 
 /** Real bytes: anyone who decodes them finds the words set into Sagarmatha. */
 const BYTES = [...ISLANDS.find((island) => island.carving)!.carving!.text]
@@ -40,6 +42,22 @@ const Air = memo(({ name }: { name: LayoutName }) => {
     </div>
   );
 });
+
+/** False until the first picture is on screen. Whatever waits for it does not hold that picture up. */
+function usePainted() {
+  const [painted, setPainted] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => startTransition(() => setPainted(true)));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, []);
+  return painted;
+}
 
 /** The cables, and on wide screens the bytes beside Sagarmatha. */
 const Network = memo(({ name }: { name: LayoutName }) => {
@@ -86,6 +104,7 @@ export function AtlasMap({
   onSelect: (i: number) => void;
 }) {
   const { w, islands } = LAYOUTS[name];
+  const painted = usePainted();
   return (
     <div
       ref={frame}
@@ -103,7 +122,14 @@ export function AtlasMap({
             <Network name={name} />
             <ol>
               {islands.map((place, i) => (
-                <Stop key={i} index={i} place={place} open={i === open} onSelect={onSelect} />
+                <Stop
+                  key={i}
+                  index={i}
+                  place={place}
+                  drawn={painted || i < DRAWN_FIRST}
+                  open={i === open}
+                  onSelect={onSelect}
+                />
               ))}
             </ol>
             <Packets name={name} rest={open !== null} />

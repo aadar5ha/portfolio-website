@@ -122,17 +122,24 @@ const sides = (top: string, faces: Faces, thick: number) => {
   });
 };
 
+type SavedLand = Shared & { levels: Saved[]; plates: Plate[] };
 export type Land = Shared & {
   levels: (Omit<Saved, 'faces'> & { sides: string[] })[];
   plates: (Omit<Plate, 'faces'> & { side: string })[];
 };
-export const LANDS: Land[] = (saved as unknown as (Shared & { levels: Saved[]; plates: Plate[] })[]).map(
-  (l) => ({
-    ...l,
-    levels: l.levels.map(({ faces, ...v }, i) => ({
-      ...v,
-      sides: sides(v.top, faces, i ? l.levels[1].z : SLAB),
-    })),
-    plates: l.plates.map(({ faces, ...p }) => ({ ...p, side: sides(p.top, faces, PLATE).join('') })),
-  }),
-);
+
+const SAVED = saved as unknown as SavedLand[];
+/** Where things are on each island, for the layout and the cables. Costs nothing: no sides are worked out. */
+export const PLANS: readonly Pick<Shared, 'box' | 'place' | 'rim' | 'ports'>[] = SAVED;
+
+const ready: Land[] = [];
+const prepare = ({ levels, plates, ...rest }: SavedLand): Land => ({
+  ...rest,
+  levels: levels.map(({ faces, ...level }, i) => ({
+    ...level,
+    sides: sides(level.top, faces, i ? levels[1].z : SLAB),
+  })),
+  plates: plates.map(({ faces, ...plate }) => ({ ...plate, side: sides(plate.top, faces, PLATE).join('') })),
+});
+/** Everything needed to draw one island, worked out when it is first drawn. */
+export const landOf = (index: number) => (ready[index] ??= prepare(SAVED[index]));

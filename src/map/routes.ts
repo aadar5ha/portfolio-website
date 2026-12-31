@@ -1,6 +1,6 @@
 import { ISLANDS } from './geography';
 import { LAYOUTS, type LayoutName } from './layout';
-import { LANDS } from './terrain';
+import { PLANS } from './terrain';
 
 /** A bend, the slope of a slanted run (the ground is tipped just as much), and how far above an island its cable turns down. */
 const BEND = 36;
@@ -16,12 +16,12 @@ export interface Cable {
 
 /** Where a cable goes in behind an island: as near as possible to 280 from the middle, but never through the name on its hill. */
 const entry = (i: number, side: number): Spot => {
-  const [x] = LANDS[i].place;
-  const clear = LANDS[i].rim.filter(
+  const [x] = PLANS[i].place;
+  const clear = PLANS[i].rim.filter(
     ([at]) => at * side > 150 && (ISLANDS[i].flag || at < x - 20 || at > x + 180),
   );
   return (clear.sort((a, b) => Math.abs(Math.abs(a[0]) - 280) - Math.abs(Math.abs(b[0]) - 280))[0] ??
-    LANDS[i].rim[0]) as Spot;
+    PLANS[i].rim[0]) as Spot;
 };
 
 /** From a socket on one circuit layer, beside the words, and in behind the next island. On phones the words stand on the left, so every cable runs on the right. */
@@ -29,14 +29,14 @@ const lay = (name: LayoutName): Cable[] =>
   LAYOUTS[name].islands.slice(1).map((b, i) => {
     const a = LAYOUTS[name].islands[i];
     const side = name === 'wide' ? Math.sign(b.x - a.x) : 1;
-    const port = LANDS[i].ports[side < 0 ? 0 : 1];
+    const port = PLANS[i].ports[side < 0 ? 0 : 1];
     const [ex, ey] = entry(i + 1, side);
     const from: Spot = [a.x + port[0] * a.s, a.y + port[1] * a.s];
     const end: Spot = [b.x + ex * b.s, b.y + ey * b.s];
     const fall = Math.abs(end[0] - from[0]) * SLOPE;
     // On wide screens the way to Sagarmatha leads over the summit, so it stays above the flag.
     const over =
-      name === 'wide' && ISLANDS[i + 1].flag ? b.y + (LANDS[i + 1].box[1] - 110) * b.s + fall : Infinity;
+      name === 'wide' && ISLANDS[i + 1].flag ? b.y + (PLANS[i + 1].box[1] - 110) * b.s + fall : Infinity;
     const turn = Math.min(end[1] - ABOVE, over);
     const corners: Spot[] = [
       [from[0], turn - fall],
