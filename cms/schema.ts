@@ -69,7 +69,7 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('name', 'Name', 'text', { required: true, max: 60, half: true }),
     f('category', 'Category', 'select', { half: true, options: CATEGORIES }),
     f('status', 'Status', 'select', { half: true, options: SKILL_STATUS }),
-    f('percent', 'Level in percent', 'percent', { half: true, help: 'Fills the bar. Below 45 reads Beginner, below 80 Intermediate, from 80 Advanced. Left empty, the bar shows the status in three steps.' }),
+    f('percent', 'Level in percent', 'percent', { half: true, help: 'Fills the bar. Below 45 reads Beginner, below 80 Intermediate, from 80 Advanced. Left empty, the skill has no bar.' }),
     f('years', 'Experience', 'text', { max: 40, half: true, placeholder: '1 year', help: 'How long you have used it, for example “6 months” or “2 years”.' }),
     f('description', 'Description', 'text', { max: 300, help: 'What you can do with it, for example the kinds of problem you solve.' }),
     f('icon', 'Icon', 'image', { help: 'Optional. A small square image works best.' }),

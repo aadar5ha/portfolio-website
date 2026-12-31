@@ -7,7 +7,7 @@ interface Level { z: number; top: string; sides: string[]; wires?: string; pads?
 interface Land { box: number[]; levels: Level[]; plates: { top: string; side: string; wires?: string; pads?: string }[]; blocks: { roof: string; left: string; right: string; tiled?: true }[]; ties: string; place: number[]; carving?: number[] }
 const LANDS = terrain as unknown as Land[];
 /** The drawing's frame, in the island's own units. A flag needs more room above; nothing outside the frame is painted. */
-export const frameOf = (i: number, words = true) => { const [l, t, r, b] = LANDS[i].box, up = words && ISLANDS[i].flag ? 150 : 70; return { x: l - 24, y: t - up, w: r - l + 48, h: b - t + up + 100 }; };
+export const frameOf = (i: number, words = true) => { const [l, t, r, b] = LANDS[i].box, up = words && ISLANDS[i].flag ? 110 : 70; return { x: l - 24, y: t - up, w: r - l + 48, h: b - t + up + 100 }; };
 
 /** The whole island as one shape. Stroked behind the drawing, it shows as an outline around it. */
 const OUTLINES = LANDS.map((l) => [...l.plates.flatMap((p) => [p.top, p.side]), ...l.levels.flatMap((v) => [v.top, ...v.sides]), ...l.blocks.flatMap((b) => [b.roof, b.left, b.right])].join(''));

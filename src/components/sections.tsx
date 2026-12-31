@@ -1,6 +1,6 @@
 import * as D from '../data';
 import { useState } from 'react';
-import type { IconName, SectionId, Skill } from '../../cms/schema';
+import type { IconName, SectionId } from '../../cms/schema';
 import { Markdown } from './Markdown';
 import { Icon } from './Icon';
 
@@ -76,19 +76,19 @@ function Services({ head, onOpen }: Props) {
     {email && <p className="links"><a className="link" href={`mailto:${email}?subject=${encodeURIComponent(s.title)}`}>Ask about this<span className="sr">: {s.title}</span></a></p>}</li>)}</ul></section>;
 }
 
-/** In the order they are shown, with how many of the three steps each one fills. */
-const STAGES = { current: ['Using now', 3], learning: ['Learning', 2], future: ['Exploring next', 1] } as const;
+/** In the order they are shown. */
+const STAGES = { current: 'Using now', learning: 'Learning', future: 'Exploring next' };
 const level = (percent: number) => (percent < 45 ? 'Beginner' : percent < 80 ? 'Intermediate' : 'Advanced');
-/** A bar for each skill. It shows the owner's own percentage; without one, the stage the skill is at, in three steps. */
+/** Two columns of bars, filled with the owner's own percentage. A skill without one has no bar. */
 function Skills({ head, onOpen }: Props) {
   if (!D.skills.length) return <Empty head={head} onOpen={onOpen}>No skills listed yet.</Empty>;
-  const several = new Set(D.skills.map((s) => s.category)).size > 1, stages = Object.keys(STAGES) as Skill['status'][];
-  return <section className="pane">{head}<ul className="skills">{stages.flatMap((k) => D.skills.filter((s) => s.status === k)).map((s) => {
-    const [stage, steps] = STAGES[s.status], used = D.projects.filter((p) => s.projects.includes(p.id)).map((p) => p.name);
+  const several = new Set(D.skills.map((s) => s.category)).size > 1, order = Object.keys(STAGES);
+  return <section className="pane">{head}<ul className="skills">{[...D.skills].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || (b.percent ?? 0) - (a.percent ?? 0)).map((s) => {
+    const used = D.projects.filter((p) => s.projects.includes(p.id)).map((p) => p.name);
     return <li key={s.id}>
-      <div className="skill-top">{s.icon && <img src={s.icon} alt="" width="20" height="20" />}<h3>{s.name}</h3>{s.percent && <span className="soft">{s.percent}%</span>}</div>
-      {s.percent ? <div className="meter" aria-hidden="true"><i style={{ width: `${s.percent}%` }} /></div> : <div className="meter steps" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} data-on={n <= steps || undefined} />)}</div>}
-      <Tags of={[s.percent && level(s.percent), stage, s.years, several && s.category].filter((t): t is string => !!t)} />
+      <div className="skill-top">{s.icon && <img src={s.icon} alt="" width="20" height="20" />}<h3>{s.name}</h3>{s.percent && <b>{s.percent}%</b>}</div>
+      {s.percent && <div className="meter" aria-hidden="true"><i style={{ width: `${s.percent}%` }} /></div>}
+      <Tags of={[s.percent && level(s.percent), STAGES[s.status], s.years, several && s.category].filter((t): t is string => !!t)} />
       {s.description && <p>{s.description}</p>}{used.length > 0 && <p className="soft">Used in {used.join(', ')}</p>}
     </li>; })}</ul></section>;
 }
