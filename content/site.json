@@ -105,7 +105,7 @@
       "name": "Linux",
       "category": "Linux & Systems",
       "status": "learning",
-      "percent": 30,
+      "percent": 65,
       "years": "1 year",
       "description": null,
       "icon": null,
@@ -194,14 +194,19 @@
         "id": "8292c8e9",
         "label": "Instagram",
         "url": "https://www.instagram.com/aadar5ha/"
+      },
+      {
+        "id": "1502116c",
+        "label": "Linkedin",
+        "url": "https://www.linkedin.com/in/aadarsha-neupane-924576276/"
       }
     ]
   },
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "I'm passionate about the system and architecture, how computer actually works and provides service.",
-      "availability": "Hire me !!!",
+      "summary": "I'm passionate about the system and architecture, how computer actually works.",
+      "availability": null,
       "invite": null
     },
     "checkpoints": [
