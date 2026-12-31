@@ -16,7 +16,8 @@
     "test:browser": "node tests/dashboard.test.cjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
     "@fontsource/cabin": "^6.0.2",
     "@fontsource/grenze": "^6.0.2",
     "@fontsource/jetbrains-mono": "^6.0.2",

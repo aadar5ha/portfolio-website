@@ -16,6 +16,10 @@ export default defineConfig({
     name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews
     transformIndexHtml: (html) => html.replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
   }, {
+    name: 'preload-fonts', // the browser fetches the three fonts of the first screen together with the styles, not after them
+    transformIndexHtml: { order: 'post', handler: (_, { path, bundle }) => (path !== '/index.html' ? [] : Object.keys(bundle ?? {}).filter((f) => /\/(space-grotesk-latin|inter-latin|jetbrains-mono-latin)-(wght|400)-normal/.test(f))
+      .map((f) => ({ tag: 'link', attrs: { rel: 'preload', href: `./${f}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' as const }))) },
+  }, {
     name: 'version', // lets the dashboard check that this exact content is live
     async generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ content: await fingerprint(content), commit: process.env.CF_PAGES_COMMIT_SHA ?? null }) }); },
   }, {

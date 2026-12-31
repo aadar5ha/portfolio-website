@@ -21,8 +21,8 @@ export function AtlasMap({ map, name, onSelect }: Props) {
           {welcome.greeting && <h2>{welcome.greeting}</h2>}{welcome.summary && <p>{welcome.summary}</p>}{welcome.availability && <p className="open-to">{welcome.availability}</p>}
           {welcome.invite && <button type="button" className="invite" onClick={() => document.getElementById('checkpoint-1')!.focus()}>{welcome.invite}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5" /></svg></button>}
         </div>}
-        <div ref={sizer} className="sizer"><div className="world" style={{ width: w, height: h }}>
-          {wide && <svg className="net" viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={links} />{islands[3] && BYTES.map((t, i) => <text key={t} x={islands[3].label[0]} y={islands[3].label[1] + 250 + i * 22}>{t}</text>)}</svg>}
+        <div ref={sizer} className="sizer"><div className="world" style={{ width: w }}>
+          {wide && <svg className="net" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={links} />{islands[3] && BYTES.map((t, i) => <text key={t} x={islands[3].label[0]} y={islands[3].label[1] + 250 + i * 22}>{t}</text>)}</svg>}
           <ol>{checkpoints.slice(0, islands.length).map((c, i) => { const p = islands[i], f = frameOf(i); return (
             <li key={c.id} className={`stop biome-${ISLANDS[i].biome}`}>
               <div className="land" style={{ left: p.x + f.x * p.s, top: p.y + f.y * p.s, width: f.w * p.s, height: f.h * p.s }} onClick={() => onSelect(i)}><Island index={i} /></div>

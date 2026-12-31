@@ -1,39 +1,44 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 const MAX_ZOOM = 2.6, DRAG_THRESHOLD = 5;
-interface Size { w: number; h: number }
+interface Chart { w: number; h: number; islands: { label: [x: number, y: number] }[] }
 
 /**
  * The map is a real scroller: wheel, touch, scrollbar and keyboard all scroll natively.
  * This adds mouse dragging and zoom (buttons, pinch, Ctrl + wheel, + and - keys). At zoom 1 the chart fits the frame's width.
  */
-export function useScrollMap(layout: Size) {
-  const frame = useRef<HTMLDivElement>(null), sizer = useRef<HTMLDivElement>(null), zoom = useRef(1), chart = useRef(layout);
+export function useScrollMap(layout: Chart) {
+  const frame = useRef<HTMLDivElement>(null), sizer = useRef<HTMLDivElement>(null), zoom = useRef(1), chart = useRef(layout), room = useRef(0);
   chart.current = layout;
 
   const api = useMemo(() => {
     const scale = () => (frame.current!.clientWidth / chart.current.w) * zoom.current;
-    const size = () => { const k = scale(), box = sizer.current!; box.style.setProperty('--k', String(k)); box.style.width = `${chart.current.w * k}px`; box.style.height = `${chart.current.h * k}px`; frame.current!.dataset.zoomed = zoom.current > 1.01 ? 'in' : 'fit'; };
+    /** On wide screens the welcome text stands beside the first island. When it is long, everything moves down (in chart units) so it never covers the first label. */
+    const measure = () => {
+      const f = frame.current!, { w, islands } = chart.current, text = f.querySelector<HTMLElement>('.welcome'), k = f.clientWidth / w;
+      room.current = text && getComputedStyle(text).position === 'absolute' ? Math.max(0, (text.offsetTop + text.offsetHeight + 28) / k - islands[0].label[1]) : 0;
+    };
+    const size = () => { const k = scale(), box = sizer.current!, h = chart.current.h + room.current; box.style.setProperty('--k', String(k)); box.style.setProperty('--room', `${room.current}px`); box.style.width = `${chart.current.w * k}px`; box.style.height = `${h * k}px`; frame.current!.dataset.zoomed = zoom.current > 1.01 ? 'in' : 'fit'; };
     /** Zoom and keep the point under the pointer where it is. */
     const zoomAt = (px: number, py: number, to: number) => {
       const f = frame.current!, z = zoom.current, next = Math.min(MAX_ZOOM, Math.max(1, to)), top = sizer.current!.offsetTop, ax = (f.scrollLeft + px) / z, ay = (f.scrollTop + py - top) / z;
       zoom.current = next; size(); f.scrollLeft = ax * next - px; f.scrollTop = ay * next + top - py;
     };
     return {
-      size, zoomAt, zoom,
+      size, measure, zoomAt, zoom,
       zoomBy: (m: number) => { const f = frame.current!; zoomAt(f.clientWidth / 2, f.clientHeight / 2, zoom.current * m); },
       reset: () => { zoom.current = 1; size(); frame.current!.scrollTo({ left: 0, top: 0 }); },
       /** Put a point of the chart in the middle of the frame. */
-      show: (x: number, y: number) => { const f = frame.current!, k = scale(); f.scrollTo({ left: x * k - f.clientWidth / 2, top: y * k + sizer.current!.offsetTop - f.clientHeight / 2 }); },
+      show: (x: number, y: number) => { const f = frame.current!, k = scale(); f.scrollTo({ left: x * k - f.clientWidth / 2, top: (y + room.current) * k + sizer.current!.offsetTop - f.clientHeight / 2 }); },
     };
   }, []);
 
   // Keep the same part of the chart in view when the window or the layout changes.
   const span = useRef(0);
   useLayoutEffect(() => {
-    const f = frame.current!, fit = () => { const at = span.current ? f.scrollTop / span.current : 0; api.size(); span.current = sizer.current!.offsetHeight; f.scrollTop = at * span.current; };
+    const f = frame.current!, fit = () => { const at = span.current ? f.scrollTop / span.current : 0; api.measure(); api.size(); span.current = sizer.current!.offsetHeight; f.scrollTop = at * span.current; };
     fit();
-    const watch = new ResizeObserver(fit); watch.observe(f);
+    const watch = new ResizeObserver(fit); watch.observe(f); const text = f.querySelector('.welcome'); if (text) watch.observe(text);
     return () => watch.disconnect();
   }, [api, layout]);
 

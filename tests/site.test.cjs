@@ -31,6 +31,9 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
       document.querySelectorAll('.label span, .label b').forEach((e) => { const r = e.getBoundingClientRect(), k = r.height / e.offsetHeight; if (parseFloat(getComputedStyle(e).fontSize) * k < 10.4) small.push(`${e.className} ${(parseFloat(getComputedStyle(e).fontSize) * k).toFixed(1)}`); });
       boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) hit.push(`${a}/${b}`); })); return { small, hit }; });
     ok(t('map words readable'), !words.small.length, words.small[0]); ok(t('map words do not overlap'), !words.hit.length, words.hit[0]);
+    const type = await page.evaluate(() => { const f = (q) => getComputedStyle(document.querySelector(q)).fontFamily.split(',')[0].replace(/["']| Variable/g, ''); return ['.welcome h2', '.label b', '.masthead h1', '.welcome p', '.tool', '.label .open', '.label .no', '.label .address'].map(f).join(); });
+    ok(t('each font keeps its role'), type === 'Space Grotesk,Space Grotesk,Space Grotesk,Inter,Inter,Inter,JetBrains Mono,JetBrains Mono', type);
+    const files = await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /\.woff2/.test(r.name)).map((r) => r.name.split('/').pop())); ok(t('loads three font files'), files.length === 3, files.join());
     const link = page.locator('.cv');
     if (cv) { ok(t('Download CV shows'), await link.isVisible() && /Download\s*CV/.test(await link.textContent())); const r = await page.request.get(new URL(await link.getAttribute('href'), SITE).href); ok(t('the CV opens'), !cv.file || r.ok()); }
     else ok(t('no dead CV button'), await link.count() === 0);
@@ -78,6 +81,9 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await page.locator('#checkpoint-2').click(); await page.keyboard.press('Escape'); await closed(page); ok('Escape closes', true);
   await page.locator('#checkpoint-2').click(); await page.waitForTimeout(250); await page.mouse.click(20, 400); await closed(page); ok('a click beside the popup closes it', true);
 
+  const gap = () => page.evaluate(() => document.querySelector('#checkpoint-1').getBoundingClientRect().top - document.querySelector('.welcome').getBoundingClientRect().bottom);
+  await page.evaluate(() => { document.querySelector('.viewport').scrollTop = 0; document.querySelector('.welcome p').textContent = 'A much longer introduction. '.repeat(16); }); await page.waitForTimeout(80);
+  ok('a long welcome text pushes the map down', await gap() >= 20, await gap());
   await page.locator('button[aria-label="Reset map position"]').click(); ok('reset returns to the start', await scroll() === 0);
   await page.locator('button[aria-label="Zoom in"]').click(); ok('zoom in', await page.evaluate(() => { const v = document.querySelector('.viewport'); return v.dataset.zoomed === 'in' && v.scrollWidth > v.clientWidth; }));
   await page.locator('.viewport').focus(); await page.keyboard.press('0'); ok('0 resets the zoom', await page.evaluate(() => document.querySelector('.viewport').dataset.zoomed) === 'fit');
@@ -93,6 +99,13 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     const ratios = await v.page.evaluate(() => { const css = getComputedStyle(document.documentElement), lum = (n) => { const x = css.getPropertyValue(n).trim().slice(1), f = x.length === 3 ? [...x].map((d) => d + d).join('') : x; const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       return [['--ink', '--canvas'], ['--soft', '--canvas'], ['--soft', '--sunken'], ['--accent', '--canvas'], ['--accent', '--sunken'], ['--on-solid', '--solid'], ['--on-solid', '--solid-hot']].map(([a, b]) => { const [p, q] = [lum(a), lum(b)].sort((x, y) => y - x); return [`${a} on ${b}`, (p + 0.05) / (q + 0.05)]; }); });
     ratios.forEach(([n, r]) => ok(`${theme}: ${n}`, r >= 4.5, r.toFixed(2))); await v.context.close();
+  }
+  /* slow fonts: the stand-in letters must not move the page when the real ones arrive */
+  for (const [w, h] of [[1366, 768], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width: w, height: h } }), page = await context.newPage();
+    await page.route('**/*.woff2', async (r) => { await new Promise((d) => setTimeout(d, 700)); await r.continue().catch(() => 0); });
+    await page.addInitScript(() => { window.shift = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
+    await page.goto(SITE); await page.waitForTimeout(500); const shift = await page.evaluate(() => window.shift); ok(`${w}: nothing jumps when the fonts arrive`, shift < 0.02, shift); await context.close();
   }
   const calm = await open(1366, 768, { reducedMotion: 'reduce' }); await calm.page.locator('#checkpoint-1').click(); await calm.page.locator('.close').click(); await closed(calm.page); ok('works with reduced motion', !calm.errors.length); await calm.context.close();
 

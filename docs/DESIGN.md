@@ -4,7 +4,8 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 
 | Part | Where |
 | --- | --- |
-| Colours of both themes, and type | top of `src/styles/base.css` |
+| Colours of both themes | top of `src/styles/base.css` |
+| Fonts, sizes, weights and spacing of all text | `src/styles/type.css`, and nowhere else |
 | Which theme opens first | `DEFAULT` in `src/hooks/useTheme.ts`, and `data-theme` in `index.html` |
 | Header, menu and Download CV | `src/components/Header.tsx` |
 | Islands: shape, hills, lakes, woods, buildings, place names | `ISLANDS` in `src/map/geography.ts`, then `npm run terrain` |
@@ -16,7 +17,9 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 | Browser tab icon | `public/favicon.png` and `public/apple-touch-icon.png` |
 | The dashboard | `admin/admin.css` |
 
-**The rules behind it:** light falls from the upper left; ground colours stay muted; signal green belongs to the circuits and to things you can press; nothing moves unless a visitor does something.
+**The rules for type:** Space Grotesk names things, Inter is read and pressed, JetBrains Mono is for numbers, addresses, dates, tags and commands, never for sentences. Three weights: 400, 500 and 600.
+
+**The rules behind the look:** light falls from the upper left; ground colours stay muted; signal green belongs to the circuits and to things you can press; nothing moves unless a visitor does something.
 
 **A new content field:** add a line to `cms/schema.ts`, add it to the type below, then show it in `src/components/sections.tsx`. The dashboard's form and the checks follow by themselves.
 

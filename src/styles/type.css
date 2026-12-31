@@ -1,0 +1,59 @@
+/*
+  The type system. Every font rule of the website is here; the other style files hold layout and colour.
+
+  Space Grotesk  names things: the greeting, section titles, projects, skills, places
+  Inter          is read and pressed: paragraphs, navigation, buttons, field names
+  JetBrains Mono is the machine's voice: numbers, addresses, dates, tags, the command line. One weight, never for sentences.
+
+  Weights: 600 for display and buttons, 500 for navigation and facts, 400 for everything else.
+*/
+/* Shown for the moment before the fonts arrive, stretched to the same size so no line moves. */
+@font-face { font-family: 'Grotesk Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold'); size-adjust: 100.3%; ascent-override: 97.7%; descent-override: 29%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('ArialMT'), local('Roboto'), local('Liberation Sans'); size-adjust: 106%; ascent-override: 91.5%; descent-override: 22.6%; line-gap-override: 0%; }
+
+:root {
+  --display: 'Space Grotesk Variable', 'Grotesk Fallback', sans-serif;
+  --text: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  /* the scale, largest to smallest */
+  --hero: clamp(38px, 4.1vw, 64px); --title: clamp(34px, 3.1vw, 46px); --heading: 28px; --name: 20px;
+  --lead: 19px; --body: 16px; --ui: 15px; --meta: 13px;
+}
+@media (max-width: 899px) { :root { --heading: 27px; --name: 21px; --lead: 18px; --body: 17px; --ui: 16px; --meta: 14px; } }
+
+body { font: 400 var(--body)/1.6 var(--text); font-synthesis: none; font-optical-sizing: auto; }
+
+/* Space Grotesk: larger means tighter */
+.welcome h2, .head h2, .head h3, .label b, .content h3, .timeline h4, .skill-list dt, .masthead h1, .footer-name, .mail .address { font-family: var(--display); font-weight: 600; }
+.welcome h2 { font-size: var(--hero); line-height: 1.03; letter-spacing: -.036em; }
+.head h2 { font-size: var(--title); line-height: 1.06; letter-spacing: -.032em; }
+.content .head h3 { font-size: var(--heading); line-height: 1.15; letter-spacing: -.022em; }
+.content h3, .timeline h4 { font-size: var(--name); line-height: 1.3; letter-spacing: -.012em; }
+.skill-list dt { font-size: 18px; line-height: 1.35; letter-spacing: -.01em; }
+.mail .address { font-size: clamp(18px, 1.5vw, 25px); line-height: 1.25; letter-spacing: -.02em; }
+.masthead h1 { font-size: 24px; line-height: 1; letter-spacing: -.03em; }
+.footer-name { font-size: 34px; line-height: 1.1; letter-spacing: -.035em; }
+
+/* Inter */
+.welcome p { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; letter-spacing: -.008em; }
+.lead { font-size: var(--lead); line-height: 1.6; letter-spacing: -.008em; }
+.quick button, .cv, .rail button, .prev, .next, .rows dt { font-size: var(--ui); }
+.content h4 { font-weight: 600; line-height: 1.35; } .rows dt, .footer .legal { font-weight: 400; } .footer .legal { font-size: 14px; }
+.quick button, .index-panel button, .rail button, .rows dd, .footer a, .footer button { font-weight: 500; } .index-panel button, .rail button { line-height: 1.3; }
+.cv, .prev, .next, .link, .invite, .welcome .open-to, .label .open, .rail [aria-current], .content strong, .out b { font-weight: 600; } .prev, .next { line-height: 1.25; } .invite { line-height: 1.4; }
+.content .mail h3 { font: 400 var(--ui)/1.4 var(--text); letter-spacing: 0; }
+
+/* JetBrains Mono. Ligatures off: a command must look the way it is typed. */
+.no, .soft, .tags li, .content .chip, .bar .where, .label .address, .prompt, .shell, .names .link, .help dt, .content code, .net text, .place .note, .carving { font-family: var(--mono); font-weight: 400; font-variant-ligatures: none; letter-spacing: 0; }
+.no { font-size: 12px; line-height: 1; } .soft { font-size: var(--meta); line-height: 1.6; } .tags li, .content .chip, .bar .where { font-size: var(--meta); line-height: 1.35; } .prompt, .shell { font-size: 13px; line-height: 1.5; } .names .link, .help dt { font-size: 14px; line-height: 1.8; } .content code { font-size: .9em; }
+
+/* On the map: chart units. Dividing by --k gives screen pixels, which keeps small print readable on small windows. */
+.label b { font-size: 42px; line-height: 1.05; letter-spacing: -.03em; } .label .no { font-size: max(15px, 13px / var(--k)); } .label .address { font-size: max(14px, 13px / var(--k)); line-height: 1.4; }
+.label .holds { font-size: max(18px, 15px / var(--k)); line-height: 1.45; } .label .open { font-size: max(17px, 15px / var(--k)); }
+.tall .label b { font-size: min(64px, 44px / var(--k)); } .tall .label .no { font-size: min(28px, 14px / var(--k)); } .tall .label .address { font-size: min(29px, 15px / var(--k)); }
+.tall .label .holds, .tall .label .open { font-size: min(36px, 18px / var(--k)); }
+.place text { font: 500 16px var(--display); } .place .note { font-size: 12px; } .net text { font-size: 14px; } .carving { font-size: 18px; }
+.tall .place text { font-size: 26px; } .tall .place .note { font-size: 20px; } .tall .carving { font-size: 24px; }
+
+@media (max-width: 899px) { .shell { font-size: 16px; } .bar .where { font-size: 13px; } } /* 16px stops iPhones zooming in on the field */
+@media (max-width: 560px) { .masthead h1 { font-size: 22px; } .cv { font-size: 14px; } }

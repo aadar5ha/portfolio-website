@@ -3,16 +3,16 @@
 .viewport:focus-visible { outline-offset: -3px; } .viewport[data-dragging] { cursor: grabbing; user-select: none; }
 .chart { position: relative; width: max-content; min-width: 100%; }
 .sizer { position: relative; overflow: hidden; }
-.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--k));
+.world { position: absolute; left: 0; top: 0; height: calc(100% / var(--k)); transform-origin: 0 0; transform: scale(var(--k));
   background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100px 100px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 100px 100px, radial-gradient(circle, var(--line-strong) 1.5px, transparent 2px) 50px 50px / 100px 100px; }
-.net { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.net path { stroke: var(--line-strong); stroke-width: 1.5; } .net text { fill: var(--soft); stroke: none; font: 14px var(--mono); opacity: .7; }
+.world > * { position: absolute; left: 0; top: var(--room); } .net { pointer-events: none; }
+.net path { stroke: var(--line-strong); stroke-width: 1.5; } .net text { fill: var(--soft); stroke: none; opacity: .7; }
 
 /* welcome */
-.welcome h2 { font: 620 clamp(38px, 4.1vw, 64px)/1.02 var(--display); font-stretch: 108%; letter-spacing: -.028em; text-wrap: balance; }
-.welcome p { max-width: 31ch; margin-top: 18px; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.5; color: var(--soft); }
-.welcome .open-to { margin-top: 10px; color: var(--accent); font-weight: 600; }
-.invite { display: block; min-height: 44px; max-width: 32ch; margin-top: 14px; font-weight: 600; line-height: 1.35; text-align: left; } .invite:hover { color: var(--accent); } .invite svg { display: inline-block; width: 19px; height: 19px; margin-left: 7px; vertical-align: -4px; }
+.welcome h2 { text-wrap: balance; }
+.welcome p { max-width: 31ch; margin-top: 18px; color: var(--soft); }
+.welcome .open-to { margin-top: 10px; color: var(--accent); }
+.invite { display: block; min-height: 44px; max-width: 32ch; margin-top: 14px; text-align: left; } .invite:hover { color: var(--accent); } .invite svg { display: inline-block; width: 19px; height: 19px; margin-left: 7px; vertical-align: -4px; }
 .wide .welcome p, .wide .invite { max-width: 25cqw; } .wide .welcome { position: absolute; z-index: 1; left: 5.25%; top: 60px; width: 33%; transition: opacity .15s; } [data-zoomed=in] .wide .welcome { opacity: 0; pointer-events: none; }
 .tall .welcome { padding: 34px 20px 4px; width: 100cqw; }
 
@@ -41,16 +41,15 @@
 .tree { stroke: color-mix(in oklab, var(--lo), #0f2f2a 62%); stroke-width: 6; } .tree.shade { stroke: var(--shade); opacity: .16; transform: translate(4px, 3px); }
 [data-theme=dark] .tree { stroke: color-mix(in oklab, var(--hi) 72%, var(--signal)); } [data-theme=dark] .tree.shade { stroke: #000; opacity: .3; }
 .block { --face: color-mix(in oklab, var(--hi), #fff 40%); } [data-theme=dark] .block { --face: color-mix(in oklab, var(--hi), #fff 26%); } .roof { fill: var(--face); }
-.island text { fill: var(--ink); font: 500 15px var(--display); } .island .note { font: 12px var(--mono); } .place path, .place .ring { stroke: var(--ink); stroke-width: 1.1; } .place circle { fill: var(--ink); } .place .ring { fill: none; }
-.island .carving { font: 600 17px var(--mono); fill: color-mix(in oklab, var(--lo), var(--shade) 62%); } [data-theme=dark] .island .carving { fill: color-mix(in oklab, var(--hi), #fff 10%); }
+.island text { fill: var(--ink); } .place path, .place .ring { stroke: var(--ink); stroke-width: 1.1; } .place circle { fill: var(--ink); } .place .ring { fill: none; }
+.island .carving { fill: color-mix(in oklab, var(--lo), var(--shade) 62%); } [data-theme=dark] .island .carving { fill: color-mix(in oklab, var(--hi), #fff 10%); }
 
 /* The words beside each island. Sizes are in chart units; dividing by --k gives screen pixels, which keeps small print readable on small windows. */
-.label { position: absolute; display: grid; justify-items: start; width: 390px; text-align: left; border-radius: 6px; }
-.label .no { font-size: max(15px, 13px / var(--k)); } .label b { margin-top: 10px; font: 620 40px/1.06 var(--display); font-stretch: 106%; letter-spacing: -.022em; text-wrap: balance; }
-.label .address { margin-top: 12px; font: max(14px, 13px / var(--k))/1.4 var(--mono); color: var(--soft); overflow-wrap: anywhere; } .label .holds { margin-top: 4px; font-size: max(18px, 15px / var(--k)); line-height: 1.45; }
-.label .open { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; min-height: 40px; font-size: max(17px, 15px / var(--k)); font-weight: 600; color: var(--accent); } .label .open svg { width: 20px; transition: transform .2s var(--ease); }
-.tall .label { width: 772px; } .tall .label .no { font-size: min(28px, 14px / var(--k)); } .tall .label b { font-size: min(60px, 42px / var(--k)); } .tall .label .address { font-size: min(29px, 15px / var(--k)); } .tall .label .holds { font-size: min(36px, 18px / var(--k)); } .tall .label .open { font-size: min(36px, 18px / var(--k)); gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; }
-.tall .place text { font-size: 25px; transform: translateY(-9px); } .tall .place .note { font-size: 20px; transform: none; } .tall .carving { font-size: 24px; }
+.label { position: absolute; display: grid; justify-items: start; width: 430px; text-align: left; border-radius: 6px; } .label b { margin-top: 10px; text-wrap: balance; }
+.label .address { margin-top: 12px; color: var(--soft); overflow-wrap: anywhere; } .label .holds { margin-top: 4px; }
+.label .open { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; min-height: 40px; color: var(--accent); } .label .open svg { width: 20px; transition: transform .2s var(--ease); }
+.tall .label { width: 772px; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; }
+.tall .place text { transform: translateY(-9px); } .tall .place .note { transform: none; }
 /* hovering or focusing either half wakes the circuit under the island */
 @media (hover: hover) { .stop:hover .land { transform: translateY(-6px); } .stop:hover .signal .wire { stroke: var(--signal); } .stop:hover .open svg { transform: translateX(5px); } }
 .stop:focus-within .signal .wire { stroke: var(--signal); }
