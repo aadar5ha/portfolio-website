@@ -1,16 +1,16 @@
 /* The design system: colours, and the parts shared by the header, map, popups and footer. Type is in type.css. */
 :root {
   color-scheme: light;
-  --canvas: #dbe9f7; --surface: #f2f6fc; --raised: #f9fbfe; --sunken: #e5edf8; --line: #14213d24; --line-strong: #14213d4d;
-  --ink: #14213d; --soft: #46546d; --accent: #00674f; --signal: #12b886; --solid: #14213d; --on-solid: #f2f6fc; --solid-hot: #00674f;
-  --shade: #14213d; --veil: #14213d66; --sky: #6db4f2; --lilac: #a48bea; /* the light behind the islands, by turns */
+  --canvas: #dfe1f9; --surface: #f2f0fc; --raised: #faf9fe; --sunken: #e6e3f8; --band: #dcd5f7; --line: #1d1c4024; --line-strong: #1d1c404d;
+  --ink: #1d1c40; --soft: #4d4d70; --accent: #00674f; --signal: #12b886; --solid: #1d1c40; --on-solid: #f2f0fc; --solid-hot: #00674f;
+  --shade: #1d1c40; --veil: #1d1c4066; --sky: #7fb0f5; --lilac: #a27fec; /* the light behind the islands, by turns */
   /* the circuit layer under every island is dark in both themes */
-  --board: #16303a; --board-side: #0c1f27; --trace: #4f8c86; --plate: #c6d1e8; --plate-side: #a3aed0;
+  --board: #16303a; --board-side: #0c1f27; --trace: #4f8c86; --plate: #cbc8ec; --plate-side: #a9a2d6;
   --ease: cubic-bezier(.22, .7, .25, 1);
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --canvas: #0b1317; --surface: #111c21; --raised: #18262c; --sunken: #0d171b; --line: #dcebe424; --line-strong: #dcebe44d;
+  --canvas: #0b1317; --surface: #111c21; --raised: #18262c; --sunken: #0d171b; --band: #111c21; --line: #dcebe424; --line-strong: #dcebe44d;
   --ink: #e4ece7; --soft: #a0b1af; --accent: #4fe3b0; --signal: #3fe0aa; --solid: #4fe3b0; --on-solid: #08231b; --solid-hot: #8af0cc;
   --shade: #000; --veil: #04090bb3;
   --board: #123039; --board-side: #081c22; --trace: #3f8f86; --plate: #1d2b30; --plate-side: #142025;
@@ -30,7 +30,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 /* header */
 .atlas { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .atlas > main { min-height: 0; }
-.masthead { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px 28px; min-height: 64px; padding: 8px 28px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.masthead { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px 28px; min-height: 64px; padding: 8px 28px; background: var(--band); border-bottom: 1px solid var(--line); }
 .quick { display: flex; gap: 4px; margin-left: auto; }
 .quick button { min-height: 44px; padding: 0 13px; color: var(--soft); transition: color .15s; } .quick button:hover { color: var(--ink); } .quick [aria-current] { color: var(--ink); box-shadow: inset 0 -2px var(--signal); }
 .tools { display: flex; align-items: center; gap: 2px; }
@@ -43,7 +43,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .index-panel button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 46px; padding: 6px 12px; border-radius: 6px; text-align: left; } .index-panel button:hover, .index-panel [aria-current] { background: var(--sunken); }
 
 /* footer */
-.footer { position: sticky; left: 0; width: 100cqw; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px 40px; padding: 34px 40px 20px; background: var(--surface); border-top: 1px solid var(--line); cursor: default; }
+.footer { position: sticky; left: 0; width: 100cqw; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px 40px; padding: 34px 40px 20px; background: var(--band); border-top: 1px solid var(--line); cursor: default; }
 .footer-name { margin-bottom: 4px; }
 .footer ul { display: flex; flex-wrap: wrap; gap: 0 26px; }
 .footer svg { width: 16px; } .footer a, .footer button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; text-decoration: none; } .footer a:hover, .footer button:hover { color: var(--accent); }

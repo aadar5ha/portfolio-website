@@ -11,7 +11,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   for (let i = 0; server && i < 50; i++) { try { await fetch(SITE); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch(), c = await (await fetch(new URL('content.json', SITE)).catch(() => null))?.json().catch(() => null) ?? require('../content/site.json');
-  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.cv, first = c.look?.theme === 'dark' ? 'dark' : 'light', other = first === 'light' ? 'dark' : 'light', CANVAS = { light: 'rgb(219, 233, 247)', dark: 'rgb(11, 19, 23)' };
+  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.cv, first = c.look?.theme === 'dark' ? 'dark' : 'light', other = first === 'light' ? 'dark' : 'light', CANVAS = { light: 'rgb(223, 225, 249)', dark: 'rgb(11, 19, 23)' };
   const open = async (w, h, options = {}) => {
     const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, ...options }), page = await context.newPage(), errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(`failed ${r.url()}`)); page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
