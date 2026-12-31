@@ -1,90 +1,157 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { IconName } from '../../cms/schema';
+import { distance, lessMotion, scrollBox } from '../scroll';
 import { Icon } from './Icon';
+import { Tags } from './Tags';
 
 /** One thing to look at: its card, and the page it opens. A field left empty is not shown. */
-export interface Item {
+export interface LibraryItem {
   id: string;
   kind: string;
   title: string;
-  /** The picture on the card. Without one, the card shows a drawing. */
+  /** The picture on the card. Without one, the card shows `drawing`. */
   cover?: string | null;
   drawing: IconName;
+  /** The small line under the title. */
   facts?: ReactNode;
   says?: string | null;
   tags: string[];
   /** The words that invite to open it. */
-  go: string;
+  invitation: string;
   /** Leads to another website instead of opening here. */
-  away?: string | null;
+  elsewhere?: string | null;
   page: ReactNode;
   links?: ReactNode;
 }
-const Tags = ({ of }: { of: string[] }) =>
-  of.length > 0 && (
-    <ul className="tags">
-      {of.map((t) => (
-        <li key={t}>{t}</li>
-      ))}
-    </ul>
+
+const TAGS_ON_CARD = 4;
+
+/* ---- the cards ---- */
+
+function Card({ item, onOpen }: { item: LibraryItem; onOpen: () => void }) {
+  const { id, title, cover, elsewhere } = item;
+  return (
+    <li className="card">
+      {cover ? (
+        <img className="cover" src={cover} alt="" loading="lazy" decoding="async" />
+      ) : (
+        <div className="cover drawn">
+          <Icon name={item.drawing} title={title} />
+        </div>
+      )}
+      <div className="card-text">
+        <p className="chip">{item.kind}</p>
+        <h3>
+          {elsewhere ? (
+            <a href={elsewhere} target="_blank" rel="noopener noreferrer">
+              {title}
+            </a>
+          ) : (
+            <button type="button" data-id={id} onClick={onOpen}>
+              {title}
+            </button>
+          )}
+        </h3>
+        {item.facts}
+        {item.says && <p>{item.says}</p>}
+        {item.tags.length > 0 && <Tags of={item.tags.slice(0, TAGS_ON_CARD)} />}
+        <p className="go" aria-hidden="true">
+          {item.invitation} {elsewhere ? '↗' : '→'}
+        </p>
+      </div>
+    </li>
   );
+}
+
+/** One button for each kind there is, with how many there are. */
+function Filter({
+  items,
+  filters,
+  chosen,
+  onChoose,
+}: {
+  items: LibraryItem[];
+  filters: Record<string, string>;
+  chosen: string;
+  onChoose: (kind: string) => void;
+}) {
+  const count = (kind: string) => items.filter((item) => item.kind === kind).length;
+  const kinds = Object.keys(filters).filter((kind) => count(kind) > 0);
+  if (kinds.length < 2) return null;
+
+  const choices = [
+    { kind: '', label: 'All', total: items.length },
+    ...kinds.map((kind) => ({ kind, label: filters[kind], total: count(kind) })),
+  ];
+  return (
+    <div className="filter" role="group" aria-label="Show">
+      {choices.map(({ kind, label, total }) => (
+        <button key={kind} type="button" aria-pressed={chosen === kind} onClick={() => onChoose(kind)}>
+          {label} <span>{total}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---- one item, opened ---- */
 
 function Page({
-  of: x,
+  item,
   next,
   onOpen,
   onBack,
 }: {
-  of: Item;
-  next?: Item;
+  item: LibraryItem;
+  next?: LibraryItem;
   onOpen: (id: string) => void;
   onBack: () => void;
 }) {
   const text = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const [parts, setParts] = useState<string[]>([]);
+  const [headings, setHeadings] = useState<HTMLElement[]>([]);
+
   useLayoutEffect(() => {
-    title.current!.closest('.content')!.scrollTop = 0;
+    scrollBox(title.current!).scrollTop = 0;
     title.current!.focus({ preventScroll: true });
-    setParts([...text.current!.querySelectorAll('h4')].map((h) => h.textContent!));
-  }, [x.id]);
-  const jump = (i: number) => {
-    const box = text.current!.closest('.content')!;
-    const h = text.current!.querySelectorAll('h4')[i];
-    box.scrollTo({
-      top: box.scrollTop + h.getBoundingClientRect().top - box.getBoundingClientRect().top - 24,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    setHeadings([...text.current!.querySelectorAll('h4')]);
+  }, []);
+
+  const jumpTo = (heading: HTMLElement) =>
+    scrollBox(heading).scrollBy({
+      top: distance(heading) - 24,
+      behavior: lessMotion() ? 'auto' : 'smooth',
     });
-  };
+
   return (
     <section className="pane article">
       <button type="button" className="link back" onClick={onBack}>
         <span aria-hidden="true">←</span> Show all
       </button>
       <header className="head">
-        <p className="chip">{x.kind}</p>
+        <p className="chip">{item.kind}</p>
         <h2 id="dossier-title" ref={title} tabIndex={-1}>
-          {x.title}
+          {item.title}
         </h2>
-        {x.facts}
+        {item.facts}
       </header>
       <div className="reading">
-        <div ref={text}>{x.page}</div>
-        {parts.length > 1 && (
+        <div ref={text}>{item.page}</div>
+        {headings.length > 1 && (
           <nav className="toc" aria-label="On this page">
             <p className="soft">On this page</p>
-            {parts.map((h, i) => (
-              <button key={i} type="button" onClick={() => jump(i)}>
-                {h}
+            {headings.map((heading, i) => (
+              <button key={i} type="button" onClick={() => jumpTo(heading)}>
+                {heading.textContent}
               </button>
             ))}
           </nav>
         )}
       </div>
-      <Tags of={x.tags} />
-      {(x.links || next) && (
+      {item.tags.length > 0 && <Tags of={item.tags} />}
+      {(item.links || next) && (
         <p className="links">
-          {x.links}
+          {item.links}
           {next && (
             <button type="button" className="link" onClick={() => onOpen(next.id)}>
               See also: {next.title}
@@ -96,91 +163,58 @@ function Page({
   );
 }
 
-/** Cards first; one opens in the same window. The filter appears once there are two kinds, in the order of `plural`. */
+/* ---- both together ---- */
+
+/** Cards first; one opens in the same popup. `filters` names each kind in the plural, in the order of the buttons. */
 export function Library({
   head,
   items,
-  plural,
+  filters,
 }: {
   head: ReactNode;
-  items: Item[];
-  plural: Record<string, string>;
+  items: LibraryItem[];
+  filters: Record<string, string>;
 }) {
-  const [only, setOnly] = useState('');
-  const [open, setOpen] = useState('');
-  const list = useRef<HTMLElement>(null);
-  const from = useRef({ id: '', top: 0 });
+  const [kind, setKind] = useState('');
+  const [openId, setOpenId] = useState('');
+  const cards = useRef<HTMLElement>(null);
+  /** The card a visitor came from, and how far they had scrolled. */
+  const cameFrom = useRef({ id: '', top: 0 });
+
   useLayoutEffect(() => {
-    const { id, top } = from.current;
-    if (open || !id) return;
-    list.current!.closest('.content')!.scrollTop = top;
-    list.current!.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus({ preventScroll: true });
-  }, [open]);
-  const kinds = Object.keys(plural).filter((k) => items.some((x) => x.kind === k));
-  const shown = items.filter((x) => !only || x.kind === only);
-  const here = shown.filter((x) => !x.away);
-  const at = here.findIndex((x) => x.id === open);
-  if (at >= 0)
+    const { id, top } = cameFrom.current;
+    if (openId || !id) return;
+    scrollBox(cards.current!).scrollTop = top;
+    cards.current!.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus({ preventScroll: true });
+  }, [openId]);
+
+  const shown = items.filter((item) => !kind || item.kind === kind);
+  const readable = shown.filter((item) => !item.elsewhere);
+  const at = readable.findIndex((item) => item.id === openId);
+
+  if (at >= 0) {
     return (
       <Page
-        key={open}
-        of={here[at]}
-        next={here.length > 1 ? here[(at + 1) % here.length] : undefined}
-        onOpen={setOpen}
-        onBack={() => setOpen('')}
+        key={openId}
+        item={readable[at]}
+        next={readable.length > 1 ? readable[(at + 1) % readable.length] : undefined}
+        onOpen={setOpenId}
+        onBack={() => setOpenId('')}
       />
     );
+  }
+
+  const open = (id: string) => {
+    cameFrom.current = { id, top: scrollBox(cards.current!).scrollTop };
+    setOpenId(id);
+  };
   return (
-    <section className="pane" ref={list}>
+    <section className="pane" ref={cards}>
       {head}
-      {kinds.length > 1 && (
-        <div className="filter" role="group" aria-label="Show">
-          {['', ...kinds].map((k) => (
-            <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)}>
-              {k ? plural[k] : 'All'}{' '}
-              <span>{k ? items.filter((x) => x.kind === k).length : items.length}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      <Filter items={items} filters={filters} chosen={kind} onChoose={setKind} />
       <ul className="cards entries" data-odd={shown.length % 2 === 1 || undefined}>
-        {shown.map((x) => (
-          <li className="card" key={x.id}>
-            {x.cover ? (
-              <img className="cover" src={x.cover} alt="" loading="lazy" decoding="async" />
-            ) : (
-              <div className="cover drawn">
-                <Icon name={x.drawing} title={x.title} />
-              </div>
-            )}
-            <div className="card-text">
-              <p className="chip">{x.kind}</p>
-              <h3>
-                {x.away ? (
-                  <a href={x.away} target="_blank" rel="noopener noreferrer">
-                    {x.title}
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    data-id={x.id}
-                    onClick={() => {
-                      from.current = { id: x.id, top: list.current!.closest('.content')!.scrollTop };
-                      setOpen(x.id);
-                    }}
-                  >
-                    {x.title}
-                  </button>
-                )}
-              </h3>
-              {x.facts}
-              {x.says && <p>{x.says}</p>}
-              <Tags of={x.tags.slice(0, 4)} />
-              <p className="go" aria-hidden="true">
-                {x.go} {x.away ? '↗' : '→'}
-              </p>
-            </div>
-          </li>
+        {shown.map((item) => (
+          <Card key={item.id} item={item} onOpen={() => open(item.id)} />
         ))}
       </ul>
     </section>

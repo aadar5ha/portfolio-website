@@ -1,84 +1,201 @@
-import { memo } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { Flag } from './Flag';
 import { ISLANDS } from './geography';
-import { LANDS } from './terrain';
+import { LANDS, type Block, type Land } from './terrain';
 
 /** The drawing's frame, in the island's own units. A flag needs more room above; nothing outside the frame is painted. */
-export const frameOf = (i: number, words = true) => {
-  const [l, t, r, b] = LANDS[i].box;
-  const up = words && ISLANDS[i].flag ? 110 : 70;
-  return { x: l - 24, y: t - up, w: r - l + 48, h: b - t + up + 100 };
+export const frameOf = (index: number, words = true) => {
+  const [left, top, right, bottom] = LANDS[index].box;
+  const above = words && ISLANDS[index].flag ? 110 : 70;
+  return { x: left - 24, y: top - above, w: right - left + 48, h: bottom - top + above + 100 };
 };
 
 /** The whole island as one shape. Stroked behind the drawing, it shows as an outline around it. */
-const OUTLINES = LANDS.map((l) =>
+const OUTLINES = LANDS.map(({ plates, levels, blocks }) =>
   [
-    ...l.plates.flatMap((p) => [p.top, p.side]),
-    ...l.levels.flatMap((v) => [v.top, ...v.sides]),
-    ...l.blocks.flatMap((b) => (b.parts ? [] : [b.roof, b.left, b.right])),
+    ...plates.flatMap((plate) => [plate.top, plate.side]),
+    ...levels.flatMap((level) => [level.top, ...level.sides]),
+    ...blocks.flatMap((block) => (block.parts ? [] : [block.roof, block.left, block.right])),
   ].join(''),
 );
 
-/** One island, back to front: shadow, ground layer, circuit layer, then the terrain slab by slab. */
-export const Island = memo(({ index, words = true }: { index: number; words?: boolean }) => {
-  const { box, levels, plates, blocks, ties, place, carving, fibre, nodes, stream, rift, tags } =
-    LANDS[index];
-  const g = ISLANDS[index];
-  const f = frameOf(index, words);
-  const [front, back] = plates;
+/* ---- the parts of an island ---- */
+
+function Shadow({ index }: { index: number }) {
+  const [left, , right, bottom] = LANDS[index].box;
+  const id = `floor-${index}`;
   return (
-    <svg className={`island biome-${g.biome}`} viewBox={`${f.x} ${f.y} ${f.w} ${f.h}`} aria-hidden="true">
-      <radialGradient className="floor" id={`floor-${index}`}>
+    <>
+      <radialGradient className="floor" id={id}>
         <stop offset=".3" stopOpacity=".17" />
         <stop offset=".68" stopOpacity=".07" />
         <stop offset="1" stopOpacity="0" />
       </radialGradient>
       <ellipse
-        cx={(box[0] + box[2]) / 2}
-        cy={box[3] - 10}
-        rx={(box[2] - box[0]) * 0.52}
+        cx={(left + right) / 2}
+        cy={bottom - 10}
+        rx={(right - left) * 0.52}
         ry="96"
-        fill={`url(#floor-${index})`}
+        fill={`url(#${id})`}
       />
+    </>
+  );
+}
+
+/** Copper lines on a circuit layer, and the pads they end in. */
+const Circuit = ({ wires, pads }: { wires?: string; pads?: string }) => (
+  <>
+    <path className="wire" d={wires} />
+    <path className="pad" d={pads} />
+  </>
+);
+
+/** One slab of land. `height` runs from 0 at the shore to 1 at the summit and decides its colour. */
+const Level = ({ of: level, height, rise }: { of: Land['levels'][number]; height: number; rise: number }) => (
+  <g className="level" style={{ '--e': `${Math.round(height * 100)}%` } as CSSProperties}>
+    {height > 0 && <path className="cast" d={level.top} transform={`translate(9 ${rise + 5})`} />}
+    {level.sides.map((side, i) => side && <path key={i} className={`side s${i}`} d={side} />)}
+    <path className="top" d={level.top} />
+    {level.lines && <path className="lines" d={level.lines} />}
+    {level.water && <path className="water" d={level.water} />}
+    {level.wires && <Circuit wires={level.wires} pads={level.pads} />}
+    {level.trees && (
+      <>
+        <path className="tree shade" d={level.trees} />
+        <path className="tree" d={level.trees} />
+      </>
+    )}
+  </g>
+);
+
+/** A house, or a scene made of named parts (see scripts/scenery.ts). */
+function Building({ of: block }: { of: Block }) {
+  if (block.parts) {
+    return (
+      <g className="thing">
+        {block.parts.map(([name, d], i) => (
+          <path key={i} className={name} d={d} />
+        ))}
+      </g>
+    );
+  }
+  return (
+    <g className={block.tiled ? 'block tiled' : 'block'}>
+      <path className="s0" d={block.left} />
+      <path className="s2" d={block.right} />
+      <path className="roof" d={block.roof} />
+      {block.glass && <path className="glass" d={block.glass} />}
+      {block.lit && <path className="lit" d={block.lit} />}
+      {block.panel && (
+        <>
+          <path className="panel" d={block.panel} />
+          <path className="cells" d={block.cells} />
+        </>
+      )}
+    </g>
+  );
+}
+
+/** A small sign on a line, pointing at something on the island. */
+function Tag({ of: { text, at, to } }: { of: NonNullable<Land['tags']>[number] }) {
+  const [dx, dy] = to;
+  const way = Math.sign(dx);
+  const line = `M0 0L${dx} ${dy}h${way * 14}`;
+  return (
+    <g
+      className="tag"
+      transform={`translate(${at[0]} ${at[1]})`}
+      style={{ '--n': text.length } as CSSProperties}
+    >
+      <path className="under" d={line} />
+      <path d={line} />
+      <circle className="disc" r="7.5" />
+      <circle className="ring" r="6" />
+      <circle r="2.4" />
+      <g transform={`translate(${dx + way * 14} ${dy})`} className={way < 0 ? 'left' : undefined}>
+        <rect />
+        <text x={way * 8} y=".33em" textAnchor={way < 0 ? 'end' : undefined}>
+          {text}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+/** The name of the hill, beside a pin or beside Nepal's flag. */
+function PlaceName({ index }: { index: number }) {
+  const [x, y] = LANDS[index].place;
+  const { place, flag } = ISLANDS[index];
+  const side = flag ? -11 : 9;
+  return (
+    <g className="place" transform={`translate(${x} ${y})`}>
+      {!flag && (
+        <>
+          <path d="M0 0v-34" />
+          <circle r="2.6" />
+          <circle className="ring" r="7" />
+        </>
+      )}
+      <text x={side} y="-29" textAnchor={flag && 'end'}>
+        {place.text}
+      </text>
+      <text className="note" x={side} y="-14" textAnchor={flag && 'end'}>
+        {place.note}
+      </text>
+      {flag && <Flag />}
+    </g>
+  );
+}
+
+function Words({ index }: { index: number }) {
+  const { carving: spot, tags } = LANDS[index];
+  const { carving } = ISLANDS[index];
+  return (
+    <>
+      {spot && carving && (
+        <text className="carving" transform={`matrix(1 0 0 .62 ${spot[0]} ${spot[1]})`} textAnchor="middle">
+          {carving.text}
+        </text>
+      )}
+      {tags?.map((tag) => (
+        <Tag key={tag.text} of={tag} />
+      ))}
+      <PlaceName index={index} />
+    </>
+  );
+}
+
+/* ---- the island ---- */
+
+/** One island, back to front: shadow, ground layer, circuit layer, then the terrain slab by slab. */
+export const Island = memo(({ index, words = true }: { index: number; words?: boolean }) => {
+  const { levels, plates, blocks, ties, fibre, nodes, stream, rift } = LANDS[index];
+  const { biome, rise } = ISLANDS[index];
+  const [circuit, ground] = plates;
+  const frame = frameOf(index, words);
+  return (
+    <svg
+      className={`island biome-${biome}`}
+      viewBox={`${frame.x} ${frame.y} ${frame.w} ${frame.h}`}
+      aria-hidden="true"
+    >
+      <Shadow index={index} />
       {words && <path className="outline" d={OUTLINES[index]} />}
       <path className="tie" d={ties} />
       <g className="ground">
-        <path className="side" d={back.side} />
-        <path className="top" d={back.top} />
+        <path className="side" d={ground.side} />
+        <path className="top" d={ground.top} />
       </g>
       <g className="signal">
-        <path className="side" d={front.side} />
-        <path className="top" d={front.top} />
-        <path className="wire" d={front.wires} />
-        <path className="pad" d={front.pads} />
+        <path className="side" d={circuit.side} />
+        <path className="top" d={circuit.top} />
+        <Circuit wires={circuit.wires} pads={circuit.pads} />
         {rift?.map((d) => (
           <path key={d} className="deep" d={d} />
         ))}
       </g>
-      {levels.map((l, i) => (
-        <g
-          key={l.z}
-          className="level"
-          style={{ '--e': `${Math.round((i / (levels.length - 1)) * 100)}%` } as React.CSSProperties}
-        >
-          {i > 0 && <path className="cast" d={l.top} transform={`translate(9 ${g.rise + 5})`} />}
-          {l.sides.map((d, j) => d && <path key={j} className={`side s${j}`} d={d} />)}
-          <path className="top" d={l.top} />
-          {l.lines && <path className="lines" d={l.lines} />}
-          {l.water && <path className="water" d={l.water} />}
-          {l.wires && (
-            <>
-              <path className="wire" d={l.wires} />
-              <path className="pad" d={l.pads} />
-            </>
-          )}
-          {l.trees && (
-            <>
-              <path className="tree shade" d={l.trees} />
-              <path className="tree" d={l.trees} />
-            </>
-          )}
-        </g>
+      {levels.map((level, i) => (
+        <Level key={level.z} of={level} height={i / (levels.length - 1)} rise={rise} />
       ))}
       {stream && (
         <g className="stream">
@@ -96,81 +213,10 @@ export const Island = memo(({ index, words = true }: { index: number; words?: bo
           <path className="glint" d={nodes} />
         </g>
       )}
-      {blocks.map((b, i) =>
-        b.parts ? (
-          <g key={i} className="thing">
-            {b.parts.map(([name, d], j) => (
-              <path key={j} className={name} d={d} />
-            ))}
-          </g>
-        ) : (
-          <g key={i} className={b.tiled ? 'block tiled' : 'block'}>
-            <path className="s0" d={b.left} />
-            <path className="s2" d={b.right} />
-            <path className="roof" d={b.roof} />
-            {b.glass && <path className="glass" d={b.glass} />}
-            {b.lit && <path className="lit" d={b.lit} />}
-            {b.panel && (
-              <>
-                <path className="panel" d={b.panel} />
-                <path className="cells" d={b.cells} />
-              </>
-            )}
-          </g>
-        ),
-      )}
-      {words && (
-        <>
-          {carving && g.carving && (
-            <text
-              className="carving"
-              transform={`matrix(1 0 0 .62 ${carving[0]} ${carving[1]})`}
-              textAnchor="middle"
-            >
-              {g.carving.text}
-            </text>
-          )}
-          {tags?.map(({ text, at: [x, y], to: [dx, dy] }) => {
-            const way = Math.sign(dx);
-            return (
-              <g
-                key={text}
-                className="tag"
-                transform={`translate(${x} ${y})`}
-                style={{ '--n': text.length } as React.CSSProperties}
-              >
-                <path className="under" d={`M0 0L${dx} ${dy}h${way * 14}`} />
-                <path d={`M0 0L${dx} ${dy}h${way * 14}`} />
-                <circle className="disc" r="7.5" />
-                <circle className="ring" r="6" />
-                <circle r="2.4" />
-                <g transform={`translate(${dx + way * 14} ${dy})`} className={way < 0 ? 'left' : undefined}>
-                  <rect />
-                  <text x={way * 8} y=".33em" textAnchor={way < 0 ? 'end' : undefined}>
-                    {text}
-                  </text>
-                </g>
-              </g>
-            );
-          })}
-          <g className="place" transform={`translate(${place[0]} ${place[1]})`}>
-            {!g.flag && <path d="M0 0v-34" />}
-            {!g.flag && (
-              <>
-                <circle r="2.6" />
-                <circle className="ring" r="7" />
-              </>
-            )}
-            <text x={g.flag ? -11 : 9} y="-29" textAnchor={g.flag && 'end'}>
-              {g.place.text}
-            </text>
-            <text className="note" x={g.flag ? -11 : 9} y="-14" textAnchor={g.flag && 'end'}>
-              {g.place.note}
-            </text>
-            {g.flag && <Flag />}
-          </g>
-        </>
-      )}
+      {blocks.map((block, i) => (
+        <Building key={i} of={block} />
+      ))}
+      {words && <Words index={index} />}
     </svg>
   );
 });

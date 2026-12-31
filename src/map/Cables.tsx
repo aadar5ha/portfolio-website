@@ -1,10 +1,12 @@
 import { memo, useEffect, useRef } from 'react';
-import { CABLES } from './routes';
+import { lessMotion } from '../scroll';
+import { cablesOf } from './routes';
+import type { LayoutName } from './layout';
 
 /** Glass fibre between the islands: a glow, a dark sleeve, the light inside it, and a plug where it leaves an island. */
-export const Cables = memo(({ name }: { name: keyof typeof CABLES }) => (
+export const Cables = memo(({ name }: { name: LayoutName }) => (
   <>
-    {CABLES[name].map(({ d, from: [x, y] }) => (
+    {cablesOf(name).map(({ d, from: [x, y] }) => (
       <g key={d} className="cable">
         <path className="halo" d={d} />
         <path className="halo near" d={d} />
@@ -27,15 +29,16 @@ const PACKETS = [
  * The packets. Only `transform` and `opacity` change, so the graphics chip moves them and nothing is drawn again.
  * Only the cables on screen are alive. They rest while a popup is open, and stand still for visitors who asked for less motion.
  */
-export const Packets = memo(({ name, rest }: { name: keyof typeof CABLES; rest: boolean }) => {
+export const Packets = memo(({ name, rest }: { name: LayoutName; rest: boolean }) => {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (rest) return;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
+    const cables = cablesOf(name);
     const rows = [...box.current!.children] as HTMLElement[];
     const runs = rows.map((row, i) =>
       [...row.querySelectorAll('i')].map((p, j) => {
-        const { frames, length } = CABLES[name][i];
+        const { frames, length } = cables[i];
         const { at, pace, back } = PACKETS[j];
         const duration = length * pace * 10;
         const run = p.animate(frames, {
@@ -67,7 +70,7 @@ export const Packets = memo(({ name, rest }: { name: keyof typeof CABLES; rest: 
   // <b> is an empty box as tall as the cable: what is watched to know whether a cable is on screen.
   return (
     <div ref={box} className="packets" aria-hidden="true">
-      {CABLES[name].map(({ d, from: [x, y], length }) => (
+      {cablesOf(name).map(({ d, from: [x, y], length }) => (
         <div key={d}>
           <b style={{ left: x, top: y, height: length * 0.8 }} />
           {PACKETS.map((p) => (

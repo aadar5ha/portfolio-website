@@ -1,28 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { SectionId } from '../../cms/schema';
-import { checkpoints, profile, welcome } from '../data';
+import { checkpoints, profile, slug, welcome } from '../data';
+import { distance, scrollBox } from '../scroll';
 import { Prompt } from './Prompt';
 
 /** Words that open a section, besides its own name on the map. Add more freely. */
 const WORDS: Record<SectionId, string[]> = {
   about: ['about', 'profile', 'education', 'cv', 'resume'],
-  projects: ['projects'],
   services: ['services', 'offers'],
   skills: ['skills'],
+  projects: ['projects'],
   experience: ['experience', 'experiences', 'career', 'work'],
   credentials: ['credentials', 'achievements', 'certificates', 'certifications'],
   writeups: ['writeups', 'writeup', 'write-ups', 'write-up', 'ctf', 'notes', 'blog', 'blogs', 'guides'],
   contact: ['contact', 'email', 'hire'],
-};
-export const slug = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-|-$/g, '');
-const FILE = /\.(txt|pdf|docx)$/i;
-const find = (word: string) => {
-  const w = slug(word.replace(FILE, ''));
-  return checkpoints.findIndex((c) => WORDS[c.id].includes(w) || slug(c.title) === w);
 };
 const HELP = [
   ['ls', 'list every section'],
@@ -32,73 +23,96 @@ const HELP = [
   ['clear', 'tidy this window'],
   ['exit', 'go back to the map'],
 ];
+const LINES_KEPT = 8;
+const COMMANDS_KEPT = 30;
+const LONGEST_COMMAND = 80;
+
+/** `cat about.txt` works like `cat about`. */
+const wordOf = (typed: string) => slug(typed.replace(/\.(txt|pdf|docx)$/i, ''));
+
+function findSection(typed: string) {
+  const word = wordOf(typed);
+  return checkpoints.findIndex((c) => WORDS[c.id].includes(word) || slug(c.title) === word);
+}
 
 /** A small, safe command line: it only knows the words above and never runs anything. Returns the line itself and what it printed. */
 export function useShell(index: number, onOpen: (i: number) => void, onExit: () => void) {
-  const [lines, setLines] = useState<{ id: number; run: string; out: React.ReactNode }[]>([]);
+  const [printed, setPrinted] = useState<{ id: number; command: string; answer: ReactNode }[]>([]);
   const [text, setText] = useState('');
   const count = useRef(0);
-  const past = useRef<string[]>([]);
-  const at = useRef(0);
-  const end = useRef<HTMLDivElement>(null);
-  /** `education` and `cv` are further down a page. The page scrolls to them. */
+  const log = useRef<HTMLDivElement>(null);
+  /** What was typed before, and which of it the arrow keys are showing. */
+  const history = useRef<string[]>([]);
+  const recalled = useRef(0);
+  /** `education` and `cv` are further down a page. This one is waiting to be scrolled to. */
   const part = useRef('');
-  const reach = () => {
-    const box = end.current!.closest('.content')!;
-    const from = box.scrollTop;
-    const pane = box.querySelector(`#pane-${part.current || 'none'}`);
+
+  /** Scrolls to that part. False when the page did not move. */
+  const reachPart = () => {
+    const box = scrollBox(log.current!);
+    const before = box.scrollTop;
+    const pane = part.current && box.querySelector(`#pane-${part.current}`);
     part.current = '';
-    if (pane) box.scrollTop += pane.getBoundingClientRect().top - box.getBoundingClientRect().top - 20;
-    return box.scrollTop !== from;
+    if (pane) box.scrollTop += distance(pane) - 20;
+    return box.scrollTop !== before;
   };
   useEffect(() => {
-    setLines([]);
-    end.current!.closest('.content')!.scrollTop = 0;
-    reach();
+    setPrinted([]);
+    scrollBox(log.current!).scrollTop = 0;
+    reachPart();
   }, [index]);
   useEffect(() => {
-    if (lines.length) {
-      const box = end.current!.closest('.content')!;
-      box.scrollTop = box.scrollHeight;
-    }
-  }, [lines]);
+    if (!printed.length) return;
+    const box = scrollBox(log.current!);
+    box.scrollTop = box.scrollHeight;
+  }, [printed]);
 
   const run = (typed: string) => {
-    const line = typed.trim().slice(0, 80);
+    const command = typed.trim().slice(0, LONGEST_COMMAND);
     setText('');
-    if (!line) return;
-    past.current = [...past.current.slice(-29), line];
-    at.current = past.current.length;
-    const [first, ...rest] = line.split(/\s+/);
+    if (!command) return;
+    history.current = [...history.current, command].slice(-COMMANDS_KEPT);
+    recalled.current = history.current.length;
+
+    const say = (answer: ReactNode) =>
+      setPrinted((lines) => [...lines, { id: count.current++, command, answer }].slice(-LINES_KEPT));
+    const open = (i: number, word = '') => {
+      part.current = wordOf(word).replace('resume', 'cv');
+      if (i !== index) onOpen(i);
+      else if (!reachPart()) say('You are already here. Scroll up to read it.');
+    };
+
+    const [first, ...rest] = command.split(/\s+/);
     const verb = first.toLowerCase();
     const target = rest.join(' ').replace(/^[~./]+|\/+$/g, '');
-    const say = (out: React.ReactNode) =>
-      setLines((l) => [...l.slice(-7), { id: count.current++, run: line, out }]);
-    const open = (i: number, word = '') => {
-      part.current = slug(word.replace(FILE, '')).replace('resume', 'cv');
-      if (i !== index) onOpen(i);
-      else if (!reach()) say('You are already here. Scroll up to read it.');
-    };
-    if (verb === 'clear') return setLines([]);
-    if (verb === 'exit' || verb === 'quit' || (verb === 'cd' && !target)) return onExit();
-    if (verb === 'next' || verb === 'back') {
-      const n = index + (verb === 'next' ? 1 : -1);
-      return checkpoints[n]
-        ? onOpen(n)
-        : say(verb === 'next' ? 'This is the last section.' : 'This is the first section.');
+    switch (verb) {
+      case 'clear':
+        return setPrinted([]);
+      case 'exit':
+      case 'quit':
+        return onExit();
+      case 'next':
+        return checkpoints[index + 1] ? onOpen(index + 1) : say('This is the last section.');
+      case 'back':
+        return checkpoints[index - 1] ? onOpen(index - 1) : say('This is the first section.');
+      case 'help':
+        return say(
+          <dl className="help">
+            {HELP.map(([word, meaning]) => (
+              <div key={word}>
+                <dt>{word}</dt>
+                <dd>{meaning}</dd>
+              </div>
+            ))}
+          </dl>,
+        );
+      case 'whoami':
+        return say([profile.fullName, welcome.summary].filter(Boolean).join('. '));
+      case 'sudo':
+        return say('Permission denied. But giving up is not in the blood, sir.');
     }
-    if (verb === 'help')
-      return say(
-        <dl className="help">
-          {HELP.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>,
-      );
-    if (verb === 'ls' && !target)
+    if (verb === 'cd' && !target) return onExit();
+    if (verb === 'ls' && !target) {
       return say(
         <span className="names">
           {checkpoints.map((c, i) => (
@@ -108,33 +122,35 @@ export function useShell(index: number, onOpen: (i: number) => void, onExit: () 
           ))}
         </span>,
       );
-    if (verb === 'whoami') return say([profile.fullName, welcome.summary].filter(Boolean).join('. '));
-    if (verb === 'sudo') return say('Permission denied. But giving up is not in the blood, sir.');
-    const word = ['ls', 'cat', 'cd', 'open'].includes(verb) ? target : line;
-    const i = find(word);
-    return i >= 0
-      ? open(i, word)
-      : say(
-          <>
-            I don’t know “{line}”. Type <b>help</b> to see what works.
-          </>,
-        );
+    }
+
+    const word = ['ls', 'cat', 'cd', 'open'].includes(verb) ? target : command;
+    const section = findSection(word);
+    if (section >= 0) return open(section, word);
+    say(
+      <>
+        I don’t know “{command}”. Type <b>help</b> to see what works.
+      </>,
+    );
   };
-  const recall = (e: React.KeyboardEvent, d: number) => {
-    const p = past.current;
-    if (!p.length) return;
+
+  /** Arrow up and down bring back what was typed before. */
+  const onKeyDown = (e: KeyboardEvent) => {
+    const by = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    const past = history.current;
+    if (!by || !past.length) return;
     e.preventDefault();
-    at.current = Math.max(0, Math.min(p.length, at.current + d));
-    setText(p[at.current] ?? '');
+    recalled.current = Math.max(0, Math.min(past.length, recalled.current + by));
+    setText(past[recalled.current] ?? '');
   };
 
   return {
     log: (
-      <div className="log" role="log" aria-label="Command output" ref={end}>
-        {lines.map((l) => (
-          <div key={l.id}>
-            <Prompt run={l.run} />
-            <div className="out">{l.out}</div>
+      <div className="log" role="log" aria-label="Command output" ref={log}>
+        {printed.map(({ id, command, answer }) => (
+          <div key={id}>
+            <Prompt run={command} />
+            <div className="out">{answer}</div>
           </div>
         ))}
       </div>
@@ -155,17 +171,14 @@ export function useShell(index: number, onOpen: (i: number) => void, onExit: () 
           id="command"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={onKeyDown}
           placeholder="type help"
-          maxLength={80}
+          maxLength={LONGEST_COMMAND}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="go"
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowUp') recall(e, -1);
-            if (e.key === 'ArrowDown') recall(e, 1);
-          }}
         />
       </form>
     ),

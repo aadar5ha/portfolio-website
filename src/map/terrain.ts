@@ -18,7 +18,7 @@ interface Plate {
   wires?: string;
   pads?: string;
 }
-type Block =
+export type Block =
   | {
       roof: string;
       left: string;

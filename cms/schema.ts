@@ -490,7 +490,7 @@ interface Profile {
   goals: Maybe;
   experience: Maybe;
 }
-interface Education extends Entry {
+export interface Education extends Entry {
   qualification: string;
   field: Maybe;
   institution: Maybe;
@@ -507,7 +507,7 @@ interface Service extends Entry {
   description: Maybe;
   includes: string[];
 }
-interface Career extends Entry {
+export interface Career extends Entry {
   role: string;
   organization: Maybe;
   kind: string;
@@ -528,7 +528,7 @@ export interface Skill extends Entry {
   icon: Maybe;
   projects: string[];
 }
-interface Project extends Entry {
+export interface Project extends Entry {
   name: string;
   status: string;
   summary: Maybe;
@@ -543,7 +543,7 @@ interface Project extends Entry {
   gallery: { file: string; alt: string }[];
   featured: boolean;
 }
-interface Achievement extends Entry {
+export interface Achievement extends Entry {
   title: string;
   kind: 'Certificate' | 'Academic' | 'Award';
   issuer: Maybe;
@@ -555,7 +555,7 @@ interface Achievement extends Entry {
   description: Maybe;
   file: Maybe;
 }
-interface Writeup extends Entry {
+export interface Writeup extends Entry {
   title: string;
   kind?: 'Write-up' | 'Blog' | 'Guide' | 'Notes';
   platform: Maybe;

@@ -1,5 +1,5 @@
 import { ISLANDS } from './geography';
-import { LAYOUTS } from './layout';
+import { LAYOUTS, type LayoutName } from './layout';
 import { LANDS } from './terrain';
 
 /** A bend, the slope of a slanted run (the ground is tipped just as much), and how far above an island its cable turns down. */
@@ -25,7 +25,7 @@ const entry = (i: number, side: number): Spot => {
 };
 
 /** From a socket on one circuit layer, beside the words, and in behind the next island. On phones the words stand on the left, so every cable runs on the right. */
-const lay = (name: keyof typeof LAYOUTS): Cable[] =>
+const lay = (name: LayoutName): Cable[] =>
   LAYOUTS[name].islands.slice(1).map((b, i) => {
     const a = LAYOUTS[name].islands[i];
     const side = name === 'wide' ? Math.sign(b.x - a.x) : 1;
@@ -86,4 +86,7 @@ const lay = (name: keyof typeof LAYOUTS): Cable[] =>
       frames: frames.sort((p, q) => (p.offset as number) - (q.offset as number)),
     };
   });
-export const CABLES = { wide: lay('wide'), tall: lay('tall') };
+
+const laid: Partial<Record<LayoutName, Cable[]>> = {};
+/** Worked out once, and only for the layout a visitor sees. */
+export const cablesOf = (name: LayoutName) => (laid[name] ??= lay(name));
