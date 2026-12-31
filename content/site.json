@@ -44,28 +44,6 @@
   ],
   "services": [
     {
-      "id": "web-development",
-      "title": "Web development",
-      "icon": "code",
-      "description": "Websites that work well on phones and computers, like the one you are looking at.",
-      "includes": [
-        "Portfolio websites",
-        "Responsive pages"
-      ],
-      "visible": true
-    },
-    {
-      "id": "technical-support",
-      "title": "Technical and IT support",
-      "icon": "tools",
-      "description": "Practical help with computers and software, explained in plain words.",
-      "includes": [
-        "Setup",
-        "Troubleshooting"
-      ],
-      "visible": true
-    },
-    {
       "id": "bd93fb49",
       "title": "Network security testing",
       "icon": "network",
@@ -79,6 +57,17 @@
       "icon": "auto",
       "description": "I test websites, with the owner's permission, for problems like SQL injection, XSS, SSRF and WordPress vulnerabilities, and explain how to fix them.",
       "includes": [],
+      "visible": true
+    },
+    {
+      "id": "technical-support",
+      "title": "Technical and IT support",
+      "icon": "tools",
+      "description": "Practical help with computers and software, explained in plain words.",
+      "includes": [
+        "Setup",
+        "Troubleshooting"
+      ],
       "visible": true
     }
   ],
@@ -106,7 +95,7 @@
       "end": null,
       "location": null,
       "icon": "auto",
-      "description": null,
+      "description": "I actively participate in Capture The Flag (CTF) challenges to sharpen my cybersecurity skills.\nExploring ethical hacking, problem-solving, and practical security concepts through hands-on labs.",
       "visible": true
     }
   ],
