@@ -61,6 +61,8 @@ Every upload is private until you publish something that uses it. **Your reposit
 | Cannot sign in | Check `SITE_URL`, the callback address and `ADMIN_GITHUB_ID`. After many tries, wait 15 minutes. |
 | Lost phone or laptop | Sign out on every device, then remove that device in GitHub → Settings → Sessions. |
 
+**Light or dark?** The dashboard opens dark; the button above Logout switches it, for this browser only. What visitors see first is a separate choice: Settings, under "Light or dark website".
+
 ## Without the dashboard
 
 The website does not need it. Everything visitors see is in `content/site.json`. Edit that file on GitHub, commit, and Cloudflare rebuilds the site. The build checks the file first, and a mistake leaves the old version online. If you use the dashboard too, raise `edition` at the top of the file by one. The dashboard then merges your edit into its draft.
