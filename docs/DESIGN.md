@@ -7,7 +7,7 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 | Colours of both themes | top of `src/styles/base.css` |
 | Fonts, sizes, weights and spacing of all text | `src/styles/type.css`, and nowhere else |
 | Which theme opens first | `DEFAULT` in `src/hooks/useTheme.ts`, and `data-theme` in `index.html` |
-| Header, menu and Download CV | `src/components/Header.tsx` |
+| Header, menu and CV button | `src/components/Header.tsx` |
 | Islands: shape, hills, lakes, woods, buildings, place names | `ISLANDS` in `src/map/geography.ts`, then `npm run terrain` |
 | Nepal's flag on Sagarmatha | `src/map/Flag.tsx`, colours under `.flag` in `src/styles/map.css` |
 | Where islands and their names sit | `src/map/layout.ts` |

@@ -109,7 +109,7 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
   ] },
 };
 
-/** Uploading one adds the Download CV button. There is nothing else to switch on. */
+/** Uploading one adds the CV button. There is nothing else to switch on. */
 export const CV: Field[] = [f('cv', 'CV / Resume', 'document')];
 export const CONTACT: Field[] = [
   f('email', 'Public email address', 'email', { help: 'Anyone can see this once published. Leave it empty to show no email.' }),

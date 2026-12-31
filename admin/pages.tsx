@@ -41,9 +41,9 @@ export function ProfilePage() {
 /** What is happening with the CV, in the order it happens. */
 export function CvPage() {
   const { state, content, edit } = useStore(), live = state.published.cv, now = content.cv;
-  const [tone, title, text] = now && now === live ? ['good', 'Your CV is published', 'Visitors find the Download CV button at the top of the website, and a link in About me.']
-    : now ? ['wait', live ? 'The new CV is not published yet' : 'Not published yet', `Choose Save draft, then Publish Changes. ${live ? 'Until then visitors get the old one.' : 'Then the Download CV button appears at the top of the website.'}`]
-    : live ? ['wait', 'The CV is still on the website', 'It leaves the website after Save draft and Publish Changes.'] : ['idle', 'No CV yet', 'The website shows no Download CV button until you publish one.'];
+  const [tone, title, text] = now && now === live ? ['good', 'Your CV is published', 'Visitors find the CV button at the top of the website, and a link in About me.']
+    : now ? ['wait', live ? 'The new CV is not published yet' : 'Not published yet', `Choose Save draft, then Publish Changes. ${live ? 'Until then visitors get the old one.' : 'Then the CV button appears at the top of the website.'}`]
+    : live ? ['wait', 'The CV is still on the website', 'It leaves the website after Save draft and Publish Changes.'] : ['idle', 'No CV yet', 'The website shows no CV button until you publish one.'];
   return <><Head title="CV / Resume">Upload your CV here and visitors can download it.</Head>
     <div className={`status ${tone}`} role="status"><i aria-hidden="true" /><div><strong>{title}</strong><p>{text}</p></div></div>
     <Form fields={CV} value={{ cv: now }} onChange={(_, v) => edit((c) => { c.cv = v as string | null; })} />

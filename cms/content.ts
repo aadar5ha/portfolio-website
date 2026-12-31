@@ -140,7 +140,7 @@ export function changes(from: Content, to: Content): Change[] {
   };
   fieldsOf(PROFILE, from.profile, to.profile, 'profile', 'Profile');
   for (const k of Object.keys(COLLECTIONS) as CollectionKey[]) entries(from[k], to[k], k, (e) => String(e[COLLECTIONS[k].title] || `Untitled ${COLLECTIONS[k].one}`));
-  if (from.cv !== to.cv) out.push({ page: 'cv', what: 'Download CV button and file', kind: !from.cv ? 'added' : to.cv ? 'edited' : 'removed' });
+  if (from.cv !== to.cv) out.push({ page: 'cv', what: 'CV button and file', kind: !from.cv ? 'added' : to.cv ? 'edited' : 'removed' });
   fieldsOf(CONTACT, from.contact, to.contact, 'contact', 'Contact'); entries(from.contact.links, to.contact.links, 'contact', (e) => String(e.label || 'Link'));
   fieldsOf(WELCOME, from.map.welcome, to.map.welcome, 'map', 'Welcome'); entries(from.map.checkpoints, to.map.checkpoints, 'map', (e) => `Checkpoint ${e.title}`);
   fieldsOf(FOOTER, from.footer, to.footer, 'settings', 'Footer');

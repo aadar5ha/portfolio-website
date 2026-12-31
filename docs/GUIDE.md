@@ -38,7 +38,7 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 
 Images: PNG, JPG, WebP. They are resized and lose hidden data such as the place a photo was taken. Documents: PDF or DOCX up to 10 MB.
 
-**Your CV:** **CV / Resume** → **Upload file** → **Save draft** → **Publish Changes**. The **Download CV** button then appears at the top of the website, and a link in About me. Take your address, phone number and birth date out of the file first. PDF is best.
+**Your CV:** **CV / Resume** → **Upload file** → **Save draft** → **Publish Changes**. The **CV** button then appears at the top of the website, and a link in About me. Take your address, phone number and birth date out of the file first. PDF is best.
 
 **New CV:** the same page → **Replace**. **No CV any more:** **Remove**. Then save and publish.
 
