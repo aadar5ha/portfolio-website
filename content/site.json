@@ -1,5 +1,5 @@
 {
-  "edition": 3,
+  "edition": 4,
   "profile": {
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
@@ -137,7 +137,7 @@
       "greeting": "Hi, I’m Aadarsha Neupane.",
       "summary": "Understanding systems. Uncovering weaknesses. Securing the system.",
       "availability": null,
-      "invite": "Go through the islands below to know more about me"
+      "invite": null
     },
     "checkpoints": [
       {

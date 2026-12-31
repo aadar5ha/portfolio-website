@@ -8,17 +8,18 @@ interface Chart { w: number; h: number; islands: { label: [x: number, y: number]
  * This adds mouse dragging and zoom (buttons, pinch, Ctrl + wheel, + and - keys). At zoom 1 the chart fits the frame's width.
  */
 export function useScrollMap(layout: Chart) {
-  const frame = useRef<HTMLDivElement>(null), sizer = useRef<HTMLDivElement>(null), zoom = useRef(1), chart = useRef(layout), room = useRef(0);
+  const frame = useRef<HTMLDivElement>(null), sizer = useRef<HTMLDivElement>(null), zoom = useRef(1), chart = useRef(layout), room = useRef(0), drop = useRef(0);
   chart.current = layout;
 
   const api = useMemo(() => {
     const scale = () => (frame.current!.clientWidth / chart.current.w) * zoom.current;
-    /** On wide screens the welcome text stands beside the first island. When it is long, everything moves down (in chart units) so it never covers the first label. */
+    /** On wide screens the welcome text stands beside the first island. The first label slides down to stay clear of it, and when that is not enough the whole map does (in chart units). */
     const measure = () => {
       const f = frame.current!, { w, islands } = chart.current, text = f.querySelector<HTMLElement>('.welcome'), k = f.clientWidth / w;
-      room.current = text && getComputedStyle(text).position === 'absolute' ? Math.max(0, (text.offsetTop + text.offsetHeight + 28) / k - islands[0].label[1]) : 0;
+      const need = text && getComputedStyle(text).position === 'absolute' ? Math.max(0, (text.offsetTop + text.offsetHeight + 48) / k - islands[0].label[1]) : 0;
+      drop.current = Math.min(need, 225); room.current = need - drop.current;
     };
-    const size = () => { const k = scale(), box = sizer.current!, h = chart.current.h + room.current; box.style.setProperty('--k', String(k)); box.style.setProperty('--room', `${room.current}px`); box.style.width = `${chart.current.w * k}px`; box.style.height = `${h * k}px`; frame.current!.dataset.zoomed = zoom.current > 1.01 ? 'in' : 'fit'; };
+    const size = () => { const k = scale(), box = sizer.current!, h = chart.current.h + room.current; box.style.setProperty('--k', String(k)); box.style.setProperty('--room', `${room.current}px`); box.style.setProperty('--drop', `${drop.current}px`); box.style.width = `${chart.current.w * k}px`; box.style.height = `${h * k}px`; frame.current!.dataset.zoomed = zoom.current > 1.01 ? 'in' : 'fit'; };
     /** Zoom and keep the point under the pointer where it is. */
     const zoomAt = (px: number, py: number, to: number) => {
       const f = frame.current!, z = zoom.current, next = Math.min(MAX_ZOOM, Math.max(1, to)), top = sizer.current!.offsetTop, ax = (f.scrollLeft + px) / z, ay = (f.scrollTop + py - top) / z;

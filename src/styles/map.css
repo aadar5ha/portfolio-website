@@ -50,9 +50,20 @@
 .label .open { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; min-height: 40px; color: var(--accent); } .label .open svg { width: 20px; transition: transform .2s var(--ease); }
 .tall .label { width: 772px; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; }
 .tall .place text { transform: translateY(-9px); } .tall .place .note { transform: none; }
-/* hovering or focusing either half wakes the circuit under the island */
-@media (hover: hover) { .stop:hover .land { transform: translateY(-6px); } .stop:hover .signal .wire { stroke: var(--signal); } .stop:hover .open svg { transform: translateX(5px); } }
-.stop:focus-within .signal .wire { stroke: var(--signal); }
+/* the flag keeps its own colours in both themes */
+.flag .cloth { fill: #dc143c; stroke: #003893; stroke-width: .3; stroke-linejoin: miter; paint-order: stroke; } .flag .signs { fill: #f7f8f5; stroke: none; } .tall .flag { transform: scale(1.45); }
+
+/* Beside an island, the arrow of a label points at it. */
+.wide li:first-child .label { margin-top: var(--drop); } .wide li:nth-child(even) .open { flex-direction: row-reverse; } .wide li:nth-child(even) .open svg { rotate: 180deg; } /* it turns before it moves, so it still moves towards the island */
+
+/* While the pointer is on an island or its words, the island grows, gets an outline and its circuit wakes. It grows mostly away from the edge of the screen. */
+.stop { position: relative; } .land { transform-origin: 40% 50%; } .wide li:nth-child(even) .land { transform-origin: 15% 50%; }
+.outline { stroke: var(--signal); stroke-width: 7px; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+@media (hover: hover) {
+  .stop:hover { z-index: 1; } .stop:hover .land { transform: scale(1.06); } .stop:hover .outline { opacity: 1; visibility: visible; }
+  .stop:hover .signal .wire { stroke: var(--signal); } .stop:hover .open svg { transform: translateX(5px); }
+}
+.stop:has(:focus-visible) .signal .wire { stroke: var(--signal); }
 
 .controls { position: sticky; z-index: 1; left: calc(100cqw - 62px); bottom: 18px; width: 44px; margin-top: -132px; display: grid; border-radius: 10px; overflow: hidden; background: var(--raised); border: 1px solid var(--line); cursor: default; }
 .controls button { display: grid; place-items: center; height: 44px; } .controls button + button { border-top: 1px solid var(--line); } .controls button:hover { background: var(--sunken); } .controls button:focus-visible { outline-offset: -3px; } .controls svg { width: 19px; }

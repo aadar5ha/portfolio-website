@@ -29,6 +29,8 @@ export interface Island {
   circuits: [number, number, number, number][];
   place: { text: string; note: string; x: number; y: number };
   /** Words set into the ground: an easter egg. */
+  /** Nepal's flag on the summit. */
+  flag?: true;
   carving?: { text: string; x: number; y: number };
 }
 
@@ -46,7 +48,7 @@ export const ISLANDS: Island[] = [
     circuits: [[60, 60, 1, 5], [-120, 60, 3, 5], [130, -30, 0, 4], [-180, -20, 4, 4]], place: { text: 'Dobato', note: '905 m', x: 262, y: -128 } },
   { biome: 'glacier', radius: [450, 330], seed: 21, rough: 0.6, levels: 18, rise: 13, turn: 0, // the highest place there is
     hills: [[-250, -30, 120, 0.2], [240, -10, 130, 0.24]], peak: [0, -60, 330, 1.02], lakes: [], woods: [[-330, 90, 44, 14], [330, 70, 46, 14]], blocks: [],
-    circuits: [[-120, 150, 3, 4], [150, 140, 1, 4]], place: { text: 'Sagarmatha', note: '8848.86 m', x: 0, y: -62 }, carving: { text: 'Giving up is not in the blood sir', x: 0, y: 236 } },
+    circuits: [[-120, 150, 3, 4], [150, 140, 1, 4]], place: { text: 'Sagarmatha', note: '8848.86 m', x: 0, y: -62 }, flag: true, carving: { text: 'Giving up is not in the blood sir', x: 0, y: 236 } },
   { biome: 'pine', radius: [430, 335], seed: 33, rough: 0.62, levels: 8, rise: 11, turn: -26, // an archive among the trees
     hills: [[-210, -90, 150, 0.7], [220, -110, 140, 0.8], [30, -210, 120, 0.4]], lakes: [[210, 110, 60, 30]], woods: [[-260, 40, 90, 54], [-60, -130, 90, 40], [130, 180, 70, 30], [320, 10, 60, 26], [-110, 190, 70, 26]],
     blocks: [[-40, 0, 150, 26, 34], [-22, 38, 150, 26, 34], [-4, 76, 150, 26, 34]], circuits: [[60, 110, 1, 4], [-90, 80, 3, 4]], place: { text: 'Hariyo Ban', note: '1 725 m', x: 222, y: -112 } },

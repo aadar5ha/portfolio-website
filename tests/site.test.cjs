@@ -34,6 +34,9 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     const type = await page.evaluate(() => { const f = (q) => getComputedStyle(document.querySelector(q)).fontFamily.split(',')[0].replace(/["']| Variable/g, ''); return ['.welcome h2', '.label b', '.masthead h1', '.welcome p', '.tool', '.label .open', '.label .no', '.label .address'].map(f).join(); });
     ok(t('each font keeps its role'), type === 'Space Grotesk,Space Grotesk,Space Grotesk,Inter,Inter,Inter,JetBrains Mono,JetBrains Mono', type);
     const files = await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /\.woff2/.test(r.name)).map((r) => r.name.split('/').pop())); ok(t('loads three font files'), files.length === 3, files.join());
+    const sides = await page.evaluate(() => [...document.querySelectorAll('.stop')].map((s) => { const m = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, open = s.querySelector('.open'), arrow = open.querySelector('svg'), right = m(s.querySelector('.outline')) > open.getBoundingClientRect().left; return !document.querySelector('.wide') || (right ? m(arrow) > m(open) : m(arrow) < m(open) && getComputedStyle(arrow).rotate === '180deg'); }));
+    ok(t('every arrow points at its island'), sides.every(Boolean), sides.join());
+    ok(t('one flag, on Sagarmatha, clear of its name'), await page.evaluate(() => { const f = document.querySelectorAll('.viewport .flag'), p = f[0].closest('.place'), c = f[0].querySelector('.cloth').getBoundingClientRect(); return f.length === 1 && f[0].closest('.land').getBoundingClientRect().top < c.top - 2 && /Sagarmatha/.test(p.textContent) && [...p.querySelectorAll('text')].every((e) => e.getBoundingClientRect().right <= c.left); }));
     const link = page.locator('.cv');
     if (cv) { ok(t('Download CV shows'), await link.isVisible() && /Download\s*CV/.test(await link.textContent())); const r = await page.request.get(new URL(await link.getAttribute('href'), SITE).href); ok(t('the CV opens'), !cv.file || r.ok()); }
     else ok(t('no dead CV button'), await link.count() === 0);
@@ -81,6 +84,13 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await page.locator('#checkpoint-2').click(); await page.keyboard.press('Escape'); await closed(page); ok('Escape closes', true);
   await page.locator('#checkpoint-2').click(); await page.waitForTimeout(250); await page.mouse.click(20, 400); await closed(page); ok('a click beside the popup closes it', true);
 
+  for (let i = 0; i < stops.length; i++) {
+    const land = page.locator('.land').nth(i), look = () => land.evaluate((e) => { const o = e.querySelector('.outline'), r = o.getBoundingClientRect(); return { w: e.getBoundingClientRect().width, line: getComputedStyle(o).visibility === 'visible' && +getComputedStyle(o).opacity > 0.9, inside: r.left >= 0 && r.right <= document.querySelector('.viewport').clientWidth }; });
+    await page.mouse.move(5, 5); await page.evaluate((k) => { document.querySelectorAll('.land')[k].scrollIntoView({ block: 'center' }); }, i); await page.waitForTimeout(320); const rest = await look();
+    const spot = await land.evaluate((e) => { const r = e.querySelector('.level .top').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.7]; });
+    await page.mouse.move(...spot); await page.waitForTimeout(380); const over = await look(); await page.mouse.move(5, 5); await page.waitForTimeout(380); const after = await look();
+    ok(`island ${i + 1} grows with an outline on hover`, over.w > rest.w * 1.05 && over.line && over.inside, JSON.stringify(over)); ok(`island ${i + 1} returns afterwards`, !rest.line && !after.line && Math.abs(after.w - rest.w) < 1);
+  }
   const gap = () => page.evaluate(() => document.querySelector('#checkpoint-1').getBoundingClientRect().top - document.querySelector('.welcome').getBoundingClientRect().bottom);
   await page.evaluate(() => { document.querySelector('.viewport').scrollTop = 0; document.querySelector('.welcome p').textContent = 'A much longer introduction. '.repeat(16); }); await page.waitForTimeout(80);
   ok('a long welcome text pushes the map down', await gap() >= 20, await gap());
@@ -107,6 +117,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     await page.addInitScript(() => { window.shift = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
     await page.goto(SITE); await page.waitForTimeout(500); const shift = await page.evaluate(() => window.shift); ok(`${w}: nothing jumps when the fonts arrive`, shift < 0.02, shift); await context.close();
   }
+  const touch = await open(390, 844); await touch.page.locator('.land').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await touch.page.mouse.move(195, 420); await touch.page.waitForTimeout(300); ok('touch screens get no hover growth', await touch.page.evaluate(() => getComputedStyle(document.querySelector('.land')).transform === 'none')); await touch.context.close();
   const calm = await open(1366, 768, { reducedMotion: 'reduce' }); await calm.page.locator('#checkpoint-1').click(); await calm.page.locator('.close').click(); await closed(calm.page); ok('works with reduced motion', !calm.errors.length); await calm.context.close();
 
   console.log(`${good} passed, ${bad} failed`); await browser.close(); server?.kill(); process.exit(bad ? 1 : 0);
