@@ -48,7 +48,7 @@
       "id": "bd93fb49",
       "title": "Network security testing",
       "icon": "network",
-      "description": "I test networks, with the owner's permission, using tools like Airmon-ng and Wireshark and methods like Evil Twin, brute force and MITM. I look for vulnerabilities and weak entry points so they can be fixed.",
+      "description": "Learning Right Now, will soon be operational. Thanks for the patience.",
       "includes": [],
       "visible": true
     },
@@ -56,7 +56,7 @@
       "id": "72d405d1",
       "title": "Web security testing",
       "icon": "auto",
-      "description": "I test websites, with the owner's permission, for problems like SQL injection, XSS, SSRF and WordPress vulnerabilities, and explain how to fix them.",
+      "description": "Learning Right Now, will soon be operational. Thanks for the patience.",
       "includes": [],
       "visible": true
     },
