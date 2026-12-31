@@ -20,7 +20,6 @@ const Tags = ({ of }: { of: string[] }) => <ul className="tags">{of.map((t) => <
 const joined = (...parts: Maybe<string>[]) => parts.filter(Boolean).join(', ') || null;
 const month = (m: Maybe) => m && new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const span = (a: Maybe<string | number>, b: Maybe<string | number>) => (a && b ? `${a} – ${b}` : a || b ? String(a ?? b) : null);
-const isImage = (f: string) => /\.(png|jpg|webp)$/.test(f);
 
 function About({ head }: Props) {
   const p = D.profile, facts = ([['Name', p.fullName], ['Status', p.status], ['Location', p.location], ['Studying', p.currentEducation], ['Goals', p.goals], ['Experience', p.experience]] as [string, Maybe][]).filter(([, v]) => v);
@@ -30,12 +29,12 @@ function About({ head }: Props) {
       {p.introduction && <div className="lead"><Markdown text={p.introduction} /></div>}{p.biography && <Markdown text={p.biography} />}
       <dl className="key rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}{p.interests.length > 0 && <Row label="Interests"><Tags of={p.interests} /></Row>}</dl>
     </section>
-    {(D.education.length > 0 || D.documents.length > 0) && <section className="pane">
+    {(D.education.length > 0 || D.cv) && <section className="pane">
       {D.education.length > 0 && <div id="pane-education"><div className="head"><h3>Education</h3></div>
       <ol className="timeline">{[...D.education].sort((a, b) => Number(b.status === 'ongoing') - Number(a.status === 'ongoing')).map((e) => {
         const years = e.status === 'ongoing' && e.startYear ? `${e.startYear} – ${e.endYear ? `${e.endYear} (expected)` : 'present'}` : span(e.startYear, e.endYear), where = joined(e.institution, e.location);
         return <li key={e.id} data-now={e.status === 'ongoing' || undefined}><p className="chip">{{ ongoing: 'Now', completed: 'Completed', planned: 'Planned' }[e.status]}</p><h4>{e.qualification}</h4>{e.field && <p>{e.field}</p>}{where && <p>{where}</p>}{years && <p className="soft">{years}</p>}{e.description && <Markdown text={e.description} />}{e.image && <p className="links"><Out href={e.image}>View certificate</Out></p>}</li>; })}</ol></div>}
-      {D.documents.length > 0 && <div id="pane-documents"><div className="head"><h3>Documents</h3></div><Documents /></div>}
+      {D.cv && <div id="pane-cv"><div className="head"><h3>CV</h3></div><p className="links"><a className="link" {...D.cv}>Download my CV</a></p></div>}
     </section>}
   </div>;
 }
@@ -109,10 +108,6 @@ function Writeups({ head, onOpen }: Props) {
       {(w.body || w.gallery.length > 0) && <details><summary className="link">Read the write-up<span className="sr">: {w.title}</span></summary><div className="written">{w.body && <Markdown text={w.body} />}<Gallery of={w.gallery} name={w.title} /></div></details>}
       {w.link && <p className="links"><Out href={w.link}>Read it at {new URL(w.link).hostname.replace(/^www\./, '')}<span className="sr">: {w.title}</span></Out></p>}</li>); })}</ul></section>;
 }
-
-/** The CV and other papers, below education in About me. */
-const Documents = () => <ul className="cards">{D.documents.map((d) => <li className={d === D.cv ? 'card key' : 'card'} key={d.id}><h4>{d.title}</h4>{d.description && <p>{d.description}</p>}
-  <p className="links">{d.file && (isImage(d.file) ? <Out href={d.file}>View<span className="sr"> {d.title}</span></Out> : <a className="link" href={d.file} download>Download<span className="sr"> {d.title}</span></a>)}{d.link && <Out href={d.link}>Read<span className="sr"> {d.title}</span></Out>}</p></li>)}</ul>;
 
 /** For visitors whose browser has no email program behind `mailto:`. */
 function Copy({ text }: { text: string }) {

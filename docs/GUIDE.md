@@ -20,7 +20,7 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 ## Each page
 
 - **Profile:** your name, introduction, photo and so on. Empty fields never appear.
-- **Education, Projects, Services, Credentials, Documentation:** "New…" adds an entry. In the list you can hide, move, duplicate or delete.
+- **Education, Projects, Services, Credentials:** "New…" adds an entry. In the list you can hide, move, duplicate or delete.
 - **Experience:** bug bounties and CTFs (Type → “Independent”), internships, freelance work, volunteering, or the role you are aiming for (Status → “A goal, not started”).
 - **Write-ups:** how you solved a lab or a CTF challenge. `# The goal` on its own line makes a heading, `1.` a numbered list, and lines between two rows of ``` show as code. Write only about systems you were allowed to test, and check the lab's rules on sharing solutions.
 - **Drawings:** each experience entry gets a small drawing. The website picks one from the words in the title; choose another under "Drawing".
@@ -38,11 +38,11 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 
 Images: PNG, JPG, WebP. They are resized and lose hidden data such as the place a photo was taken. Documents: PDF or DOCX up to 10 MB.
 
-**First CV:** Documentation → New document → type **CV / Resume** → upload the file → turn on **Show on the public website** → Save draft → Publish. The **Download CV** button then appears at the top of the website. Take your address, phone number and birth date out of the file first.
+**Your CV:** **CV / Resume** → **Upload file** → **Save draft** → **Publish Changes**. The **Download CV** button then appears at the top of the website, and a link in About me. Take your address, phone number and birth date out of the file first. PDF is best.
 
-**New CV:** Documentation → your CV → **Replace** → Save draft → Publish. The old file leaves the website.
+**New CV:** the same page → **Replace**. **No CV any more:** **Remove**. Then save and publish.
 
-Every upload is private until you publish a visible entry that uses it. **Your repository is public and keeps old versions**, so a file that was published once can still be found in its history. Do not publish anything you may need to take back, such as an ID card.
+Every upload is private until you publish something that uses it. **Your repository is public and keeps old versions**, so a file that was published once can still be found in its history. Do not publish anything you may need to take back, such as an ID card.
 
 ## Backup
 

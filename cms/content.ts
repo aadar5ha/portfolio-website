@@ -1,5 +1,5 @@
 /** Checking, cleaning and comparing content. Shared by the dashboard, the server and the build, so they always agree. */
-import { CHECKPOINT, COLLECTIONS, CONTACT, FOOTER, LINK, PROFILE, SECTION_IDS, WELCOME, type CollectionKey, type Content, type Field, type SectionId } from './schema.ts';
+import { CHECKPOINT, COLLECTIONS, CONTACT, CV, FOOTER, LINK, PROFILE, SECTION_IDS, WELCOME, type CollectionKey, type Content, type Field, type SectionId } from './schema.ts';
 
 export interface Problem { where: string; page: string; id?: string; message: string }
 type Obj = Record<string, unknown>;
@@ -27,6 +27,7 @@ function value(f: Field, v: unknown): unknown {
     case 'projects': return list(v, 40).map((t) => str(t, 40)).filter(Boolean);
     case 'image': return path(v) && !/\.(pdf|docx)$/.test(v as string) ? v : null;
     case 'file': return path(v);
+    case 'document': return path(v) && /\.(pdf|docx)$/.test(v as string) ? v : null;
     case 'gallery': return list(v, 12).map(obj).filter((g) => path(g.file) && !/\.(pdf|docx)$/.test(g.file as string)).map((g) => ({ file: g.file, alt: str(g.alt) ?? '' }));
     case 'url': return str(v, 500);
     default: return str(v, f.max);
@@ -39,6 +40,9 @@ const ident = (v: unknown, used: Set<string>) => { let id = typeof v === 'string
 export function clean(input: unknown): Content {
   const c = obj(input), out: Obj = { edition: Number.isInteger(c.edition) && (c.edition as number) > 0 ? c.edition : 1, profile: fields(PROFILE, c.profile) };
   for (const k of Object.keys(COLLECTIONS) as CollectionKey[]) { const used = new Set<string>(); out[k] = list(c[k], 200).map((e) => ({ id: ident(obj(e).id, used), ...fields(COLLECTIONS[k].fields, e) })); }
+  // There used to be a list of documents. A CV that was shown there moves along; one that was hidden stays private, under Uploaded files.
+  const shown = list(c.documents, 200).map(obj).find((d) => d.kind === 'cv' && d.visible !== false && d.file);
+  Object.assign(out, fields(CV, { cv: c.cv ?? shown?.file }));
   const used = new Set<string>(), contact = obj(c.contact), map = obj(c.map);
   out.contact = { ...fields(CONTACT, contact), links: list(contact.links, 20).map((l) => ({ id: ident(obj(l).id, used), ...fields(LINK, l) })) };
   // Before edition 5 there were six islands: Experience was called `services`, skills shared the projects island, and documents had their own.
@@ -68,7 +72,6 @@ export function problems(c: Content): Problem[] {
     (c[k] as unknown as Obj[]).filter((e) => e.visible).forEach((e) => {
       const name = `${label}: ${e[title] || `untitled ${one}`}`, add = (message: string) => out.push({ where: name, page: k, id: e.id as string, message });
       check(defs, e, k, name, e.id as string);
-      if (k === 'documents' && !e.file && !e.link) add('Add a file or a link, or hide this document.');
       if (k === 'writeups' && !e.body && !e.link) add('Write the text or add a link, or hide this write-up.');
       if (k === 'education' && e.startYear && e.endYear && (e.endYear as number) < (e.startYear as number)) add('The end year is before the start year.');
       if (k === 'career' && e.start && e.end && (e.end as string) < (e.start as string)) add('The end date is before the start date.');
@@ -93,7 +96,6 @@ export function publicContent(c: Content): Content {
     ...c, projects, education: on(c.education), career: on(c.career),
     skills: on(c.skills).map((s) => ({ ...s, projects: s.projects.filter((p) => ids.has(p)) })),
     achievements: on(c.achievements).map((a) => ({ ...a, link: url(a.link) })),
-    documents: on(c.documents).map((d) => ({ ...d, link: url(d.link) })).filter((d) => d.file || d.link),
     contact: { ...c.contact, email: c.contact.email && goodEmail(c.contact.email) ? c.contact.email : null, links: c.contact.links.filter((l) => url(l.url)) },
     map: { ...c.map, checkpoints: on(c.map.checkpoints) },
   };
@@ -138,6 +140,7 @@ export function changes(from: Content, to: Content): Change[] {
   };
   fieldsOf(PROFILE, from.profile, to.profile, 'profile', 'Profile');
   for (const k of Object.keys(COLLECTIONS) as CollectionKey[]) entries(from[k], to[k], k, (e) => String(e[COLLECTIONS[k].title] || `Untitled ${COLLECTIONS[k].one}`));
+  if (from.cv !== to.cv) out.push({ page: 'cv', what: 'Download CV button and file', kind: !from.cv ? 'added' : to.cv ? 'edited' : 'removed' });
   fieldsOf(CONTACT, from.contact, to.contact, 'contact', 'Contact'); entries(from.contact.links, to.contact.links, 'contact', (e) => String(e.label || 'Link'));
   fieldsOf(WELCOME, from.map.welcome, to.map.welcome, 'map', 'Welcome'); entries(from.map.checkpoints, to.map.checkpoints, 'map', (e) => `Checkpoint ${e.title}`);
   fieldsOf(FOOTER, from.footer, to.footer, 'settings', 'Footer');

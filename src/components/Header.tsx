@@ -26,7 +26,7 @@ export function Header({ onSelect }: { onSelect: (i: number) => void }) {
           <button ref={button} type="button" className="tool" aria-label="Menu" title="Menu" aria-expanded={open} aria-controls="map-index" onClick={() => setOpen(!open)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" /></svg></button>
           <nav id="map-index" className="index-panel" aria-label="All sections" hidden={!open}><ol>{checkpoints.map((c, i) => <li key={c.id}><button type="button" aria-current={i === here ? 'location' : undefined} onClick={() => { setOpen(false); onSelect(i); }}><span className="no" aria-hidden="true">0{i + 1}</span>{c.title}</button></li>)}</ol></nav>
         </div>
-        {cv && <a className="cv" href={cv.file ?? cv.link!} {...(cv.file ? { download: true } : { target: '_blank', rel: 'noopener noreferrer' })}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12" /></svg><span><span className="long">Download </span>CV</span></a>}
+        {cv && <a className="cv" {...cv}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12" /></svg><span><span className="long">Download </span>CV</span></a>}
       </div>
     </header>
   );

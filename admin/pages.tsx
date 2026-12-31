@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { changes, clean, filesIn, problems, publicContent, type Change } from '../cms/content';
-import { CHECKPOINT, COLLECTIONS, CONTACT, FOOTER, ISLAND_NAMES, LINK, PROFILE, SECTION_NAMES, SKILL_STATUS, WELCOME, type Collection, type CollectionKey, type Content, type SectionId, type Skill } from '../cms/schema';
+import { CHECKPOINT, COLLECTIONS, CONTACT, CV, FOOTER, ISLAND_NAMES, LINK, PROFILE, SECTION_NAMES, SKILL_STATUS, WELCOME, type Collection, type CollectionKey, type Content, type SectionId, type Skill } from '../cms/schema';
 import { api, ApiError, fileUrl, isImage, size, when, type Deployment } from './api';
 import { useStore } from './store';
 import { Arrows, Confirm, Form, moved, Switch } from './ui';
@@ -24,12 +24,12 @@ function Status({ d }: { d: Deployment }) {
 }
 export function Overview() {
   const { state, content, dirty, pending } = useStore(), n = (k: CollectionKey) => list(content, k).length;
-  const counts: [CollectionKey, string][] = [['projects', 'Projects'], ['services', 'Services'], ['skills', 'Skills'], ['education', 'Education'], ['achievements', 'Credentials'], ['writeups', 'Write-ups'], ['documents', 'Documents']];
+  const counts: [CollectionKey, string][] = [['projects', 'Projects'], ['services', 'Services'], ['skills', 'Skills'], ['education', 'Education'], ['achievements', 'Credentials'], ['writeups', 'Write-ups']];
   return <><Head title="Overview" />
     <Status d={state.deployment} />
     <dl className="facts"><div><dt>Last published</dt><dd>{state.publishedAt ? when(state.publishedAt) : 'Not yet'}</dd></div><div><dt>Draft saved</dt><dd>{state.saved ? when(state.saved.at) : 'No draft yet'}</dd></div><div><dt>Waiting to publish</dt><dd><a href="#/publish">{pending.length === 1 ? '1 change' : `${pending.length} changes`}</a>{dirty && ', plus unsaved edits'}</dd></div></dl>
     <ul className="counts">{counts.map(([k, l]) => <li key={k}><a href={`#/${k}`}><b>{n(k)}</b>{l}</a></li>)}</ul>
-    <section><h2>Add something</h2><div className="actions">{(['projects', 'services', 'career', 'skills', 'education', 'achievements', 'writeups', 'documents'] as const).map((k) => <a key={k} className="plain" href={`#/${k}/new`}>New {COLLECTIONS[k].one}</a>)}</div></section>
+    <section><h2>Add something</h2><div className="actions">{(['projects', 'services', 'career', 'skills', 'education', 'achievements', 'writeups'] as const).map((k) => <a key={k} className="plain" href={`#/${k}/new`}>New {COLLECTIONS[k].one}</a>)}<a className="plain" href="#/cv">{content.cv ? 'Replace CV' : 'Upload CV'}</a></div></section>
     <section><h2>The website now</h2><p className="soft">What visitors see at this moment.</p><div className="shot-frame"><iframe src="/" title="The live website" tabIndex={-1} loading="lazy" /></div><p><a href="/" target="_blank" rel="noopener">Open the website</a></p></section></>;
 }
 
@@ -37,6 +37,17 @@ export function Overview() {
 export function ProfilePage() {
   const { content, edit } = useStore();
   return <><Head title="Profile">Leave anything you do not want to share empty. Empty fields never appear on the website.</Head><Form fields={PROFILE} value={content.profile} onChange={(k, v) => edit((c) => { Object.assign(c.profile, { [k]: v }); })} /></>;
+}
+/** What is happening with the CV, in the order it happens. */
+export function CvPage() {
+  const { state, content, edit } = useStore(), live = state.published.cv, now = content.cv;
+  const [tone, title, text] = now && now === live ? ['good', 'Your CV is published', 'Visitors find the Download CV button at the top of the website, and a link in About me.']
+    : now ? ['wait', live ? 'The new CV is not published yet' : 'Not published yet', `Choose Save draft, then Publish Changes. ${live ? 'Until then visitors get the old one.' : 'Then the Download CV button appears at the top of the website.'}`]
+    : live ? ['wait', 'The CV is still on the website', 'It leaves the website after Save draft and Publish Changes.'] : ['idle', 'No CV yet', 'The website shows no Download CV button until you publish one.'];
+  return <><Head title="CV / Resume">Upload your CV here and visitors can download it.</Head>
+    <div className={`status ${tone}`} role="status"><i aria-hidden="true" /><div><strong>{title}</strong><p>{text}</p></div></div>
+    <Form fields={CV} value={{ cv: now }} onChange={(_, v) => edit((c) => { c.cv = v as string | null; })} />
+    <section><h2>Before you upload</h2><ul className="points"><li>Take out your home address, phone number, birth date and ID numbers. Anyone can download this file.</li><li>The code of your website is public on GitHub and keeps old versions, so a CV you replace can still be found there.</li><li>PDF is best. It looks the same on every phone and computer.</li><li>One page is enough for a student.</li></ul></section></>;
 }
 export function ContactPage() {
   const { content, edit } = useStore(), links = content.contact.links, [drop, setDrop] = useState<number | null>(null);
@@ -107,7 +118,7 @@ export function PreviewPage() {
 }
 
 /* ---------------------------------------------------------------- publish */
-const PAGE = (p: string) => ({ profile: 'Profile', contact: 'Contact', map: 'Map', settings: 'Footer' })[p] ?? COLLECTIONS[p as CollectionKey]?.label ?? p;
+const PAGE = (p: string) => ({ profile: 'Profile', contact: 'Contact', map: 'Map', settings: 'Footer', cv: 'CV / Resume' })[p] ?? COLLECTIONS[p as CollectionKey]?.label ?? p;
 const Changes = ({ list: l }: { list: Change[] }) => <ul className="changes">{l.map((c, i) => <li key={i}><span className={`mark ${c.kind}`}>{c.kind}</span><a href={`#/${c.page}`}>{PAGE(c.page)}</a><span>{c.what}</span></li>)}</ul>;
 export function PublishPage() {
   const s = useStore(), { state, dirty, pending, busy, content } = s, [ask, setAsk] = useState<'publish' | 'replace' | 'revert' | 'github' | null>(null), [step, setStep] = useState(''), [conflict, setConflict] = useState('');

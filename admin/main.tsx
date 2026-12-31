@@ -6,11 +6,11 @@ import '@fontsource/cabin/latin-600.css';
 import './admin.css';
 import { COLLECTIONS, type CollectionKey } from '../cms/schema';
 import { api, setCsrf, type Deployment, type State } from './api';
-import { CollectionPage, ContactPage, MapPage, Overview, PreviewPage, ProfilePage, PublishPage, SettingsPage } from './pages';
+import { CollectionPage, ContactPage, CvPage, MapPage, Overview, PreviewPage, ProfilePage, PublishPage, SettingsPage } from './pages';
 import { StoreProvider, useStore } from './store';
 import { Confirm } from './ui';
 
-const NAV: [path: string, label: string][] = [['overview', 'Overview'], ['profile', 'Profile'], ['education', 'Education'], ['projects', 'Projects'], ['services', 'Services'], ['skills', 'Skills'], ['career', 'Experience'], ['achievements', 'Credentials'], ['writeups', 'Write-ups'], ['documents', 'Documentation'], ['contact', 'Contact & Social Links'], ['map', 'Map Navigation'], ['preview', 'Preview Website'], ['publish', 'Publish Changes'], ['settings', 'Settings']];
+const NAV: [path: string, label: string][] = [['overview', 'Overview'], ['profile', 'Profile'], ['education', 'Education'], ['projects', 'Projects'], ['services', 'Services'], ['skills', 'Skills'], ['career', 'Experience'], ['achievements', 'Credentials'], ['writeups', 'Write-ups'], ['cv', 'CV / Resume'], ['contact', 'Contact & Social Links'], ['map', 'Map Navigation'], ['preview', 'Preview Website'], ['publish', 'Publish Changes'], ['settings', 'Settings']];
 const read = () => { const [page, id] = location.hash.replace(/^#\/?/, '').split('/'); return { page: page || 'overview', id: id || undefined }; };
 
 function Shell() {
@@ -29,7 +29,7 @@ function Shell() {
         <li><button type="button" onClick={() => (dirty ? setLeaving(true) : logout())}>Logout</button></li></ul></nav>
     </aside>
     <main id="main" ref={main} tabIndex={-1}><div className={`page ${here}`}>
-      {here === 'profile' ? <ProfilePage /> : here === 'contact' ? <ContactPage /> : here === 'map' ? <MapPage /> : here === 'preview' ? <PreviewPage /> : here === 'publish' ? <PublishPage /> : here === 'settings' ? <SettingsPage /> : page in COLLECTIONS ? <CollectionPage key={page} k={page as CollectionKey} id={id} /> : <Overview />}
+      {here === 'profile' ? <ProfilePage /> : here === 'cv' ? <CvPage /> : here === 'contact' ? <ContactPage /> : here === 'map' ? <MapPage /> : here === 'preview' ? <PreviewPage /> : here === 'publish' ? <PublishPage /> : here === 'settings' ? <SettingsPage /> : page in COLLECTIONS ? <CollectionPage key={page} k={page as CollectionKey} id={id} /> : <Overview />}
     </div></main>
     <div className="foot">
       {s.signedOut && <div className="toast bad" role="alert"><p>Your session has ended. Your edits are still on this page. Sign in again in a new tab, then come back.</p><div className="actions"><a className="plain" href="/admin/" target="_blank" rel="noopener">Sign in</a><button type="button" className="main" onClick={() => void s.resume()}>I have signed in</button></div></div>}

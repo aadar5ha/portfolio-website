@@ -11,7 +11,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   for (let i = 0; server && i < 50; i++) { try { await fetch(SITE); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch(), c = await (await fetch(new URL('content.json', SITE)).catch(() => null))?.json().catch(() => null) ?? require('../content/site.json');
-  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.documents.find((d) => d.visible && d.kind === 'cv' && (d.file || d.link));
+  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.cv;
   const open = async (w, h, options = {}) => {
     const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, ...options }), page = await context.newPage(), errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(`failed ${r.url()}`)); page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
@@ -39,7 +39,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     ok(t('every arrow points at its island'), sides.every(Boolean), sides.join());
     ok(t('one flag, on Sagarmatha, clear of its name'), await page.evaluate(() => { const f = document.querySelectorAll('.viewport .flag'), p = f[0].closest('.place'), c = f[0].querySelector('.cloth').getBoundingClientRect(); return f.length === 1 && f[0].closest('.land').getBoundingClientRect().top < c.top - 2 && /Sagarmatha/.test(p.textContent) && [...p.querySelectorAll('text')].every((e) => e.getBoundingClientRect().right <= c.left); }));
     const link = page.locator('.cv');
-    if (cv) { ok(t('Download CV shows'), await link.isVisible() && /Download\s*CV/.test(await link.textContent())); const r = await page.request.get(new URL(await link.getAttribute('href'), SITE).href); ok(t('the CV opens'), !cv.file || r.ok()); }
+    if (cv) { ok(t('Download CV shows'), await link.isVisible() && /Download\s*CV/.test(await link.textContent())); const r = await page.request.get(new URL(await link.getAttribute('href'), SITE).href); ok(t('the CV opens under a clear name'), r.ok() && /-CV\.(pdf|docx)$/.test(await link.getAttribute('download'))); }
     else ok(t('no dead CV button'), await link.count() === 0);
     ok(t('header fits'), await page.evaluate(() => [...document.querySelectorAll('.masthead > *, .tools > *')].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) && document.querySelector('.masthead').offsetHeight < 80));
 

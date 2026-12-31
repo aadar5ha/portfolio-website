@@ -5,18 +5,19 @@ import { Prompt } from './Prompt';
 
 /** Words that open a section, besides its own name on the map. Add more freely. */
 const WORDS: Record<SectionId, string[]> = {
-  about: ['about', 'profile', 'education', 'documents', 'documentation', 'docs', 'cv', 'resume'], projects: ['projects'], services: ['services', 'offers'], skills: ['skills'], experience: ['experience', 'experiences', 'career', 'work'],
+  about: ['about', 'profile', 'education', 'cv', 'resume'], projects: ['projects'], services: ['services', 'offers'], skills: ['skills'], experience: ['experience', 'experiences', 'career', 'work'],
   credentials: ['credentials', 'achievements', 'certificates', 'certifications'], writeups: ['writeups', 'writeup', 'write-ups', 'write-up', 'ctf', 'notes'], contact: ['contact', 'email', 'hire'],
 };
 export const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-const find = (word: string) => { const w = slug(word.replace(/\.txt$/, '')); return checkpoints.findIndex((c) => WORDS[c.id].includes(w) || slug(c.title) === w); };
+const FILE = /\.(txt|pdf|docx)$/i;
+const find = (word: string) => { const w = slug(word.replace(FILE, '')); return checkpoints.findIndex((c) => WORDS[c.id].includes(w) || slug(c.title) === w); };
 const HELP = [['ls', 'list every section'], ['cat about', 'open a section; its name alone works too'], ['next, back', 'move along the path'], ['whoami', 'who made this'], ['clear', 'tidy this window'], ['exit', 'go back to the map']];
 
 /** A small, safe command line: it only knows the words above and never runs anything. Returns the line itself and what it printed. */
 export function useShell(index: number, onOpen: (i: number) => void, onExit: () => void) {
   const [lines, setLines] = useState<{ id: number; run: string; out: React.ReactNode }[]>([]), [text, setText] = useState('');
   const count = useRef(0), past = useRef<string[]>([]), at = useRef(0), end = useRef<HTMLDivElement>(null);
-  /** `education` and `documents` are further down a page. The page scrolls to them. */
+  /** `education` and `cv` are further down a page. The page scrolls to them. */
   const part = useRef('');
   const reach = () => { const box = end.current!.closest('.content')!, from = box.scrollTop, pane = box.querySelector(`#pane-${part.current || 'none'}`); part.current = ''; if (pane) box.scrollTop += pane.getBoundingClientRect().top - box.getBoundingClientRect().top - 20; return box.scrollTop !== from; };
   useEffect(() => { setLines([]); end.current!.closest('.content')!.scrollTop = 0; reach(); }, [index]);
@@ -28,7 +29,7 @@ export function useShell(index: number, onOpen: (i: number) => void, onExit: () 
     past.current = [...past.current.slice(-29), line]; at.current = past.current.length;
     const [first, ...rest] = line.split(/\s+/), verb = first.toLowerCase(), target = rest.join(' ').replace(/^[~./]+|\/+$/g, '');
     const say = (out: React.ReactNode) => setLines((l) => [...l.slice(-7), { id: count.current++, run: line, out }]);
-    const open = (i: number, word = '') => { part.current = /^(cv|resume|doc)/.test(slug(word)) ? 'documents' : slug(word); if (i !== index) onOpen(i); else if (!reach()) say('You are already here. Scroll up to read it.'); };
+    const open = (i: number, word = '') => { part.current = slug(word.replace(FILE, '')).replace('resume', 'cv'); if (i !== index) onOpen(i); else if (!reach()) say('You are already here. Scroll up to read it.'); };
     if (verb === 'clear') return setLines([]);
     if (verb === 'exit' || verb === 'quit' || (verb === 'cd' && !target)) return onExit();
     if (verb === 'next' || verb === 'back') { const n = index + (verb === 'next' ? 1 : -1); return checkpoints[n] ? onOpen(n) : say(verb === 'next' ? 'This is the last section.' : 'This is the first section.'); }

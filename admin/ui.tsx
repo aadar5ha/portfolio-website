@@ -39,18 +39,18 @@ function Tags({ value, set, id, describedby }: Input) {
 function UploadButton({ id, accept, label, onDone, multiple, describedby }: { id: string; accept: string; label: string; multiple?: boolean; describedby?: string; onDone: (path: string) => void }) {
   const { addFile, tell } = useStore(), [busy, setBusy] = useState(false);
   const pick = async (files: FileList | null) => {
-    setBusy(true);
-    for (const f of Array.from(files ?? [])) try { const s = await upload(f); addFile(s); onDone(`uploads/${s.id}`); } catch (e) { tell({ kind: 'bad', text: `${f.name}: ${e instanceof ApiError ? e.message : 'the upload failed.'}` }); }
+    setBusy(true); tell(null);
+    for (const f of Array.from(files ?? [])) if (accept === PAPERS && !/\.(pdf|docx)$/i.test(f.name)) tell({ kind: 'bad', text: `${f.name} is not a PDF or DOCX file.` }); else try { const s = await upload(f); addFile(s); onDone(`uploads/${s.id}`); } catch (e) { tell({ kind: 'bad', text: `${f.name}: ${e instanceof ApiError ? e.message : 'the upload failed.'}` }); }
     setBusy(false);
   };
   return <label className="upload plain" data-busy={busy || undefined}><input id={id} type="file" accept={accept} multiple={multiple} disabled={busy} aria-describedby={describedby} onChange={(e) => { void pick(e.target.files).then(() => { e.target.value = ''; }); }} />{busy ? 'Uploading…' : label}</label>;
 }
-const IMAGES = 'image/png,image/jpeg,image/webp', ANY = `${IMAGES},.pdf,.docx`;
+const IMAGES = 'image/png,image/jpeg,image/webp', ANY = `${IMAGES},.pdf,.docx`, PAPERS = '.pdf,.docx';
 function File({ field, value, set, id, describedby }: Input) {
   const { state } = useStore(), v = value as string | null, info = v && state.files.find((f) => `uploads/${f.id}` === v);
   return <div className="file">{v && (isImage(v) ? <a href={fileUrl(v)} target="_blank" rel="noopener"><img src={fileUrl(v)} alt="Current file" /></a> : <a className="doc" href={fileUrl(v)} target="_blank" rel="noopener">{info ? info.name : v.replace(/^.*\//, '')}</a>)}
-    <div className="actions"><UploadButton id={id} describedby={describedby} accept={field.type === 'image' ? IMAGES : ANY} label={v ? 'Replace' : field.type === 'image' ? 'Upload image' : 'Upload file'} onDone={set} />{v && <button type="button" className="plain" onClick={() => set(null)}>Remove</button>}</div>
-    <p className="help">{field.type === 'image' ? 'PNG, JPG or WebP.' : 'PDF or DOCX up to 10 MB, or an image.'} It stays private until you publish an entry that uses it.</p></div>;
+    <div className="actions"><UploadButton id={id} describedby={describedby} accept={{ image: IMAGES, document: PAPERS }[field.type as string] ?? ANY} label={v ? 'Replace' : field.type === 'image' ? 'Upload image' : 'Upload file'} onDone={set} />{v && <button type="button" className="plain" onClick={() => set(null)}>Remove</button>}</div>
+    <p className="help">{field.type === 'image' ? 'PNG, JPG or WebP.' : field.type === 'document' ? 'PDF or DOCX up to 10 MB.' : 'PDF or DOCX up to 10 MB, or an image.'} It stays private until you publish{field.type === 'document' ? '' : ' an entry that uses it'}.</p></div>;
 }
 function Gallery({ value, set, id }: Input) {
   const list = (value as { file: string; alt: string }[]) ?? [], now = useRef(list); now.current = list;
@@ -74,7 +74,7 @@ function FieldInput({ field: f, value, set }: { field: Field; value: unknown; se
   if (f.type === 'projects') { const ids = (value as string[]) ?? []; return <fieldset className="field"><legend>{f.label}</legend>{content.projects.length ? <div className="checks">{content.projects.map((x) => <label key={x.id}><input type="checkbox" checked={ids.includes(x.id)} onChange={() => set(ids.includes(x.id) ? ids.filter((i) => i !== x.id) : [...ids, x.id])} />{x.name || 'Untitled project'}</label>)}</div> : <p className="help">Add a project first.</p>}</fieldset>; }
   return <div className={`field${f.half ? ' half' : ''}`} onBlur={() => setTouched(true)}>
     <label htmlFor={id}>{f.label}{!f.required && !['select'].includes(f.type) && <small>Optional</small>}</label>
-    {f.type === 'long' ? <Long {...p} /> : f.type === 'tags' ? <Tags {...p} /> : f.type === 'image' || f.type === 'file' ? <File {...p} /> : f.type === 'gallery' ? <Gallery {...p} /> : f.type === 'url' ? <Url {...p} />
+    {f.type === 'long' ? <Long {...p} /> : f.type === 'tags' ? <Tags {...p} /> : ['image', 'file', 'document'].includes(f.type) ? <File {...p} /> : f.type === 'gallery' ? <Gallery {...p} /> : f.type === 'url' ? <Url {...p} />
       : f.type === 'select' ? <select id={id} aria-describedby={help} value={text} onChange={(e) => set(e.target.value)}>{f.options!.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         : f.type === 'percent' ? <input id={id} aria-describedby={help} type="number" inputMode="numeric" min={1} max={100} step={5} placeholder="40" value={(value as number) ?? ''} onChange={(e) => set(e.target.value ? Math.max(1, Math.min(100, Math.round(Number(e.target.value)))) : null)} />
         : f.type === 'year' ? <input id={id} aria-describedby={help} type="number" inputMode="numeric" min={1950} max={2100} placeholder="2026" value={(value as number) ?? ''} onChange={(e) => set(e.target.value ? Number(e.target.value) : null)} />

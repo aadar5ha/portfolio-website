@@ -44,7 +44,7 @@ try {
   ok('image over 5 MB refused', (await up(Buffer.concat([png, Buffer.alloc(5.1 * 1048576)]), 'big.png')).status === 413); ok('document over 10 MB refused', (await up(Buffer.concat([pdf, Buffer.alloc(10.1 * 1048576)]), 'big.pdf')).status === 413);
   ok('owner can open a private file', (await call('GET', `files/${cv.d.id}`)).d === '%PDF-1.4 private words'); ok('visitor cannot', (await get(`/api/files/${cv.d.id}`)).status === 401 && !(await (await get(`/uploads/${cv.d.id}`)).text()).includes('private words'));
   // ---- publishing
-  draft.documents = [{ id: 'cv', title: 'CV', kind: 'cv', file: `uploads/${cv.d.id}`, visible: true }, { id: 'priv', title: 'Private plan', kind: 'other', file: `uploads/${secret.d.id}`, visible: false }]; draft.profile.photo = `uploads/${img.d.id}`; draft.projects[0].github = 'javascript:alert(1)';
+  draft.cv = `uploads/${cv.d.id}`; draft.achievements.push({ id: 'priv', title: 'Private plan', file: `uploads/${secret.d.id}`, visible: false }); draft.profile.photo = `uploads/${img.d.id}`; draft.projects[0].github = 'javascript:alert(1)';
   r = await call('PUT', 'draft', { content: draft, version: v }); v = r.d.saved.version; draft = r.d.draft; const before = gh.refs.main;
   r = await call('POST', 'publish', { version: v }); ok('bad link stops publishing', r.status === 422 && r.d.data.some((p) => /https/.test(p.message)) && gh.refs.main === before, r.d);
   draft.projects[0].github = 'https://github.com/a/b'; r = await call('PUT', 'draft', { content: draft, version: v }); v = r.d.saved.version;
@@ -53,7 +53,7 @@ try {
   for (const f of [img, cv]) ok(`file sent: ${f.d.name}`, (await call('POST', `publish/file/${f.d.id}`, {})).status === 200);
   gh.status = 401; r = await call('POST', 'publish', { version: v }); ok('expired key explained', r.status === 502 && /key/.test(r.d.error) && gh.refs.main === before); gh.status = 200;
   r = await call('POST', 'publish', { version: v }); ok('published', r.status === 200 && gh.refs.main === r.d.sha, r.d);
-  const pub = JSON.parse(gh.file('content/site.json')); ok('GitHub has the public content', pub.profile.location === 'Test City' && pub.documents.length === 1);
+  const pub = JSON.parse(gh.file('content/site.json')); ok('GitHub has the public content', pub.profile.location === 'Test City' && pub.cv === `uploads/${cv.d.id}`);
   ok('hidden entries and private files never reach GitHub', !/Hidden skill|Private plan|secret/.test(JSON.stringify(pub)) && ![...gh.blobs.values()].some((b) => b.includes('secret') || b.includes('Private plan')));
   ok('files arrive intact', Buffer.compare(gh.file(`public/uploads/${cv.d.id}`), pdf) === 0 && Buffer.compare(gh.file(`public/uploads/${img.d.id}`), png) === 0); ok('other files untouched', gh.paths().includes('README.md'));
   // ---- deployment status tells the truth
@@ -64,8 +64,8 @@ try {
   const hand = structuredClone(pub); hand.profile.location = 'Edited on GitHub'; gh.commit({ 'content/site.json': JSON.stringify(hand) }); draft.profile.location = 'Edited here'; r = await call('PUT', 'draft', { content: draft, version: v }); v = r.d.saved.version;
   ok('hand edit is not overwritten silently', (await call('POST', 'publish', { version: v })).d.code === 'conflict' && JSON.parse(gh.file('content/site.json')).profile.location === 'Edited on GitHub');
   r = await call('POST', 'draft/revert', { from: 'github', version: v }); v = r.d.saved.version; ok('GitHub version can be loaded', r.d.draft.profile.location === 'Edited on GitHub');
-  draft.documents = []; r = await call('PUT', 'draft', { content: draft, version: v }); v = r.d.saved.version; ok('used file cannot be deleted', (await call('DELETE', `files/${cv.d.id}`)).status === 409);
-  r = await call('POST', 'publish', { version: v, replace: true }); ok('replaces when told to; the document leaves the site', r.status === 200 && !gh.paths().includes(`public/uploads/${cv.d.id}`) && gh.paths().includes(`public/uploads/${img.d.id}`), r.d);
+  draft.cv = null; r = await call('PUT', 'draft', { content: draft, version: v }); v = r.d.saved.version; ok('used file cannot be deleted', (await call('DELETE', `files/${cv.d.id}`)).status === 409);
+  r = await call('POST', 'publish', { version: v, replace: true }); ok('replaces when told to; the CV leaves the site', r.status === 200 && !gh.paths().includes(`public/uploads/${cv.d.id}`) && gh.paths().includes(`public/uploads/${img.d.id}`), r.d);
   ok('unused file can be deleted', (await call('DELETE', `files/${cv.d.id}`)).status === 200 && (await call('GET', `files/${cv.d.id}`)).status === 404);
   r = await call('POST', 'publish', { version: v }); ok('nothing new makes no commit', r.d.unchanged === true);
   draft.profile.location = 'Mistake'; r = await call('PUT', 'draft', { content: draft, version: v }); r = await call('POST', 'draft/revert', { from: 'published', version: r.d.saved.version }); ok('draft goes back to the published version', r.d.draft.profile.location === 'Edited here');
@@ -89,13 +89,17 @@ try {
   {
     const spot = (id, title, visible = true) => ({ id, title, intro: null, visible }), ship = clean(JSON.parse(readFileSync(new URL('../content/site.json', import.meta.url)))), { services, ...six } = structuredClone(ship);
     const before = clean({ ...six, edition: 4, map: { ...ship.map, checkpoints: [spot('about', 'About me'), spot('services', 'Experience'), spot('projects', 'Skills and Projects'), spot('credentials', 'Achievements and Certifications'), spot('documents', 'Documentation'), spot('contact', 'Contact')] } });
-    const draft = clean({ ...before, documents: [{ id: 'cv', title: 'My CV', kind: 'cv', visible: false }], career: [{ id: 'x', role: 'Not published yet', visible: true }], map: { ...before.map, checkpoints: before.map.checkpoints.map((x) => (x.id === 'contact' ? { ...x, title: 'Say hello' } : x)) } });
+    const draft = clean({ ...before, career: [{ id: 'x', role: 'Not published yet', visible: true }], map: { ...before.map, checkpoints: before.map.checkpoints.map((x) => (x.id === 'contact' ? { ...x, title: 'Say hello' } : x)) } });
     const now = merge(publicContent(before), draft, ship), names = now.map.checkpoints.filter((x) => x.visible).map((x) => x.title).join();
     ok('eight islands in the new order, own names kept', names === 'About me,Services,Skills,Projects,Experiences,Credentials,Write-ups,Say hello', names);
-    ok('services arrive, unpublished work stays', services.length > 0 && now.services.length === services.length && now.documents[0].title === 'My CV' && now.career[0].role === 'Not published yet');
+    ok('services arrive, unpublished work stays', services.length > 0 && now.services.length === services.length && now.career[0].role === 'Not published yet');
     const { writeups, ...rest } = structuredClone(ship), seven = clean({ ...rest, edition: 6, map: { ...ship.map, checkpoints: [spot('about', 'About me'), spot('projects', 'Projects'), spot('services', 'Services'), spot('skills', 'Skills'), spot('experience', 'Experience'), spot('credentials', 'Achievements and Certifications'), spot('contact', 'Contact')] } });
     const mine7 = structuredClone(seven); mine7.skills[0].percent = 77; mine7.map.checkpoints.find((x) => x.id === 'skills').title = 'My skills'; const then = merge(publicContent(seven), mine7, ship);
     ok('from seven to eight, with the draft kept', then.map.checkpoints.map((x) => x.title + (x.visible ? '' : ' hidden')).join() === 'About me,Services,My skills,Projects,Experiences,Credentials,Write-ups,Contact' && then.skills[0].percent === 77 && Array.isArray(then.writeups), then.map.checkpoints);
+  }
+  { // the old list of documents became one CV
+    const file = 'uploads/0123456789ab-cv.pdf', list = (visible, f = file) => clean({ documents: [{ id: 'a', title: 'Notes', kind: 'technical', file, visible: true }, { id: 'b', title: 'CV', kind: 'cv', file: f, visible }] });
+    ok('a CV that was shown moves along', list(true).cv === file && !('documents' in list(true))); ok('a CV that was hidden stays private', list(false).cv === null && !JSON.stringify(publicContent(list(false))).includes(file)); ok('only PDF and DOCX count as a CV', list(true, 'uploads/0123456789ab-cv.png').cv === null && clean({ cv: '../secret.pdf' }).cv === null);
   }
   // ---- ending
   ok('logout', (await call('POST', 'auth/logout')).status === 200 && (await get('/api/state', { headers: { cookie } })).status === 401);

@@ -8,11 +8,9 @@ const content = draft ?? (saved as unknown as Content);
 
 export const { profile, education, services, skills, achievements, writeups, contact, footer, career } = content;
 export const projects = [...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured));
-/** The CV comes first. */
-export const documents = [...content.documents].sort((a, b) => Number(b.kind === 'cv') - Number(a.kind === 'cv'));
 export const { welcome, checkpoints } = content.map;
-/** The header's Download CV button. It appears once a CV is published under Documentation in the dashboard. */
-export const cv = documents.find((d) => d.kind === 'cv' && (d.file || d.link));
+/** The Download CV button and the link in About me. They appear once a CV is uploaded in the dashboard. Visitors save it under your name. */
+export const cv = content.cv ? { href: content.cv, download: `${[profile.fullName, 'CV'].filter(Boolean).join(' ').replace(/[^\p{L}\p{N}]+/gu, '-')}${content.cv.slice(content.cv.lastIndexOf('.'))}` } : null;
 
 const count = (n: number, one: string, many = `${one}s`) => (n ? `${n} ${n === 1 ? one : many}` : '');
 /** A section's name where space is short: "Awards" for "Awards and Results". */
