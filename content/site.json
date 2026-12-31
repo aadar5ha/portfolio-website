@@ -3,12 +3,12 @@
   "profile": {
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
-    "status": null,
+    "status": "Open to opportunities",
     "location": "Kathmandu, Nepal",
     "currentEducation": null,
     "photo": "uploads/7b7a14b51871-unnamed.webp",
     "shortBio": null,
-    "introduction": "I’m Aadarsha Neupane, a tech enthusiast. I'm passionate about ethical hacking, network security, and system exploration.",
+    "introduction": "I’m Aadarsha Neupane, a tech enthusiast. I like to keep myself relevant by solving Capture The Flags and following the latest IT developments. I also keep myself busy by listening to music, gaming and listening to podcasts like TedTalk. I would like to improve myself within the Cyber Security field in order to become the ultimate Penetration Tester. I always keep a close eye to newly discovered vulnerabilities and like to challenge myself with unsolved weaknesses. I am someone who wants to make the world a more secure place for the next generation, even if it goes unnoticed.",
     "biography": null,
     "interests": [],
     "goals": null,
@@ -17,7 +17,7 @@
   "education": [
     {
       "id": "class-11-and-12",
-      "qualification": "+2",
+      "qualification": "High School",
       "field": null,
       "institution": "Kanti Secondary School",
       "location": "Butwal",
@@ -55,18 +55,6 @@
       "visible": true
     },
     {
-      "id": "backend-development",
-      "title": "Backend development",
-      "icon": "network",
-      "description": "The part of a website that visitors do not see: signing in, saving data and managing content.",
-      "includes": [
-        "APIs",
-        "Databases",
-        "Dashboards"
-      ],
-      "visible": true
-    },
-    {
       "id": "technical-support",
       "title": "Technical and IT support",
       "icon": "tools",
@@ -76,54 +64,97 @@
         "Troubleshooting"
       ],
       "visible": true
+    },
+    {
+      "id": "bd93fb49",
+      "title": "Network Attacks",
+      "icon": "network",
+      "description": "I'm able to use some powerful set of tools and methods like Airmon-ng, Evil Twin, Bruteforce, Wireshark and Mitm. These allow me to conduct a range of attacks and analysisses on networks, identify vunerabilities and potential entry points for unauthorized access.",
+      "includes": [],
+      "visible": true
+    },
+    {
+      "id": "72d405d1",
+      "title": "Website Attack",
+      "icon": "auto",
+      "description": "I'm able to use vulnerabilities to my advantage like SQL- and XSS injections, SSRF, No-Redirect, Wordpress vulnerabilities and Web Shells. These allow to gain unauthorized access to Databases, Admin panels and Server Backdoors.",
+      "includes": [],
+      "visible": true
     }
   ],
-  "career": [],
+  "career": [
+    {
+      "id": "c01f370f",
+      "role": "Bug bounty hunter",
+      "organization": null,
+      "kind": "Independent",
+      "status": "goal",
+      "start": null,
+      "end": null,
+      "location": null,
+      "icon": "bug",
+      "description": "Helping to secure organisations by finding the vulnerability before someone could exploit it.",
+      "visible": true
+    },
+    {
+      "id": "456f369e",
+      "role": "CTF Player",
+      "organization": null,
+      "kind": "Independent",
+      "status": "current",
+      "start": null,
+      "end": null,
+      "location": null,
+      "icon": "auto",
+      "description": null,
+      "visible": true
+    }
+  ],
   "skills": [
     {
-      "id": "web-security",
-      "name": "Web and API security",
-      "category": "Cybersecurity",
-      "status": "future",
+      "id": "c2f1384b",
+      "name": "Linux",
+      "category": "Linux & Systems",
+      "status": "learning",
+      "percent": 30,
+      "years": "1 years",
+      "description": null,
+      "icon": null,
+      "projects": [],
+      "visible": true
+    },
+    {
+      "id": "1565ee5f",
+      "name": "Networking",
+      "category": "Networking",
+      "status": "current",
+      "percent": 50,
+      "years": "1 months",
+      "description": null,
+      "icon": null,
+      "projects": [],
+      "visible": true
+    },
+    {
+      "id": "b56d976b",
+      "name": "Python",
+      "category": "Programming",
+      "status": "learning",
       "percent": 20,
-      "years": null,
-      "description": "How logins, access control and cross-site scripting (XSS) go wrong, and how to fix them",
+      "years": "1 months",
+      "description": null,
       "icon": null,
       "projects": [],
       "visible": true
     },
     {
-      "id": "red-teaming",
-      "name": "Red teaming",
-      "category": "Cybersecurity",
-      "status": "future",
-      "percent": 15,
-      "years": null,
-      "description": "Finding weak spots on Linux and Windows, and how attackers gain higher access",
-      "icon": null,
-      "projects": [],
-      "visible": true
-    },
-    {
-      "id": "ai-security",
-      "name": "AI security",
-      "category": "Cybersecurity",
+      "id": "9475cfd0",
+      "name": "Bash and Shell Scripting",
+      "category": "Programming",
       "status": "learning",
       "percent": 40,
-      "years": null,
-      "description": "How prompt injection tricks AI assistants, and how to guard against it",
-      "icon": null,
-      "projects": [],
-      "visible": true
-    },
-    {
-      "id": "defence",
-      "name": "Defence",
-      "category": "Cybersecurity",
-      "status": "learning",
-      "percent": 35,
-      "years": null,
-      "description": "Spotting suspicious activity, looking into malware and responding to incidents",
+      "years": "1 months",
+      "description": null,
       "icon": null,
       "projects": [],
       "visible": true
@@ -179,8 +210,8 @@
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "Understanding systems. Uncovering weaknesses. Securing the system.",
-      "availability": null,
+      "summary": "I'm passionate  about the system and architecture, how computer actually works and delivers all the services . I also like to break things so that I can fix them later.",
+      "availability": "Open for oppurtunities",
       "invite": null
     },
     "checkpoints": [
