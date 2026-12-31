@@ -20,6 +20,7 @@ Each island opens a panel with one part of the story: about me, services, skills
 
 - **The map is the navigation.** Scroll, drag, zoom or use the keyboard. Links and a menu are there for visitors in a hurry.
 - **One network.** Every island is a machine with a host name, an address and a role. Glass fibre joins them, and data packets travel along it.
+- **Every island has its own machinery.** A data centre in the cliff, a Linux lab, a robot workshop beside a gorge, a key vault in the mountain: small buildings on terraces cut for them.
 - **Terrain on top, circuits underneath.** Every island is cut into contour layers from a short description, with a circuit layer below. All of it is SVG drawn by code.
 - **A command line that works.** Type `ls`, `cat about` or `help` in any panel. Nobody needs to know Linux: everything is also a button.
 - **Light on every device.** Only the packets move by themselves: the graphics chip carries them, only where they can be seen, and never for visitors who ask for less motion. No map library, and a layout of its own for phones, where panels fill the screen.

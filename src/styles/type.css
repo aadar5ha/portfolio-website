@@ -44,7 +44,7 @@ body { font: 400 var(--body)/1.6 var(--text); font-synthesis: none; font-optical
 .content .mail h3 { font: 400 var(--ui)/1.4 var(--text); letter-spacing: 0; }
 
 /* JetBrains Mono. Ligatures off: a command must look the way it is typed. */
-.no, .soft, .tags li, .content .chip, .bar .where, .node, .prompt, .shell, .names .link, .help dt, .content code, .net text, .place .note, .carving { font-family: var(--mono); font-weight: 400; font-variant-ligatures: none; letter-spacing: 0; }
+.no, .soft, .tags li, .content .chip, .bar .where, .node, .prompt, .shell, .names .link, .help dt, .content code, .net text, .place .note, .tag, .carving { font-family: var(--mono); font-weight: 400; font-variant-ligatures: none; letter-spacing: 0; }
 .no { font-size: 12px; line-height: 1; } .soft { font-size: var(--meta); line-height: 1.6; } .tags li, .content .chip, .bar .where { font-size: var(--meta); line-height: 1.35; } .prompt, .shell { font-size: 13px; line-height: 1.5; } .names .link, .help dt { font-size: 14px; line-height: 1.8; } .content code { font-size: .9em; }
 
 /* On the map: chart units. Dividing by --k gives screen pixels, which keeps small print readable on small windows. */
@@ -52,8 +52,8 @@ body { font: 400 var(--body)/1.6 var(--text); font-synthesis: none; font-optical
 .label .open { font-size: max(17px, 15px / var(--k)); }
 .tall .label b { font-size: min(64px, 44px / var(--k)); } .tall .label .no { font-size: min(42px, 29px / var(--k)); } .tall .node { font-size: min(31px, 15px / var(--k)); }
 .tall .label .open { font-size: min(36px, 18px / var(--k)); }
-.place text { font: 500 16px var(--display); } .place .note { font-size: 12px; } .net text { font-size: 14px; } .carving { font-size: 18px; }
-.tall .place text { font-size: 26px; } .tall .place .note { font-size: 20px; } .tall .carving { font-size: 24px; }
+.place text { font: 500 16px var(--display); } .place .note, .tag { font-size: 12px; } .net text { font-size: 14px; } .carving { font-size: 18px; }
+.tall .place text { font-size: 26px; } .tall .place .note, .tall .tag { font-size: 20px; } .tall .carving { font-size: 24px; }
 
 @media (max-width: 899px) { .shell { font-size: 16px; } .bar .where { font-size: 13px; } } /* 16px stops iPhones zooming in on the field */
 @media (max-width: 560px) { .masthead h1 { font-size: 22px; } .cv { font-size: 14px; } }

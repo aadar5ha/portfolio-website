@@ -5,7 +5,7 @@ export type Faces = number[][];
 interface Saved { z: number; top: string; faces: Faces; wires?: string; pads?: string; trees?: string; water?: string; lines?: string }
 interface Plate { top: string; faces: Faces; wires?: string; pads?: string }
 type Block = { roof: string; left: string; right: string; tiled?: true; glass?: string; lit?: string; panel?: string; cells?: string; parts?: undefined } | { parts: [name: string, d: string][] };
-interface Shared { rim: number[][]; ports: number[][]; box: number[]; blocks: Block[]; ties: string; place: number[]; carving?: number[] }
+interface Shared { rim: number[][]; ports: number[][]; box: number[]; blocks: Block[]; ties: string; place: number[]; carving?: number[]; fibre?: string; nodes?: string; stream?: Record<'pool' | 'body' | 'foam' | 'streaks', string>; rift?: string[]; tags?: { text: string; at: number[]; to: number[] }[] }
 
 /** How far the sides reach down: the lowest slab, the slabs above it (each island has its own), the layers underneath. */
 const SLAB = 30, PLATE = 7;
