@@ -1,0 +1,71 @@
+/* The command line at the foot of every popup, and what it prints. */
+.shell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  max-width: 460px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--sunken);
+}
+.shell:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.shell label {
+  flex: none;
+}
+.shell input {
+  flex: 1;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.shell input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.prompt .who {
+  color: var(--accent);
+}
+.log > div {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.out {
+  margin-top: 6px;
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+.help > div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+}
+.help dt {
+  color: var(--accent);
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .shell .prompt {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .shell {
+    max-width: none;
+    min-height: 48px;
+    margin-top: 30px;
+  }
+  .shell input {
+    height: 48px;
+  }
+}

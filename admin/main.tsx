@@ -6,17 +6,15 @@ import '@fontsource/cabin/latin-600.css';
 import './admin.css';
 import { COLLECTIONS, type CollectionKey } from '../cms/schema';
 import { api, setCsrf, type Deployment, type State } from './api';
-import {
-  CollectionPage,
-  ContactPage,
-  CvPage,
-  MapPage,
-  Overview,
-  PreviewPage,
-  ProfilePage,
-  PublishPage,
-  SettingsPage,
-} from './pages';
+import { CollectionPage } from './pages/Collection';
+import { ContactPage } from './pages/Contact';
+import { CvPage } from './pages/Cv';
+import { MapPage } from './pages/Map';
+import { Overview } from './pages/Overview';
+import { PreviewPage } from './pages/Preview';
+import { ProfilePage } from './pages/Profile';
+import { PublishPage } from './pages/Publish';
+import { SettingsPage } from './pages/Settings';
 import { StoreProvider, useStore } from './store';
 import { Confirm } from './ui';
 

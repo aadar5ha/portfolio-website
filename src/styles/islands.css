@@ -1,0 +1,571 @@
+/* The islands: ground, water, plants, buildings, scenes, small print and the flag. Names of parts come from Island.tsx and scripts/terrain/scenery.ts. */
+.biome-sage {
+  --a: #7f9a88;
+  --b: #e6ebdc;
+}
+.biome-clay {
+  --a: #aa8872;
+  --b: #eee0d3;
+}
+.biome-lichen {
+  --a: #989a72;
+  --b: #ebead8;
+}
+.biome-glacier {
+  --a: #7f98ab;
+  --b: #f3f5f3;
+}
+.biome-khet {
+  --a: #ad986b;
+  --b: #f0e8d3;
+}
+.biome-pine {
+  --a: #55807c;
+  --b: #d5e2d8;
+}
+.biome-bloom {
+  --a: #7d9270;
+  --b: #e3e8d2;
+}
+.biome-dune {
+  --a: #9c9097;
+  --b: #ede6e1;
+}
+[class*='biome-'] {
+  --lo: var(--a);
+  --hi: var(--b);
+}
+[data-theme='dark'] [class*='biome-'] {
+  --lo: color-mix(in oklab, var(--a) 42%, #0b1317);
+  --hi: color-mix(in oklab, var(--a) 88%, #0b1317);
+}
+[data-theme='dark'] .biome-glacier {
+  --hi: color-mix(in oklab, var(--a) 60%, var(--b));
+}
+.land {
+  position: absolute;
+  content-visibility: auto;
+  pointer-events: none;
+  transition: transform 0.28s var(--ease);
+}
+.island {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+.land .side,
+.land .top {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.floor stop {
+  stop-color: var(--shade);
+}
+[data-theme='dark'] .floor stop:first-child {
+  stop-opacity: 0.5;
+}
+.tie {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 5;
+}
+.ground .top {
+  fill: var(--plate);
+}
+.ground .side {
+  fill: var(--plate-side);
+}
+.signal .top {
+  fill: var(--board);
+}
+.signal .side {
+  fill: var(--board-side);
+}
+.level {
+  --face: color-mix(in oklab, var(--hi) var(--e), var(--lo));
+}
+.level .top {
+  fill: var(--face);
+  stroke: color-mix(in oklab, var(--face), #fff 42%);
+  stroke-width: 0.9;
+}
+[data-theme='dark'] .level .top {
+  stroke: color-mix(in oklab, var(--face), #fff 22%);
+}
+.lines {
+  stroke: color-mix(in oklab, var(--face), var(--shade) 20%);
+  stroke-width: 0.9;
+}
+.cast {
+  fill: var(--shade);
+  opacity: 0.13;
+}
+.s0 {
+  fill: color-mix(in oklab, var(--face), var(--shade) 14%);
+}
+.s1 {
+  fill: color-mix(in oklab, var(--face), var(--shade) 30%);
+}
+.s2 {
+  fill: color-mix(in oklab, var(--face), var(--shade) 46%);
+}
+.water {
+  fill: color-mix(in oklab, var(--lo), #1f5a68 62%);
+  stroke: color-mix(in oklab, var(--face), var(--shade) 34%);
+  stroke-width: 1.6;
+}
+.wire {
+  stroke: color-mix(in oklab, var(--face), var(--shade) 48%);
+  stroke-width: 1.7;
+  transition: stroke 0.2s;
+}
+.pad {
+  stroke: var(--accent);
+  stroke-width: 6.5;
+}
+.signal .wire {
+  stroke: var(--trace);
+  stroke-width: 1.8;
+}
+.signal .pad {
+  stroke: var(--signal);
+  stroke-width: 6;
+}
+.tree {
+  stroke: color-mix(in oklab, var(--lo), #0f2f2a 62%);
+  stroke-width: 6;
+}
+.tree.shade {
+  stroke: var(--shade);
+  opacity: 0.16;
+  transform: translate(4px, 3px);
+}
+[data-theme='dark'] .tree {
+  stroke: color-mix(in oklab, var(--hi) 72%, var(--signal));
+}
+[data-theme='dark'] .tree.shade {
+  stroke: #000;
+  opacity: 0.3;
+}
+/* rhododendron in bloom */
+.biome-bloom .tree {
+  stroke: #a8465c;
+}
+[data-theme='dark'] .biome-bloom .tree {
+  stroke: #c2657a;
+}
+.biome-bloom .tree.shade {
+  stroke: var(--shade);
+}
+[data-theme='dark'] .biome-bloom .tree.shade {
+  stroke: #000;
+}
+.block {
+  --face: color-mix(in oklab, var(--hi), #fff 40%);
+}
+[data-theme='dark'] .block {
+  --face: color-mix(in oklab, var(--hi), #fff 26%);
+}
+.roof {
+  fill: var(--face);
+}
+.tiled,
+[data-theme='dark'] .tiled {
+  --face: #b4694f;
+}
+[data-theme='dark'] .tiled {
+  --face: #8f5341;
+}
+/* the modern parts: cool glass by day, lit windows at night */
+.island {
+  --pane: #4b7c88;
+  --lamp: #86b7bd;
+  --solar: #28495f;
+  --cell: #7fa3b3;
+  --steel: #45565d;
+  --white: #f6f8f3;
+  --blade: #4d5f66;
+}
+[data-theme='dark'] .island {
+  --pane: #132830;
+  --lamp: #f0c987;
+  --solar: #17364a;
+  --cell: #45748a;
+  --steel: #8fa3a5;
+  --white: #c3d0ce;
+  --blade: #c3d0ce;
+}
+.glass {
+  fill: var(--pane);
+}
+.lit {
+  fill: var(--lamp);
+}
+.panel {
+  fill: var(--solar);
+}
+.cells {
+  stroke: var(--cell);
+  stroke-width: 0.7;
+}
+.thing .dim {
+  fill: var(--shade);
+  stroke: var(--shade);
+  stroke-width: 1.4;
+  opacity: 0.15;
+}
+.post {
+  fill: var(--blade);
+}
+.steel {
+  stroke: var(--steel);
+  stroke-width: 1.3;
+}
+.thing .pad {
+  stroke-width: 5;
+}
+.bowl {
+  fill: var(--white);
+  stroke: var(--steel);
+  stroke-width: 0.8;
+}
+.inner {
+  fill: color-mix(in oklab, var(--white), var(--shade) 16%);
+}
+.mark {
+  stroke: var(--signal);
+  stroke-width: 1.6;
+}
+/* the scenes: walls in the island's own colour, like the houses, with four tones for the light from the upper left */
+.thing .t {
+  fill: var(--m);
+}
+.thing .l {
+  fill: color-mix(in oklab, var(--m), var(--shade) 14%);
+}
+.thing .m {
+  fill: color-mix(in oklab, var(--m), var(--shade) 24%);
+}
+.thing .r {
+  fill: color-mix(in oklab, var(--m), var(--shade) 44%);
+}
+.island {
+  --wall: color-mix(in oklab, var(--hi), #fff 40%);
+  --ground: color-mix(in oklab, var(--lo), var(--hi) 34%);
+  --glow: #35cf9d;
+}
+[data-theme='dark'] .island {
+  --wall: color-mix(in oklab, var(--hi), #fff 24%);
+  --glow: #4fe3b0;
+}
+.wall {
+  --m: var(--wall);
+}
+.steelwork {
+  --m: color-mix(in oklab, #5d6f76, var(--lo) 25%);
+}
+.void {
+  --m: #1d454f;
+}
+.amber {
+  --m: #d79b3e;
+}
+.board {
+  --m: #2f7a62;
+}
+.tile {
+  --m: #b4694f;
+}
+.crate {
+  --m: color-mix(in oklab, #6d8088, var(--lo) 25%);
+}
+.lume {
+  --m: var(--glow);
+  fill-opacity: 0.6;
+}
+.lume.t {
+  fill-opacity: 0.85;
+}
+.clear-glass {
+  --m: var(--lamp);
+  fill-opacity: 0.8;
+}
+.thing .pave {
+  --m: color-mix(in oklab, var(--ground), #fff 22%);
+}
+[data-theme='dark'] .steelwork {
+  --m: color-mix(in oklab, #46565c, var(--lo) 25%);
+}
+[data-theme='dark'] .void {
+  --m: #17454b;
+}
+[data-theme='dark'] .amber {
+  --m: #c48c36;
+}
+[data-theme='dark'] .board {
+  --m: #22624e;
+}
+[data-theme='dark'] .tile {
+  --m: #8f5341;
+}
+[data-theme='dark'] .crate {
+  --m: color-mix(in oklab, #55676f, var(--lo) 25%);
+}
+[data-theme='dark'] .thing .pave {
+  --m: color-mix(in oklab, var(--ground), #fff 9%);
+}
+.thing .pave {
+  fill: var(--m);
+}
+.kerb {
+  stroke: color-mix(in oklab, var(--ground), #fff 46%);
+  stroke-width: 0.8;
+}
+[data-theme='dark'] .kerb {
+  stroke: color-mix(in oklab, var(--ground), #fff 24%);
+}
+.thing .dim {
+  stroke: none;
+}
+.deck {
+  fill: color-mix(in oklab, var(--wall), var(--shade) 10%);
+}
+.lip {
+  fill: color-mix(in oklab, var(--wall), var(--shade) 34%);
+}
+.crest {
+  stroke: color-mix(in oklab, var(--wall), #fff 55%);
+  stroke-width: 0.9;
+}
+[data-theme='dark'] .crest {
+  stroke: color-mix(in oklab, var(--wall), #fff 34%);
+}
+.cladding {
+  stroke: var(--shade);
+  stroke-width: 0.6;
+  opacity: 0.26;
+}
+.mullion {
+  stroke: color-mix(in oklab, var(--wall), var(--shade) 20%);
+  stroke-width: 0.8;
+}
+.screen {
+  fill: #102a31;
+}
+.px {
+  fill: var(--glow);
+}
+.leaf {
+  fill: #f0f1ea;
+}
+[data-theme='dark'] .leaf {
+  fill: #c3cdc8;
+}
+.halo-fill {
+  fill: var(--glow);
+  opacity: 0.16;
+}
+.beam-fill {
+  fill: #c9d4cf;
+}
+.blade {
+  stroke: var(--steel);
+  stroke-width: 1;
+}
+.track {
+  stroke: color-mix(in oklab, var(--ground), #fff 24%);
+  stroke-width: 7.5;
+  opacity: 0.55;
+}
+[data-theme='dark'] .track {
+  stroke: color-mix(in oklab, var(--ground), #fff 13%);
+}
+.halo {
+  stroke: var(--glow);
+  stroke-width: 5.5;
+  opacity: 0.2;
+}
+.ray {
+  stroke: var(--glow);
+  stroke-width: 1.5;
+}
+.glint {
+  stroke: #f2fff9;
+  stroke-width: 4.4;
+}
+.tick {
+  stroke: var(--glow);
+  stroke-width: 2;
+}
+.fine {
+  stroke: var(--glow);
+  stroke-width: 0.9;
+  opacity: 0.75;
+}
+.edge {
+  stroke: #eafff6;
+  stroke-width: 0.8;
+  opacity: 0.85;
+}
+.beam {
+  stroke: #aebdb9;
+  stroke-width: 1;
+}
+.girder {
+  stroke: var(--steel);
+  stroke-width: 1.2;
+}
+.railing {
+  stroke: color-mix(in oklab, var(--wall), var(--shade) 20%);
+  stroke-width: 0.8;
+}
+.ink {
+  stroke: #4a5a60;
+  stroke-width: 0.8;
+  opacity: 0.75;
+}
+.lamp {
+  stroke: #fdf3d6;
+  stroke-width: 1.8;
+}
+.trace {
+  stroke: #d9b765;
+  stroke-width: 0.9;
+  opacity: 0.85;
+}
+.mark-floor {
+  stroke: #d79b3e;
+  stroke-width: 1.4;
+  stroke-dasharray: 7 4;
+  opacity: 0.7;
+}
+/* water, and the light in the gorge */
+.stream .body {
+  fill: color-mix(in oklab, #2f97a0, var(--signal) 30%);
+}
+.stream .pool {
+  fill: var(--signal);
+  opacity: 0.16;
+}
+.stream .foam {
+  fill: #dffaf2;
+  opacity: 0.55;
+}
+.stream .streaks {
+  stroke: #e6fff8;
+  stroke-width: 1.6;
+  opacity: 0.6;
+}
+.deep {
+  fill: var(--signal);
+  opacity: 0.16;
+}
+.tag path,
+.tag .ring {
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+.tag circle {
+  fill: var(--ink);
+}
+.tag .ring {
+  fill: none;
+}
+.tag .under {
+  stroke: var(--canvas);
+  stroke-width: 3.4;
+  opacity: 0.6;
+}
+.tag .disc {
+  fill: var(--canvas);
+  opacity: 0.6;
+}
+.tag rect {
+  fill: var(--canvas);
+  opacity: 0.86;
+  width: calc(var(--n) * 0.6em + 14px);
+  height: 1.7em;
+  y: -0.85em;
+  rx: 3px;
+}
+.tag .left rect {
+  x: calc(var(--n) * -0.6em - 14px);
+}
+.bubble {
+  fill: color-mix(in srgb, #a9d2d6 82%, transparent);
+}
+.ribs {
+  stroke: #f6f8f3;
+  stroke-width: 1;
+}
+[data-theme='dark'] .bubble {
+  fill: color-mix(in srgb, var(--lamp) 72%, transparent);
+}
+[data-theme='dark'] .ribs {
+  stroke: #4d3f28;
+}
+.island text {
+  fill: var(--ink);
+}
+.place path,
+.place .ring {
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+.place circle {
+  fill: var(--ink);
+}
+.place .ring {
+  fill: none;
+}
+.island .carving {
+  fill: color-mix(in oklab, var(--lo), var(--shade) 62%);
+}
+[data-theme='dark'] .island .carving {
+  fill: color-mix(in oklab, var(--hi), #fff 10%);
+}
+
+/* the flag is cut and coloured like the land: weathered crimson and blue, snow for the signs, flat facets for the folds */
+.flag .cloth {
+  fill: #b3364a;
+  stroke: none;
+}
+.flag .hem {
+  fill: #2c4a7c;
+  stroke: #2c4a7c;
+  stroke-width: 0.26;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 6;
+}
+.flag .signs {
+  fill: #eef1ee;
+  stroke: none;
+}
+.flag .shade {
+  fill: url(#folds);
+  stroke: url(#folds);
+  stroke-width: 0.26;
+  stroke-miterlimit: 6;
+}
+[data-theme='dark'] .flag .cloth {
+  fill: #a23446;
+}
+[data-theme='dark'] .flag .hem {
+  fill: #34548a;
+  stroke: #34548a;
+}
+[data-theme='dark'] .flag .signs {
+  fill: #d5dedd;
+}
+.flag .pole {
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+.flag .foot {
+  fill: var(--shade);
+  opacity: 0.22;
+}
+.tall .flag {
+  transform: scale(1.45);
+}

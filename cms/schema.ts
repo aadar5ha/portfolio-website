@@ -3,7 +3,7 @@
  *   - the dashboard builds its forms from it,
  *   - the server checks every save and publish against it,
  *   - the public site gets its types from it.
- * To add a field: add one line here, then show it in src/components/sections.tsx.
+ * To add a field: add one line here, then show it in the section's file in src/sections.
  */
 type FieldType =
   | 'text'

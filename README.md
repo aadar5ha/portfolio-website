@@ -84,6 +84,7 @@ npm run dev
 | `npm test` | Tests the server with sample content and a stand-in for GitHub |
 | `npm run test:site` | Opens every island at seven screen sizes in a real browser, after a build |
 | `npm run test:browser` | Uses the dashboard in a real browser |
+| `npm run format` | Lays out all code the same way |
 | `npm run terrain` | Cuts the islands again after a change in `src/map/geography.ts` |
 
 The two browser tests need this once: `npm i --no-save playwright && npx playwright install chromium`.
@@ -94,9 +95,11 @@ The two browser tests need this once: `npm i --no-save playwright && npx playwri
 | --- | --- |
 | `content/site.json` | Everything visitors read. The dashboard writes it. |
 | `src/map` | The islands and the map |
-| `src/components` | The panels, command line, header and footer |
-| `src/styles` | Colours, type and both themes |
-| `admin` | The dashboard's screens |
+| `src/sections` | What each panel shows, one file per section |
+| `src/components` | The popup, cards, command line, header and footer |
+| `src/styles` | Colours, type and both themes, one file per part |
+| `scripts/terrain` | Cuts and draws the islands |
+| `admin` | The dashboard; its screens are in `admin/pages` |
 | `cms`, `functions` | Content rules, sign-in, drafts, files and publishing |
 | `tests` | Automatic checks |
 

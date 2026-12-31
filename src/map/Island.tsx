@@ -68,7 +68,7 @@ const Level = ({ of: level, height, rise }: { of: Land['levels'][number]; height
   </g>
 );
 
-/** A house, or a scene made of named parts (see scripts/scenery.ts). */
+/** A house, or a scene made of named parts (see scripts/terrain/scenery.ts). */
 function Building({ of: block }: { of: Block }) {
   if (block.parts) {
     return (

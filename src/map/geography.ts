@@ -22,9 +22,9 @@ const pagoda = (x: number, y: number): Block[] => [
   [x, y, 46, 46, 13, 86, 0.14],
   [x, y, 5, 5, 13, 99],
 ];
-/** Something modern that stands on the ground, or `up` above it on a roof. Drawn in scripts/build-terrain.ts, coloured in map.css. */
+/** Something modern that stands on the ground, or `up` above it on a roof. Drawn in scripts/terrain/objects.ts, coloured in islands.css. */
 type Simple = 'turbine' | 'mast' | 'dish' | 'dome' | 'solar' | 'pad';
-/** Whole scenes, drawn in scripts/scenery.ts. Each gets a terrace cut for it: the slab that is there by nature, or number `up`. A hall and an archive are cut into the cliff, and `size` is their number of racks. */
+/** Whole scenes, drawn in scripts/terrain/scenery.ts. Each gets a terrace cut for it: the slab that is there by nature, or number `up`. A hall and an archive are cut into the cliff, and `size` is their number of racks. */
 type Scene =
   | 'ops'
   | 'hall'
@@ -55,7 +55,7 @@ export type Thing = readonly [
 ];
 
 export interface Island {
-  /** Ground colours, styled as .biome-* in map.css */
+  /** Ground colours, styled as .biome-* in islands.css */
   biome: 'sage' | 'lichen' | 'khet' | 'pine' | 'clay' | 'glacier' | 'bloom' | 'dune';
   radius: Pt;
   /** Change the seed for a different coastline; rough 0 is a smooth oval. */
