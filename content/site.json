@@ -174,7 +174,32 @@
       "visible": true
     }
   ],
-  "achievements": [],
+  "achievements": [
+    {
+      "id": "e2e7f29d",
+      "title": "Google workshop",
+      "kind": "Certificate",
+      "issuer": "Google",
+      "date": null,
+      "credentialId": null,
+      "link": null,
+      "description": "This is the the certificate i got by participating smth",
+      "file": null,
+      "visible": true
+    },
+    {
+      "id": "92650065",
+      "title": "CTFS- 1st Place",
+      "kind": "Award",
+      "issuer": "NEPxCYBER",
+      "date": null,
+      "credentialId": null,
+      "link": null,
+      "description": "happened on 30 dec i got 1st hhaha",
+      "file": "uploads/54e7fd06f233-unnamed.webp",
+      "visible": true
+    }
+  ],
   "writeups": [
     {
       "id": "48638ea5",
