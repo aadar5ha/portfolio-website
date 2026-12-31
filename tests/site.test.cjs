@@ -130,6 +130,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   }
   { // before the program runs: a dark phone must not flash white
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' }), page = await context.newPage(); await page.route('**/*.js', (r) => r.abort()); await page.goto(SITE); const want = c.look?.theme === 'light' ? 'light' : 'dark';
+    ok('a shared link shows a name, a text and a picture', await page.evaluate(async () => { const m = (n) => document.querySelector(`meta[property="og:${n}"]`)?.content ?? '', r = await fetch(new URL(m('image')).pathname); return m('title') && m('description') && r.ok && /image\/jpeg/.test(r.headers.get('content-type')) && !/%[A-Z]+%/.test(document.head.innerHTML); }));
     ok('the first paint already has the right theme', await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === CANVAS[want]); await context.close();
   }
   {

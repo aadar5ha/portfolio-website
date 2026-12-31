@@ -15,10 +15,11 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 | Glass, lit windows and other modern parts | their colours are below "the modern parts" in `src/styles/map.css` |
 | Contour lines behind the islands | the end of `scripts/build-terrain.ts`, then `npm run terrain` |
 | The glow around each island, and the quiet places behind the words | `.glow` and `.quiet` in `src/styles/map.css` |
-| How the layers are cut and drawn | `scripts/build-terrain.ts`, `src/map/Island.tsx` |
+| How the layers are cut and drawn | `scripts/build-terrain.ts`, `src/map/terrain.ts`, `src/map/Island.tsx` |
 | Panels: layouts | `src/components/sections.tsx`, `src/styles/dossier.css` |
 | Panels: words visitors can type | `WORDS` and `HELP` in `src/components/useShell.tsx` |
 | Browser tab icon | `public/favicon.png` and `public/apple-touch-icon.png` |
+| Picture shown when the website's address is shared | `public/link-preview.jpg`, 1200 × 630 |
 | The dashboard | `admin/admin.css` |
 
 **The rules for type:** Space Grotesk names things, Inter is read and pressed, JetBrains Mono is for numbers, addresses, dates, tags and commands, never for sentences. Three weights: 400, 500 and 600.

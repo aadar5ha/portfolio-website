@@ -1,0 +1,49 @@
+import saved from './generated/terrain.json';
+
+/** Runs of an outline that face the viewer, for each of the three shades of the light: first point, number of points, first point, … */
+export type Faces = number[][];
+interface Saved { z: number; top: string; faces: Faces; wires?: string; pads?: string; trees?: string; water?: string; lines?: string }
+interface Plate { top: string; faces: Faces; wires?: string; pads?: string }
+type Block = { roof: string; left: string; right: string; tiled?: true; glass?: string; lit?: string; panel?: string; cells?: string; parts?: undefined } | { parts: [name: string, d: string][] };
+interface Shared { box: number[]; blocks: Block[]; ties: string; place: number[]; carving?: number[] }
+
+/** How far the sides reach down: the lowest slab, the slabs above it (each island has its own), the layers underneath. */
+const SLAB = 30, PLATE = 7;
+/** Numbers are kept in tenths, so no rounding error builds up. The same few steps return all the time, so each is written once. */
+const words: Record<number, string> = {}, word = (v: number) => (words[v] ??= (v < 0 ? '' : ' ') + v / 10);
+/**
+ * The sides of a slab are its outline once more, a little lower. They are worked out here, so visitors do not download them.
+ * This runs before the first picture, on slow phones too, which is why it reads the outline letter by letter.
+ */
+const sides = (top: string, faces: Faces, thick: number) => {
+  const xs: number[] = [], ys: number[] = [], first: number[] = [], size: number[] = []; // every point of every ring
+  let x = 0, y = 0, ring = 0, value = 0, sign = 1, digits = false, point = false, second = false;
+  for (let i = 0; i <= top.length; i++) {
+    const c = i < top.length ? top.charCodeAt(i) : 77;
+    if (c >= 48 && c <= 57) { value = value * 10 + c - 48; digits = true; continue; }
+    if (c === 46) { point = true; continue; }
+    if (digits) {
+      const v = sign * (point ? value : value * 10); value = 0; sign = 1; digits = point = false;
+      if (second) { y += v; first.push(ring); xs.push(x); ys.push(y); } else x += v;
+      second = !second;
+    }
+    if (c === 45) sign = -1; else if (c === 77) { for (let k = ring; k < xs.length; k++) size.push(xs.length - ring); ring = xs.length; x = y = 0; }
+  }
+  return faces.map((runs) => {
+    let d = '';
+    for (let r = 0; r < runs.length; r += 2) {
+      const n = size[runs[r]], base = first[runs[r]]; let at = runs[r], back = '';
+      d += `M${word(xs[at])}${word(ys[at])}l`;
+      for (let i = 1; i < runs[r + 1]; i++) { const to = at + 1 < base + n ? at + 1 : base, dx = xs[to] - xs[at], dy = ys[to] - ys[at]; d += word(dx) + word(dy); back = word(-dx) + word(-dy) + back; at = to; }
+      d += ` 0${word(thick * 10)}${back}z`;
+    }
+    return d;
+  });
+};
+
+export type Land = Shared & { levels: (Omit<Saved, 'faces'> & { sides: string[] })[]; plates: (Omit<Plate, 'faces'> & { side: string })[] };
+export const LANDS: Land[] = (saved as unknown as (Shared & { levels: Saved[]; plates: Plate[] })[]).map((l) => ({
+  ...l,
+  levels: l.levels.map(({ faces, ...v }, i) => ({ ...v, sides: sides(v.top, faces, i ? l.levels[1].z : SLAB) })),
+  plates: l.plates.map(({ faces, ...p }) => ({ ...p, side: sides(p.top, faces, PLATE).join('') })),
+}));

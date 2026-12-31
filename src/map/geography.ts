@@ -9,14 +9,14 @@ export type Pt = readonly [number, number];
 export const TILT = 0.58;
 
 /** x, y, width, depth, height, and for stacked parts the height it starts at. `roof` is how wide a sloping roof still is at its top, 0 to 1. */
-export type Block = readonly [x: number, y: number, w: number, d: number, h: number, from?: number, roof?: number];
+type Block = readonly [x: number, y: number, w: number, d: number, h: number, from?: number, roof?: number];
 /** A temple with three tiled roofs on a stepped base, as in the squares of Bhaktapur. */
 const pagoda = (x: number, y: number): Block[] => [[x, y, 104, 104, 7], [x, y, 82, 82, 7, 7], [x, y, 46, 46, 24, 14], [x, y, 92, 92, 15, 36, 0.4], [x, y, 32, 32, 14, 51], [x, y, 68, 68, 13, 63, 0.36], [x, y, 21, 21, 12, 76], [x, y, 46, 46, 13, 86, 0.14], [x, y, 5, 5, 13, 99]];
 /** A pile of `n` thick books, no two quite the same size. */
 const pages = (x: number, y: number, w: number, n: number): Block[] => Array.from({ length: n }, (_, i) => [x + [0, 5, -4, 3, -2][i], y + [0, -3, 2, -2, 3][i], w - [0, 12, 4, 18, 10][i], (w - [0, 12, 4, 18, 10][i]) * 0.74, 10, i * 10]);
 
 /** Something modern that stands on the ground, or `up` above it on a roof. Drawn in scripts/build-terrain.ts, coloured in map.css. */
-export type Thing = readonly [kind: 'turbine' | 'mast' | 'dish' | 'dome' | 'solar' | 'pad', x: number, y: number, size: number, up?: number];
+type Thing = readonly [kind: 'turbine' | 'mast' | 'dish' | 'dome' | 'solar' | 'pad', x: number, y: number, size: number, up?: number];
 
 export interface Island {
   /** Ground colours, styled as .biome-* in map.css */

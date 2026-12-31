@@ -144,7 +144,7 @@ export interface Skill extends Entry { name: string; category: string; status: '
 interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
 interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
 interface Writeup extends Entry { title: string; platform: Maybe; level: 'none' | 'Easy' | 'Medium' | 'Hard'; date: Maybe; link: Maybe; summary: Maybe; body: Maybe; tags: string[]; gallery: { file: string; alt: string }[] }
-export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
+interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */
   edition: number;

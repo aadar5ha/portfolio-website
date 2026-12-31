@@ -2,6 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { contours } from 'd3-contour';
 import { ISLANDS, TILT, type Island, type Pt } from '../src/map/geography.ts';
+import type { Faces } from '../src/map/terrain.ts';
 
 let seed = 20;
 const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -32,29 +33,37 @@ const simplify = (r: Ring, tol: number): Ring => {
 /** Evens out sharp notches: every cell becomes the mean of its neighbours, `n` cells each way. */
 const blur = (v: number[], n: number) => v.map((_, k) => { let s = 0, c = 0; const x = k % GW, y = Math.floor(k / GW); for (let j = Math.max(0, y - n); j <= Math.min(GH - 1, y + n); j++) for (let i = Math.max(0, x - n); i <= Math.min(GW - 1, x + n); i++) { s += v[j * GW + i]; c++; } return s / c; });
 /** The outline of everything higher than `t`. */
-const cut = (values: number[], t: number, min: number): Ring[] => contours().size([GW, GH]).thresholds([t])(values)[0].coordinates.flat()
-  .map((ring) => ring.slice(0, -1).map(([x, y]) => [(x - 0.5) * CELL - W / 2, (y - 0.5) * CELL - H / 2] as Pt)).filter((r) => Math.abs(area(r)) > min)
-  .map((r) => simplify(soften(simplify(r, 1.1)), 0.35));
+const outline = (values: number[], t: number, min: number): Ring[] => contours().size([GW, GH]).thresholds([t])(values)[0].coordinates.flat()
+  .map((ring) => ring.slice(0, -1).map(([x, y]) => [(x - 0.5) * CELL - W / 2, (y - 0.5) * CELL - H / 2] as Pt)).filter((r) => Math.abs(area(r)) > min);
+const cut = (values: number[], t: number, min: number): Ring[] => outline(values, t, min).map((r) => simplify(soften(simplify(r, 1.1)), 0.35));
 
 /* ---------- drawing: a point on the plan at height z ---------- */
 const n1 = (n: number) => Math.round(n * 10) / 10;
 const at = ([x, y]: Pt, z: number): Pt => [n1(x), n1(y * TILT - z)];
 const line = (l: readonly Pt[]) => l.map((p) => `${p[0]} ${p[1]}`).join('L');
 const shape = (rings: Ring[], z: number) => rings.map((r) => `M${line(r.map((p) => at(p, z)))}Z`).join('');
-/** The sides of a slab that face the viewer, sorted by how much of the light from the upper left they catch. */
-const sides = (rings: Ring[], z: number, thick: number): [string, string, string] => {
-  const out: [string, string, string] = ['', '', ''], turn = Math.sign(area(rings.reduce((a, b) => (Math.abs(area(a)) > Math.abs(area(b)) ? a : b), rings[0])));
+/** The parts of an outline that face the viewer, sorted by how much of the light from the upper left they catch. src/map/terrain.ts draws the sides from them. */
+const faces = (rings: Ring[]): Faces => {
+  const out: Faces = [[], [], []]; let before = 0; const turn = Math.sign(area(rings.reduce((a, b) => (Math.abs(area(a)) > Math.abs(area(b)) ? a : b), rings[0])));
   for (const ring of rings) {
     const n = ring.length, normal = ring.map((p, i) => { const q = ring[(i + 1) % n], o = ring[(i + n - 1) % n]; return [q, o, p]; }).map(([q, o]) => { const dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1; return (-turn * -dy) / l; });
     const face = ring.map((p, i) => { const q = ring[(i + 1) % n]; if (turn * -(q[0] - p[0]) <= 0) return -1; const nx = (normal[i] + normal[(i + 1) % n]) / 2; return nx < -0.42 ? 0 : nx > 0.42 ? 2 : 1; });
     const begin = Math.max(0, face.findIndex((f, i) => f !== face[(i + n - 1) % n]));
     for (let i = 0; i < n;) {
-      const f = face[(begin + i) % n], run: Pt[] = [ring[(begin + i) % n]];
-      while (i < n && face[(begin + i) % n] === f) { i++; run.push(ring[(begin + i) % n]); }
-      if (f >= 0) { const top = run.map((p) => at(p, z)); out[f] += `M${line(top)}L${line([...top].reverse().map(([x, y]) => [x, n1(y + thick)] as Pt))}Z`; }
+      const f = face[(begin + i) % n], from = i;
+      while (i < n && face[(begin + i) % n] === f) i++;
+      if (f >= 0) out[f].push(before + ((begin + from) % n), i - from + 1);
     }
+    before += n;
   }
   return out;
+};
+/** A closed line that bends smoothly from the middle of one side to the middle of the next. `per` is the number of steps in one unit. SVG works out each bend from the one before, so corners sit on every second step: then every middle is exact and no error builds up. */
+const bend = (ring: Ring, per: number) => {
+  const c = ring.map((p) => p.map((v) => Math.round((v * per) / 2) * 2)), n = c.length, mid = (i: number) => [0, 1].map((k) => (c[i % n][k] + c[(i + 1) % n][k]) / 2), num = (v: number) => String(v / per).replace(/^(-?)0\./, '$1.');
+  let d = `M${mid(0).map(num).join(' ')}q`, from = mid(0); const go = (to: number[]) => { const [a, b] = [num(to[0] - from[0]), num(to[1] - from[1])]; return `${/[\d]$/.test(d) && a[0] !== '-' ? ' ' : ''}${a}${b[0] === '-' ? '' : ' '}${b}`; };
+  d += go(c[1 % n]); for (let i = 1; i <= n; i++) { d += go(mid(i)); from = mid(i); if (i === 1) d += 't'; }
+  return `${d}z`;
 };
 const dot = (p: Pt) => `M${p[0]} ${p[1]}h.1`;
 
@@ -91,7 +100,7 @@ const build = (I: Island) => {
 
   const levels = Array.from({ length: I.levels }, (_, i) => {
     const rings = i ? cut(values, i / I.levels, 1500) : coast, z = i * I.rise;
-    return { z, top: shape(rings, z), sides: rings.length ? sides(rings, z, i ? I.rise : 30) : ['', '', ''], lines: I.peak || (I.levels > 10 && !i) ? '' : [1 / 3, 2 / 3].map((t) => shape(cut(values, (i + t) / I.levels, 900), z)).join(''), wires: '', pads: '', trees: '', water: '' };
+    return { z, top: shape(rings, z), faces: rings.length ? faces(rings) : [], lines: I.peak || (I.levels > 10 && !i) ? '' : [1 / 3, 2 / 3].flatMap((t) => outline(values, (i + t) / I.levels, 900)).map((r) => bend(simplify(r, 1.1).map((p) => at(p, z)), 10)).join(''), wires: '', pads: '', trees: '', water: '' };
   }).filter((l) => l.top);
   const on = (x: number, y: number) => levels[Math.min(levels.length - 1, Math.max(0, levelAt(x, y)))];
 
@@ -164,7 +173,7 @@ const build = (I: Island) => {
   }
 
   const scaled = (k: number) => coast.map((r) => r.map(([x, y]) => [x * k, y * k] as Pt));
-  const plate = (k: number, z: number) => { const r = scaled(k); return { top: shape(r, z), side: sides(r, z, 7).join('') }; };
+  const plate = (k: number, z: number) => { const r = scaled(k); return { top: shape(r, z), faces: faces(r) }; };
   /** Contacts along the front edge of the circuit layer. */
   let wires = '', pads = '';
   const edge = scaled(0.955)[0], turn = Math.sign(area(edge));
@@ -189,16 +198,21 @@ const build = (I: Island) => {
 /** The same path written as steps from point to point, which is shorter. Counted in tenths, so no rounding error builds up. */
 const short = (d: string) => {
   let x = 0, y = 0, out = '';
-  for (const [, c, rest] of d.matchAll(/([MLhZ])([^MLhZ]*)/g)) {
+  for (const [, c, rest] of d.matchAll(/([MLZ])([^MLZ]*)/g)) {
     if (c === 'Z') { out += 'z'; continue; }
-    if (c === 'h') { out += 'h.1'; continue; }
     const [nx, ny] = rest.trim().split(' ').map((v) => Math.round(+v * 10)), t = (v: number) => String(v / 10).replace(/^(-?)0\./, '$1.');
-    if (c === 'M') out += `M${t(nx)} ${t(ny)}`; else { const a = t(nx - x), b = t(ny - y); out += `${/l[^Mzh]*$/.test(out) ? (a[0] === '-' ? '' : ' ') : 'l'}${a}${b[0] === '-' ? '' : ' '}${b}`; }
+    if (c === 'M') out += `M${t(nx)} ${t(ny)}`; else { const a = t(nx - x), b = t(ny - y); out += `${/l[^Mz]*$/.test(out) ? (a[0] === '-' ? '' : ' ') : 'l'}${a}${b[0] === '-' ? '' : ' '}${b}`; }
     x = nx; y = ny;
   }
   return out;
 };
-const islands = ISLANDS.map(build), out = JSON.stringify(islands, (_, v) => (typeof v === 'string' && /^M/.test(v) ? short(v) : v));
+/** Trees and pads: from dot to dot, top to bottom. */
+const dots = (d: string) => {
+  let x = 0, y = 0, out = ''; const t = (v: number) => String(v / 10).replace(/^(-?)0\./, '$1.');
+  for (const [a, b] of [...d.matchAll(/M(\S+) ([^h]+)h/g)].map((m) => [Math.round(+m[1] * 10), Math.round(+m[2] * 10)]).sort((p, q) => p[1] - q[1] || p[0] - q[0])) { out += `m${t(a - x)}${b < y ? '' : ' '}${t(b - y)}h.1`; x = a + 1; y = b; }
+  return out;
+};
+const islands = ISLANDS.map(build), out = JSON.stringify(islands, (_, v) => (typeof v !== 'string' || !/^M/.test(v) || v.includes('q') ? v : v.includes('h') ? dots(v) : short(v)));
 writeFileSync(new URL('../src/map/generated/terrain.json', import.meta.url), out);
 console.log(`terrain.json ${(out.length / 1024).toFixed(0)} KB · ${islands.map((i) => i.levels.length).join(', ')} layers`);
 
@@ -210,15 +224,9 @@ const wave = (x: number, y: number, n: number) => {
   return (c(i, j) * (1 - a) + c(i + 1, j) * a) * (1 - b) + (c(i, j + 1) * (1 - a) + c(i + 1, j + 1) * a) * b;
 };
 const country = Array.from({ length: SIDE * SIDE }, (_, k) => { const x = ((k % SIDE) - PAD + 0.5) * STEP, y = (Math.floor(k / SIDE) - PAD + 0.5) * STEP; return wave(x, y, 5) + wave(x, y, 10) * 0.35; });
-/** Smooth curves through the middle of each side, in whole numbers and in steps from point to point. */
-const curve = (r: Ring) => {
-  let d = '', x = 0, y = 0; const say = (a: number, b: number) => `${a}${b < 0 ? '' : ' '}${b}`, join = (l: string[]) => l.reduce((s, t) => s + (s && t[0] !== '-' ? ' ' : '') + t, '');
-  r.forEach((p, i) => { const q = r[(i + 1) % r.length], [cx, cy, ex, ey] = [p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2].map(Math.round); d += i ? (i > 1 ? (cx - x < 0 ? '' : ' ') : 'q') + join([say(cx - x, cy - y), say(ex - x, ey - y)]) : `M${ex} ${ey}`; x = ex; y = ey; });
-  return `${d}z`;
-};
 const lines = ['', '']; // thin ones, and every fifth one a little stronger
 for (let i = 0; i < 18; i++) lines[+(i % 5 === 2)] += contours().size([SIDE, SIDE]).thresholds([-0.6 + i * 0.07])(country)[0].coordinates.flat()
-  .map((ring) => simplify(ring.slice(0, -1).map(([x, y]) => [(x - PAD) * STEP, (y - PAD) * STEP] as Pt), 2.6)).filter((r) => r.length > 5 && Math.abs(area(r)) > 9000 && r.some(([x, y]) => x > 0 && x < TILE && y > 0 && y < TILE)).map(curve).join('');
+  .map((ring) => simplify(ring.slice(0, -1).map(([x, y]) => [(x - PAD) * STEP, (y - PAD) * STEP] as Pt), 2.6)).filter((r) => r.length > 5 && Math.abs(area(r)) > 9000 && r.some(([x, y]) => x > 0 && x < TILE && y > 0 && y < TILE)).map((r) => bend(r, 1)).join('');
 // One grey for both themes: it darkens the light chart and lightens the dark one.
 const chart = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${TILE}" fill="none" stroke="#748785"><path stroke-opacity=".27" d="${lines[0]}"/><path stroke-opacity=".45" stroke-width="1.4" d="${lines[1]}"/></svg>`;
 writeFileSync(new URL('../src/map/generated/contours.svg', import.meta.url), chart);

@@ -1,11 +1,8 @@
 import { memo } from 'react';
-import terrain from './generated/terrain.json';
 import { Flag } from './Flag';
 import { ISLANDS } from './geography';
+import { LANDS } from './terrain';
 
-interface Level { z: number; top: string; sides: string[]; wires?: string; pads?: string; trees?: string; water?: string; lines?: string }
-interface Land { box: number[]; levels: Level[]; plates: { top: string; side: string; wires?: string; pads?: string }[]; blocks: ({ roof: string; left: string; right: string; tiled?: true; glass?: string; lit?: string; panel?: string; cells?: string; parts?: undefined } | { parts: [name: string, d: string][] })[]; ties: string; place: number[]; carving?: number[] }
-const LANDS = terrain as unknown as Land[];
 /** The drawing's frame, in the island's own units. A flag needs more room above; nothing outside the frame is painted. */
 export const frameOf = (i: number, words = true) => { const [l, t, r, b] = LANDS[i].box, up = words && ISLANDS[i].flag ? 110 : 70; return { x: l - 24, y: t - up, w: r - l + 48, h: b - t + up + 100 }; };
 

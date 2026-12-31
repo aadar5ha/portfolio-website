@@ -5,6 +5,7 @@ import { fingerprint } from './cms/content.ts';
 import type { Content } from './cms/schema.ts';
 
 const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8')) as Content, { profile } = content, dark = content.look?.theme === 'dark';
+const home = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { homepage: string }).homepage;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const page = (p: string) => new URL(p, import.meta.url).pathname;
 
@@ -14,7 +15,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), {
     name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews
-    transformIndexHtml: (html) => html.replace('%THEME%', dark ? 'dark' : 'light').replace('%CANVAS%', dark ? '#0b1317' : '#e6eae5').replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
+    transformIndexHtml: (html) => html.replace('%THEME%', dark ? 'dark' : 'light').replace('%CANVAS%', dark ? '#0b1317' : '#e6eae5').replaceAll('%HOME%', home).replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
   }, {
     name: 'first-theme', // the same choice as src/hooks/useTheme.ts, made before anything is painted: a dark phone never sees a white flash
     transformIndexHtml: (_, { path }) => (path !== '/index.html' ? [] : [{ tag: 'script', injectTo: 'head-prepend' as const, children: `(function(d,v){try{v=(localStorage.getItem('theme')||'').split('@')}catch(e){v=[]}document.documentElement.dataset.theme=/^(light|dark)$/.test(v[0])&&(v[1]||'light')===d?v[0]:d!=='system'?d:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})('${content.look?.theme ?? 'light'}')` }]),
@@ -33,5 +34,5 @@ export default defineConfig({
       rmSync(dir, { recursive: true });
     },
   }],
-  build: { target: 'es2022', chunkSizeWarningLimit: 700, rollupOptions: { input: [page('./index.html'), ...(existsSync(page('./admin/index.html')) ? [page('./admin/index.html'), page('./admin/preview.html')] : [])] } },
+  build: { target: 'es2022', modulePreload: { polyfill: false }, chunkSizeWarningLimit: 700, rollupOptions: { input: [page('./index.html'), ...(existsSync(page('./admin/index.html')) ? [page('./admin/index.html'), page('./admin/preview.html')] : [])] } },
 });

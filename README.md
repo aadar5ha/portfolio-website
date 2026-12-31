@@ -22,7 +22,7 @@ Each island opens a panel with one part of the story: about me, services, skills
 - **Terrain on top, network underneath.** Every island is cut into contour layers from a short description, with a circuit layer below. All of it is SVG drawn by code.
 - **A command line that works.** Type `ls`, `cat about` or `help` in any panel. Nobody needs to know Linux: everything is also a button.
 - **Light on every device.** No endless animations, no map library, and a layout of its own for phones, where panels fill the screen.
-- **Light and dark.** Light first; the choice is remembered.
+- **Light and dark.** The owner picks which one opens first; a visitor's own choice is remembered.
 - **A private dashboard.** Everything can be edited, previewed and published from the browser.
 - **For everyone.** Keyboard and screen-reader support, reduced motion and tested contrast.
 
