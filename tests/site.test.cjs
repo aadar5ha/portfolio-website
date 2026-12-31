@@ -61,6 +61,11 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
       ok(n('returns to its island'), await page.evaluate((k) => document.activeElement.id === `checkpoint-${k}`, i + 1));
     }
     await page.evaluate(() => { const v = document.querySelector('.viewport'); v.scrollTop = v.scrollHeight; }); await page.waitForTimeout(80);
+    if (await page.locator('.tall').count()) {
+      const rows = await page.evaluate(() => [...document.querySelectorAll('.stop')].map((s) => { const box = (q) => s.querySelector(q).getBoundingClientRect(), l = box('.label'), i = box('.ground'), o = box('.outline'), p = box('.place'), a = box('.open svg'); return { top: l.top, bottom: l.bottom, island: o.top, low: i.bottom, left: o.left, right: o.right, name: p.right, arrow: getComputedStyle(s.querySelector('.open svg')).rotate }; }));
+      ok(t('every name stands above its own island, not under the one before'), rows.every((r, i) => r.bottom < r.island + 8 && r.island - r.bottom < 0.16 * w && (!i || r.top > rows[i - 1].low) && r.arrow === '90deg'), JSON.stringify(rows.map((r) => [r.island - r.bottom | 0])));
+      ok(t('islands and place names stay inside the screen'), rows.every((r) => r.left >= 0 && r.right <= w && r.name <= w), JSON.stringify(rows.map((r) => [r.left | 0, r.right | 0, r.name | 0])));
+    }
     ok(t('controls and last label do not collide'), await page.evaluate(() => { const a = document.querySelector('.controls').getBoundingClientRect(), l = [...document.querySelectorAll('.label')].pop(); return [...l.children].every((e) => { const b = e.getBoundingClientRect(); return b.right < a.left || b.bottom < a.top || b.top > a.bottom || b.left > a.right; }); }));
     ok(t('no errors'), !errors.length, errors.join(' | ')); await context.close();
   };
@@ -122,6 +127,10 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   for (const [look, device, kept, want] of [['light', 'dark', null, 'light'], ['dark', 'light', null, 'dark'], ['system', 'dark', null, 'dark'], ['system', 'light', null, 'light'], ['dark', 'light', 'light@dark', 'light'], ['dark', 'light', 'light', 'dark'], ['dark', 'light', 'light@light', 'dark'], ['light', 'light', 'dark', 'dark'], ['light', 'light', 'nonsense', 'light']]) {
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, colorScheme: device }), page = await context.newPage(); await page.addInitScript(([draft, kept]) => { globalThis.portfolioDraft = draft; if (kept) localStorage.setItem('theme', kept); }, [{ ...c, map: { ...c.map, checkpoints: stops }, look: { theme: look } }, kept]);
     await page.goto(SITE); await page.waitForSelector('.label'); const got = await page.evaluate(() => document.documentElement.dataset.theme); ok(`default ${look} on a ${device} device, remembered ${kept}: ${want}`, got === want, got); await context.close();
+  }
+  { // before the program runs: a dark phone must not flash white
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' }), page = await context.newPage(); await page.route('**/*.js', (r) => r.abort()); await page.goto(SITE); const want = c.look?.theme === 'light' ? 'light' : 'dark';
+    ok('the first paint already has the right theme', await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === CANVAS[want]); await context.close();
   }
   {
     const { page, context } = await open(1366, 768); ok('every island has a modern part, and buildings have windows', await page.evaluate(() => { const l = [...document.querySelectorAll('.stop .island')]; return l.every((e) => e.querySelector('.thing')) && l.filter((e) => e.querySelector('.glass') && e.querySelector('.lit')).length >= 6; }));

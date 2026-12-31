@@ -15,6 +15,7 @@
   --shade: #000; --veil: #04090bb3;
   --board: #123039; --board-side: #081c22; --trace: #3f8f86; --plate: #1d2b30; --plate-side: #142025;
 }
+@media (hover: none) { :root, :root[data-theme=dark] { --solid-hot: var(--solid); } } /* a tapped button must not stay lit */
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { height: 100%; }
 body { margin: 0; overflow: hidden; background: var(--canvas); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }

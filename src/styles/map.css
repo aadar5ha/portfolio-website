@@ -18,7 +18,7 @@
 .welcome .open-to { margin-top: 10px; color: var(--accent); }
 .invite { display: block; min-height: 44px; max-width: 32ch; margin-top: 14px; text-align: left; } .invite:hover { color: var(--accent); } .invite svg { display: inline-block; width: 19px; height: 19px; margin-left: 7px; vertical-align: -4px; }
 .wide .welcome p, .wide .invite { max-width: 25cqw; } .wide .welcome { position: absolute; z-index: 1; left: 5.25%; top: 60px; width: 33%; transition: opacity .15s; } [data-zoomed=in] .wide .welcome { opacity: 0; pointer-events: none; }
-.tall .welcome { padding: 34px 20px 4px; width: 100cqw; }
+.tall .welcome { padding: 34px 20px 10px; width: 100cqw; }
 
 /* islands */
 .biome-sage { --a: #7f9a88; --b: #e6ebdc; } .biome-clay { --a: #aa8872; --b: #eee0d3; } .biome-lichen { --a: #989a72; --b: #ebead8; }
@@ -62,7 +62,7 @@
 .label { position: absolute; display: grid; justify-items: start; width: 430px; text-align: left; border-radius: 6px; } .label b { margin-top: 10px; text-wrap: balance; }
 .label .address { margin-top: 12px; color: var(--soft); overflow-wrap: anywhere; } .label .holds { margin-top: 4px; }
 .label .open { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; min-height: 40px; color: var(--accent); } .label .open svg { width: 20px; transition: transform .2s var(--ease); }
-.tall .label { width: 772px; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; }
+.tall .label { width: 772px; translate: 0 -100%; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; rotate: 90deg; }
 .tall .place text { transform: translateY(-9px); } .tall .place .note { transform: none; }
 /* the flag is cut and coloured like the land: weathered crimson and blue, snow for the signs, flat facets for the folds */
 .flag .cloth { fill: #b3364a; stroke: none; } .flag .hem { fill: #2c4a7c; stroke: #2c4a7c; stroke-width: .26; stroke-linejoin: miter; stroke-miterlimit: 6; } .flag .signs { fill: #eef1ee; stroke: none; } .flag .shade { fill: url(#folds); stroke: url(#folds); stroke-width: .26; stroke-miterlimit: 6; }

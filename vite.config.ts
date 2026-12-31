@@ -13,8 +13,11 @@ const page = (p: string) => new URL(p, import.meta.url).pathname;
 export default defineConfig({
   base: './',
   plugins: [react(), {
-    name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews, and the first theme, so that nothing flashes
+    name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews
     transformIndexHtml: (html) => html.replace('%THEME%', dark ? 'dark' : 'light').replace('%CANVAS%', dark ? '#0b1317' : '#e6eae5').replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
+  }, {
+    name: 'first-theme', // the same choice as src/hooks/useTheme.ts, made before anything is painted: a dark phone never sees a white flash
+    transformIndexHtml: (_, { path }) => (path !== '/index.html' ? [] : [{ tag: 'script', injectTo: 'head-prepend' as const, children: `(function(d,v){try{v=(localStorage.getItem('theme')||'').split('@')}catch(e){v=[]}document.documentElement.dataset.theme=/^(light|dark)$/.test(v[0])&&(v[1]||'light')===d?v[0]:d!=='system'?d:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})('${content.look?.theme ?? 'light'}')` }]),
   }, {
     name: 'preload-fonts', // the browser fetches the three fonts of the first screen together with the styles, not after them
     transformIndexHtml: { order: 'post', handler: (_, { path, bundle }) => (path !== '/index.html' ? [] : Object.keys(bundle ?? {}).filter((f) => /\/(space-grotesk-latin|inter-latin|jetbrains-mono-latin)-(wght|400)-normal/.test(f))
