@@ -101,6 +101,7 @@ try {
     const file = 'uploads/0123456789ab-cv.pdf', list = (visible, f = file) => clean({ documents: [{ id: 'a', title: 'Notes', kind: 'technical', file, visible: true }, { id: 'b', title: 'CV', kind: 'cv', file: f, visible }] });
     ok('a CV that was shown moves along', list(true).cv === file && !('documents' in list(true))); ok('a CV that was hidden stays private', list(false).cv === null && !JSON.stringify(publicContent(list(false))).includes(file)); ok('only PDF and DOCX count as a CV', list(true, 'uploads/0123456789ab-cv.png').cv === null && clean({ cv: '../secret.pdf' }).cv === null);
   }
+  ok('the default theme is one of three, light if missing', clean({}).look.theme === 'light' && clean({ look: { theme: '<b>' } }).look.theme === 'light' && ['light', 'dark', 'system'].every((theme) => clean({ look: { theme } }).look.theme === theme));
   // ---- ending
   ok('logout', (await call('POST', 'auth/logout')).status === 200 && (await get('/api/state', { headers: { cookie } })).status === 401);
   let last; for (let i = 0; i < 25; i++) last = await get('/api/auth/login'); ok('too many sign-ins are slowed down', last.headers.get('location') === '/admin/?problem=slow');

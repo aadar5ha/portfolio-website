@@ -99,7 +99,8 @@ const build = (I: Island) => {
   for (const [x, y, r, n] of I.woods) for (let i = 0, tries = 0; i < n * 3 && tries < n * 27; tries++) {
     const a = rnd() * Math.PI * 2, d = r * Math.sqrt(rnd()), p: Pt = [x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d];
     if (land(p[0], p[1]) < 0.1 || lake(p[0], p[1], 10) || built(p[0], p[1], 12)) continue;
-    const l = on(p[0], p[1]); l.trees += dot(at(p, l.z + 2)); i++;
+    i++; if (I.things?.some(([kind, tx, ty, s, up]) => !up && Math.hypot(p[0] - tx, (p[1] - ty) * 0.8) < (kind === 'solar' ? 46 : kind === 'dome' ? s + 12 : 14))) continue;
+    const l = on(p[0], p[1]); l.trees += dot(at(p, l.z + 2));
   }
   /** A bus of parallel lines with 45 degree bends. Each line ends in a pad where its slab ends. */
   for (const [x, y, dir, count] of I.circuits) {
@@ -112,15 +113,54 @@ const build = (I: Island) => {
       if (pts.length > 1 && Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) > 30) { l.wires += `M${line(pts.map((q) => at(q, l.z)))}`; l.pads += dot(at(p, l.z)); }
     }
   }
-  const blocks: { roof: string; left: string; right: string; tiled?: true }[] = [];
-  for (const [x, y, w, d, h, from = 0, slope] of [...I.blocks].sort((a, b) => a[1] - b[1])) {
+  /** A point `u` along and `v` across the grain of the buildings, seen from x, y. */
+  const along = (x: number, y: number, u: number, v: number): Pt => [x + u * ca - v * sa, y + u * sa + v * ca];
+  const poly = (p: Pt[]) => `M${line(p)}Z`, mix = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  /** Bands of glass, one for each floor, cut into panes. Some are lit; `hash` decides, so the random trees stay where they are. */
+  const glaze = (a: Pt, b: Pt, h: number, key: number) => {
+    const out = ['', ''], n = Math.floor((Math.hypot(b[0] - a[0], (b[1] - a[1]) / TILT) - 5) / 8), floors = Math.floor((h - 5) / 8.5);
+    for (let f = 0; f < floors; f++) for (let i = 0; i < n; i++) { const lift = ((f + 0.62) / floors) * (h - 4), p = mix(a, b, 0.08 + (0.84 * (i + 0.14)) / n), q = mix(a, b, 0.08 + (0.84 * (i + 0.86)) / n); out[+(hash(key + i * 3.7, f * 5.3 + key) > 0.52)] += poly([[p[0], p[1] - lift + 1.8], [q[0], q[1] - lift + 1.8], [q[0], q[1] - lift - 1.8], [p[0], p[1] - lift - 1.8]]); }
+    return out;
+  };
+  /** Solar panels on four corners: the glass, and the lines between the cells. */
+  const cells = (q: Pt[], n: number, m: number) => [poly(q), [...Array.from({ length: n - 1 }, (_, i) => [mix(q[0], q[1], (i + 1) / n), mix(q[3], q[2], (i + 1) / n)]), ...Array.from({ length: m - 1 }, (_, i) => [mix(q[0], q[3], (i + 1) / m), mix(q[1], q[2], (i + 1) / m)])].map((l) => `M${line(l)}`).join('')];
+  /** Each thing is a few shapes, back to front, as [class, path]. */
+  const things = (I.things ?? []).map(([kind, x, y, s, up = 0]) => {
+    const z = on(x, y).z + up, o = at([x, y], z), rel = (p: Pt[]) => p.map(([a, b]): Pt => [o[0] + a, o[1] + b]), oval = (r: number, k = TILT, n = 22) => rel(Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r * k] as Pt; }));
+    const parts: [string, string][] = [];
+    if (kind === 'turbine') {
+      const hub: Pt = [0, -s], from = hash(x, y) * 2;
+      parts.push(['dim', `M${line(rel([[0, 0], [s * 0.55, s * 0.2]]))}`], ['post', poly(rel([[-1.5, 0], [-0.7, -s], [0.7, -s], [1.5, 0]]))],
+        ['post', [0, 1, 2].map((i) => { const a = from + (i * Math.PI * 2) / 3, c = Math.cos(a), t = Math.sin(a), r = s * 0.56; return poly(rel([[hub[0], hub[1]], [hub[0] + c * r * 0.22 - t * 1.9, hub[1] + t * r * 0.22 + c * 1.9], [hub[0] + c * r, hub[1] + t * r]])); }).join('')]);
+    } else if (kind === 'mast') {
+      const leg = s * 0.11, n = Math.round(s / 9), brace = Array.from({ length: n + 1 }, (_, i): Pt => [leg * (1 - i / n) * (i % 2 ? 1 : -1), (-s * i) / n]);
+      parts.push(['steel', `M${line(rel([[-leg, 0], [0, -s], [leg, 0]]))}M${line(rel(brace))}`], ['pad', dot(rel([[0, -s - 1]])[0])]);
+    } else if (kind === 'dish') {
+      const c: Pt = [0, -s * 1.15], turn = -0.62, ring = (k: number) => Array.from({ length: 20 }, (_, i): Pt => { const a = (i / 20) * Math.PI * 2, u = Math.cos(a) * s * k * 0.62, v = Math.sin(a) * s * k; return [c[0] + u * Math.cos(turn) - v * Math.sin(turn), c[1] + u * Math.sin(turn) + v * Math.cos(turn)]; }), tip: Pt = [c[0] + s * 0.72, c[1] - s * 0.52];
+      parts.push(['steel', `M${line(rel([[-s * 0.32, 0], c, [s * 0.32, 0]]))}`], ['bowl', poly(rel(ring(1)))], ['inner', poly(rel(ring(0.72)))], ['steel', `M${line(rel([c, tip]))}`], ['pad', dot(rel([tip])[0])]);
+    } else if (kind === 'dome') {
+      const ball = (a: number, b: number): Pt => [Math.cos(b) * Math.cos(a) * s, Math.cos(b) * Math.sin(a) * s * TILT - Math.sin(b) * s * 0.92], arc = (n: number, f: (t: number) => Pt) => `M${line(rel(Array.from({ length: n + 1 }, (_, i) => f(i / n))))}`;
+      const skin = [...Array.from({ length: 13 }, (_, i): Pt => [Math.cos((i / 12) * Math.PI) * s, Math.sin((i / 12) * Math.PI) * s * TILT]), ...Array.from({ length: 11 }, (_, i): Pt => [-Math.cos(((i + 1) / 12) * Math.PI) * s, -Math.sin(((i + 1) / 12) * Math.PI) * s * 0.98])];
+      parts.push(['dim', poly(oval(s * 1.14))], ['bubble', poly(rel(skin))], ['ribs', [0.12, 0.31, 0.5, 0.69, 0.88].map((k) => arc(7, (t) => ball(k * Math.PI, (t * Math.PI) / 2))).join('') + [0.3, 0.72].map((b) => arc(12, (t) => ball(t * Math.PI, b))).join('')]);
+    } else if (kind === 'solar') {
+      for (let i = 0; i < s; i++) { const v = (i - (s - 1) / 2) * 25, low = [along(x, y, -32, v + 8), along(x, y, 32, v + 8)], high = [along(x, y, 32, v - 8), along(x, y, -32, v - 8)]; const [face, grid] = cells([...low.map((p) => at(p, z + 1)), ...high.map((p) => at(p, z + 11))], 6, 2); parts.push(['dim', poly([along(x, y, -30, v + 6), along(x, y, 36, v + 6), along(x, y, 36, v - 9), along(x, y, -30, v - 9)].map((p) => at(p, z)))], ['panel', face], ['cells', grid]); }
+    } else parts.push(['mark', poly(oval(s)) + `M${line(rel([[-s * 0.34, 0], [s * 0.34, 0]]))}M${line(rel([[0, -s * 0.34 * TILT], [0, s * 0.34 * TILT]]))}`]);
+    // Neighbours in the same colour become one shape.
+    return { y: y + (up ? 0.5 : 0), parts: parts.reduce<[string, string][]>((l, [c, d]) => (l.at(-1)?.[0] === c ? [...l.slice(0, -1), [c, l.at(-1)![1] + d]] : [...l, [c, d]]), []) };
+  });
+  const blocks: { y: number; roof: string; left: string; right: string; tiled?: true; glass?: string; lit?: string; panel?: string; cells?: string }[] = [];
+  for (const it of [...I.blocks].sort((a, b) => a[1] - b[1])) {
+    const [x, y, w, d, h, from = 0, slope] = it;
     const z = on(x, y).z + from, corners = (k: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): Pt => [x + ((u * w * ca - v * d * sa) * k) / 2, y + ((u * w * sa + v * d * ca) * k) / 2]), c = corners(1).map((p) => at(p, z)), roof = corners(slope ?? 1).map((p) => at(p, z + h));
     const quad = (a: number, b: number) => [roof[a], roof[b], c[b], c[a]], wall = (a: number, b: number) => `M${line(quad(a, b))}Z`;
     // The far sides of a gentle roof can be seen over its top.
     const far = slope === undefined ? '' : [[0, 1], [I.turn > 0 ? 3 : 1, I.turn > 0 ? 0 : 2]].filter(([a, b]) => area(quad(a, b)) < 0).map(([a, b]) => wall(a, b)).join('');
     // Blocks are painted back to front, so each one is written as one group: roof, lit wall, dark wall.
-    const block = { roof: far + `M${line(roof)}Z`, left: I.turn > 0 ? wall(3, 2) : wall(0, 3), right: I.turn > 0 ? wall(2, 1) : wall(3, 2) };
-    blocks.push(slope === undefined ? block : { ...block, tiled: true });
+    const block = { y, roof: far + `M${line(roof)}Z`, left: I.turn > 0 ? wall(3, 2) : wall(0, 3), right: I.turn > 0 ? wall(2, 1) : wall(3, 2) };
+    if (slope !== undefined || from) { blocks.push(slope === undefined ? block : { ...block, tiled: true }); continue; }
+    const [near, side] = I.turn > 0 ? [[3, 2], [2, 1]] : [[0, 3], [3, 2]], [a, b] = [near, side].map(([p, q], i) => glaze(c[p], c[q], h, x + y * 1.7 + i * 11)), glass = a[0] + b[0], lit = a[1] + b[1];
+    const [panel, grid] = I.solar?.includes(I.blocks.indexOf(it)) ? cells(corners(0.76).map((p) => at(p, z + h)), Math.max(2, Math.round(w / 11)), Math.max(2, Math.round(d / 11))) : [];
+    blocks.push({ ...block, ...(glass && { glass }), ...(lit && { lit }), ...(panel && { panel, cells: grid }) });
   }
 
   const scaled = (k: number) => coast.map((r) => r.map(([x, y]) => [x * k, y * k] as Pt));
@@ -141,7 +181,7 @@ const build = (I: Island) => {
   return {
     box: [Math.min(...xs), top, Math.max(...xs), Math.max(...ys) + 136].map(Math.round), levels: levels.map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== ''))),
     plates: [{ ...plate(0.955, -84), wires, pads }, plate(0.86, -136)],
-    blocks, ties: [left, right].map((p) => `M${line([at(p, -30), marks([0.955, -84], p), marks([0.86, -136], p)])}`).join(''),
+    blocks: [...blocks, ...things].sort((a, b) => a.y - b.y).map(({ y, ...b }) => b), ties: [left, right].map((p) => `M${line([at(p, -30), marks([0.955, -84], p), marks([0.86, -136], p)])}`).join(''),
     place: at([I.place.x, I.place.y], on(I.place.x, I.place.y).z), carving: I.carving && at([I.carving.x, I.carving.y], on(I.carving.x, I.carving.y).z),
   };
 };

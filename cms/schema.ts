@@ -111,6 +111,8 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
 
 /** Uploading one adds the CV button. There is nothing else to switch on. */
 export const CV: Field[] = [f('cv', 'CV / Resume', 'document')];
+/** The theme a visitor gets before choosing one with the button in the header. */
+export const LOOK: Field[] = [f('theme', 'Theme for new visitors', 'select', { half: true, options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'Same as their phone or computer']], help: 'Visitors can still switch with the button at the top of the website.' })];
 export const CONTACT: Field[] = [
   f('email', 'Public email address', 'email', { help: 'Anyone can see this once published. Leave it empty to show no email.' }),
   f('invitation', 'Invitation', 'text', { max: 300, help: 'The sentence above your contact details.' }),
@@ -146,7 +148,7 @@ export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visibl
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */
   edition: number;
-  profile: Profile; education: Education[]; services: Service[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; writeups: Writeup[]; cv: Maybe;
+  profile: Profile; education: Education[]; services: Service[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; writeups: Writeup[]; cv: Maybe; look: { theme: 'light' | 'dark' | 'system' };
   contact: { email: Maybe; invitation: Maybe; topics: string[]; links: { id: string; label: string; url: Maybe }[] };
   map: { welcome: { greeting: Maybe; summary: Maybe; availability: Maybe; invite: Maybe }; checkpoints: Checkpoint[] };
   footer: { handle: Maybe; since: Maybe<number>; tagline: Maybe; rights: Maybe; notice: Maybe };

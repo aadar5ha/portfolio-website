@@ -266,5 +266,8 @@
     "tagline": "If you're reading this, have a good dayy : )",
     "rights": "All rights reserved.",
     "notice": null
+  },
+  "look": {
+    "theme": "light"
   }
 }

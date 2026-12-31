@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { changes, clean, filesIn, problems, publicContent, type Change } from '../cms/content';
-import { CHECKPOINT, COLLECTIONS, CONTACT, CV, FOOTER, ISLAND_NAMES, LINK, PROFILE, SECTION_NAMES, SKILL_STATUS, WELCOME, type Collection, type CollectionKey, type Content, type SectionId, type Skill } from '../cms/schema';
+import { CHECKPOINT, COLLECTIONS, CONTACT, CV, FOOTER, ISLAND_NAMES, LINK, LOOK, PROFILE, SECTION_NAMES, SKILL_STATUS, WELCOME, type Collection, type CollectionKey, type Content, type SectionId, type Skill } from '../cms/schema';
 import { api, ApiError, fileUrl, isImage, size, when, type Deployment } from './api';
 import { useStore } from './store';
 import { Arrows, Confirm, Form, moved, Switch } from './ui';
@@ -118,7 +118,7 @@ export function PreviewPage() {
 }
 
 /* ---------------------------------------------------------------- publish */
-const PAGE = (p: string) => ({ profile: 'Profile', contact: 'Contact', map: 'Map', settings: 'Footer', cv: 'CV / Resume' })[p] ?? COLLECTIONS[p as CollectionKey]?.label ?? p;
+const PAGE = (p: string) => ({ profile: 'Profile', contact: 'Contact', map: 'Map', settings: 'Settings', cv: 'CV / Resume' })[p] ?? COLLECTIONS[p as CollectionKey]?.label ?? p;
 const Changes = ({ list: l }: { list: Change[] }) => <ul className="changes">{l.map((c, i) => <li key={i}><span className={`mark ${c.kind}`}>{c.kind}</span><a href={`#/${c.page}`}>{PAGE(c.page)}</a><span>{c.what}</span></li>)}</ul>;
 export function PublishPage() {
   const s = useStore(), { state, dirty, pending, busy, content } = s, [ask, setAsk] = useState<'publish' | 'replace' | 'revert' | 'github' | null>(null), [step, setStep] = useState(''), [conflict, setConflict] = useState('');
@@ -166,6 +166,7 @@ export function SettingsPage() {
     s.replaceAll(clean(JSON.parse(text))); tell({ kind: 'good', text: 'Backup loaded. Look it over, then save the draft.' });
   } catch (e) { tell({ kind: 'bad', text: e instanceof SyntaxError ? 'This file could not be read.' : (e as Error).message }); } setBusy(''); };
   return <><Head title="Settings" />
+    <section><h2>Light or dark</h2><Form fields={LOOK} value={content.look} onChange={(k, v) => edit((c) => { Object.assign(c.look, { [k]: v }); })} /></section>
     <section><h2>Footer</h2><Form fields={FOOTER} value={content.footer} onChange={(k, v) => edit((c) => { Object.assign(c.footer, { [k]: v }); })} /></section>
     <section><h2>Backup</h2><p>One file with your saved draft, hidden entries and every uploaded file. Make one now and then.</p><div className="actions"><button type="button" className="plain" disabled={!!busy} onClick={() => void backup()}>Download a backup</button><label className="upload plain"><input type="file" accept="application/json,.json" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; setAsk(() => () => void restore(f)); }} />Restore a backup…</label></div>{busy && <p role="status" className="soft">{busy}</p>}</section>
     <section><h2>Earlier saves</h2><p>The last 30 drafts. Opening one replaces what is on screen; nothing is saved until you choose Save draft.</p>{saves.length ? <ul className="rows short">{saves.map((v) => <li key={v.id}><span>{when(v.at)} <span className="soft">{v.note}</span></span><button type="button" className="plain" onClick={() => setAsk(() => () => { api<Content>('GET', `saves/${v.id}`).then((c) => { s.replaceAll(clean(c)); tell({ kind: 'good', text: 'Loaded. Save the draft to keep it.' }); }).catch((e: Error) => tell({ kind: 'bad', text: e.message })); })}>Open</button></li>)}</ul> : <p className="soft">No saves yet.</p>}</section>

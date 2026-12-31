@@ -28,7 +28,7 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 - **Skills:** change the group beside a skill to move it from learning to current.
 - **Contact & Social Links:** only what you enter is published. Email addresses on websites get spam; a separate address is a good idea.
 - **Map Navigation:** the names on the islands, their order, which ones show, and the welcome text. **Open to** tells visitors whether you want freelance work, internships or a junior role; it shows once you fill it in.
-- **Settings:** footer, backup, earlier drafts, uploaded files.
+- **Settings:** light or dark for new visitors, footer, backup, earlier drafts, uploaded files.
 
 **Hide or delete?** Hidden entries stay in the dashboard and never reach GitHub. Deleted ones are gone from the draft.
 

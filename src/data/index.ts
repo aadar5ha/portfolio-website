@@ -6,7 +6,7 @@ import type { Content, SectionId } from '../../cms/schema';
 const draft = (globalThis as { portfolioDraft?: Content }).portfolioDraft;
 const content = draft ?? (saved as unknown as Content);
 
-export const { profile, education, services, skills, achievements, writeups, contact, footer, career } = content;
+export const { profile, education, services, skills, achievements, writeups, contact, footer, career, look } = content;
 export const projects = [...content.projects].sort((a, b) => Number(b.featured) - Number(a.featured));
 export const { welcome, checkpoints } = content.map;
 /** The CV button and the link in About me. They appear once a CV is uploaded in the dashboard. Visitors save it under your name. */

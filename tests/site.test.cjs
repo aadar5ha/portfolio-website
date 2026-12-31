@@ -11,7 +11,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   for (let i = 0; server && i < 50; i++) { try { await fetch(SITE); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch(), c = await (await fetch(new URL('content.json', SITE)).catch(() => null))?.json().catch(() => null) ?? require('../content/site.json');
-  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.cv;
+  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.cv, first = c.look?.theme === 'dark' ? 'dark' : 'light', other = first === 'light' ? 'dark' : 'light', CANVAS = { light: 'rgb(230, 234, 229)', dark: 'rgb(11, 19, 23)' };
   const open = async (w, h, options = {}) => {
     const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, ...options }), page = await context.newPage(), errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(`failed ${r.url()}`)); page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
@@ -21,7 +21,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
 
   const check = async ([size, w, h]) => {
     const { page, errors, context } = await open(w, h), t = (n) => `${size}: ${n}`;
-    ok(t('light theme first'), await page.evaluate(() => document.documentElement.dataset.theme === 'light' && getComputedStyle(document.documentElement).colorScheme === 'light'));
+    ok(t(`${first} theme first`), await page.evaluate((first) => document.documentElement.dataset.theme === first && getComputedStyle(document.documentElement).colorScheme === first, first));
     ok(t('each island has its glow, behind it and out of the way'), await page.evaluate(() => { const g = [...document.querySelectorAll('.glow')], l = [...document.querySelectorAll('.land')]; return g.length === l.length && getComputedStyle(g[0]).pointerEvents === 'none' && /contours/.test(getComputedStyle(document.querySelector('.world')).backgroundImage) && g.every((e, i) => { const a = e.getBoundingClientRect(), b = l[i].getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < b.width * 0.1; }); }));
     ok(t('all eight islands are there'), await page.locator('.stop .island').count() === 8 && stops.length === 8);
     const view = await page.evaluate(() => { const v = document.querySelector('.viewport'), l = document.querySelector('.land').getBoundingClientRect(); return { side: v.scrollWidth - v.clientWidth, page: document.documentElement.scrollWidth - innerWidth, land: l.width / innerWidth }; });
@@ -115,12 +115,21 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await page.mouse.move(900, 600); await page.mouse.down(); await page.mouse.move(900, 300, { steps: 5 }); await page.mouse.up(); ok('dragging moves the map and opens nothing', await scroll() > 200 && await page.locator('.dossier').count() === 0);
   await page.setViewportSize({ width: 1000, height: 768 }); await page.locator('button[aria-label="Menu"]').click(); ok('the menu lists every section', await page.locator('.index-panel button').count() === stops.length);
   await page.keyboard.press('Escape'); ok('Escape closes the menu', await page.locator('.index-panel').isHidden()); await page.setViewportSize({ width: 1366, height: 768 });
-  await page.locator('button[aria-label="Switch to dark theme"]').click(); ok('dark theme', await page.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(11, 19, 23)'));
-  await page.reload(); await page.waitForSelector('.label'); ok('the choice is remembered', await page.evaluate(() => document.documentElement.dataset.theme) === 'dark'); ok('no errors on the long visit', !errors.length, errors.join(' | ')); await context.close();
+  await page.locator(`button[aria-label="Switch to ${other} theme"]`).click(); ok('the other theme', await page.evaluate(([other, canvas]) => document.documentElement.dataset.theme === other && getComputedStyle(document.body).backgroundColor === canvas, [other, CANVAS[other]]));
+  await page.reload(); await page.waitForSelector('.label'); ok('the choice is remembered', await page.evaluate(() => document.documentElement.dataset.theme) === other); ok('no errors on the long visit', !errors.length, errors.join(' | ')); await context.close();
 
+  /* the default theme is a setting; a visitor's own choice wins until the default changes */
+  for (const [look, device, kept, want] of [['light', 'dark', null, 'light'], ['dark', 'light', null, 'dark'], ['system', 'dark', null, 'dark'], ['system', 'light', null, 'light'], ['dark', 'light', 'light@dark', 'light'], ['dark', 'light', 'light', 'dark'], ['dark', 'light', 'light@light', 'dark'], ['light', 'light', 'dark', 'dark'], ['light', 'light', 'nonsense', 'light']]) {
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, colorScheme: device }), page = await context.newPage(); await page.addInitScript(([draft, kept]) => { globalThis.portfolioDraft = draft; if (kept) localStorage.setItem('theme', kept); }, [{ ...c, map: { ...c.map, checkpoints: stops }, look: { theme: look } }, kept]);
+    await page.goto(SITE); await page.waitForSelector('.label'); const got = await page.evaluate(() => document.documentElement.dataset.theme); ok(`default ${look} on a ${device} device, remembered ${kept}: ${want}`, got === want, got); await context.close();
+  }
+  {
+    const { page, context } = await open(1366, 768); ok('every island has a modern part, and buildings have windows', await page.evaluate(() => { const l = [...document.querySelectorAll('.stop .island')]; return l.every((e) => e.querySelector('.thing')) && l.filter((e) => e.querySelector('.glass') && e.querySelector('.lit')).length >= 6; }));
+    if (first === 'dark') await page.locator('button[aria-label="Switch to light theme"]').click(); const lamp = () => page.evaluate(() => getComputedStyle(document.querySelector('.lit')).fill), day = await lamp(); await page.locator('button[aria-label="Switch to dark theme"]').click(); ok('windows light up at night', day === 'rgb(134, 183, 189)' && await lamp() === 'rgb(240, 201, 135)', await lamp()); await context.close();
+  }
   /* contrast of the words that matter, in both themes */
   for (const theme of ['light', 'dark']) {
-    const v = await open(1366, 768); if (theme === 'dark') await v.page.locator('button[aria-label="Switch to dark theme"]').click();
+    const v = await open(1366, 768); if (theme !== first) await v.page.locator(`button[aria-label="Switch to ${theme} theme"]`).click();
     const ratios = await v.page.evaluate(() => { const css = getComputedStyle(document.documentElement), lum = (n) => { const x = css.getPropertyValue(n).trim().slice(1), f = x.length === 3 ? [...x].map((d) => d + d).join('') : x; const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       return [['--ink', '--canvas'], ['--soft', '--canvas'], ['--soft', '--sunken'], ['--accent', '--canvas'], ['--accent', '--sunken'], ['--on-solid', '--solid'], ['--on-solid', '--solid-hot']].map(([a, b]) => { const [p, q] = [lum(a), lum(b)].sort((x, y) => y - x); return [`${a} on ${b}`, (p + 0.05) / (q + 0.05)]; }); });
     ratios.forEach(([n, r]) => ok(`${theme}: ${n}`, r >= 4.5, r.toFixed(2))); await v.context.close();

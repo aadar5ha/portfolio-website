@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { fingerprint } from './cms/content.ts';
 import type { Content } from './cms/schema.ts';
 
-const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8')) as Content, { profile } = content;
+const content = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8')) as Content, { profile } = content, dark = content.look?.theme === 'dark';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const page = (p: string) => new URL(p, import.meta.url).pathname;
 
@@ -13,8 +13,8 @@ const page = (p: string) => new URL(p, import.meta.url).pathname;
 export default defineConfig({
   base: './',
   plugins: [react(), {
-    name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews
-    transformIndexHtml: (html) => html.replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
+    name: 'content-in-html', // the name and short biography, for the browser tab, search engines and link previews, and the first theme, so that nothing flashes
+    transformIndexHtml: (html) => html.replace('%THEME%', dark ? 'dark' : 'light').replace('%CANVAS%', dark ? '#0b1317' : '#e6eae5').replaceAll('%NAME%', esc(profile.fullName)).replaceAll('%TITLE%', esc(profile.displayName)).replaceAll('%ABOUT%', esc(profile.shortBio ?? `The portfolio of ${profile.fullName}, explored as a map of floating islands.`)),
   }, {
     name: 'preload-fonts', // the browser fetches the three fonts of the first screen together with the styles, not after them
     transformIndexHtml: { order: 'post', handler: (_, { path, bundle }) => (path !== '/index.html' ? [] : Object.keys(bundle ?? {}).filter((f) => /\/(space-grotesk-latin|inter-latin|jetbrains-mono-latin)-(wght|400)-normal/.test(f))

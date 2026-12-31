@@ -48,6 +48,13 @@
 .biome-bloom .tree { stroke: #a8465c; } [data-theme=dark] .biome-bloom .tree { stroke: #c2657a; } .biome-bloom .tree.shade { stroke: var(--shade); } [data-theme=dark] .biome-bloom .tree.shade { stroke: #000; }
 .block { --face: color-mix(in oklab, var(--hi), #fff 40%); } [data-theme=dark] .block { --face: color-mix(in oklab, var(--hi), #fff 26%); } .roof { fill: var(--face); }
 .tiled, [data-theme=dark] .tiled { --face: #b4694f; } [data-theme=dark] .tiled { --face: #8f5341; }
+/* the modern parts: cool glass by day, lit windows at night */
+.island { --pane: #4b7c88; --lamp: #86b7bd; --solar: #28495f; --cell: #7fa3b3; --steel: #45565d; --white: #f6f8f3; --blade: #4d5f66; } [data-theme=dark] .island { --pane: #132830; --lamp: #f0c987; --solar: #17364a; --cell: #45748a; --steel: #8fa3a5; --white: #c3d0ce; --blade: #c3d0ce; }
+.glass { fill: var(--pane); } .lit { fill: var(--lamp); }
+.panel { fill: var(--solar); } .cells { stroke: var(--cell); stroke-width: .7; }
+.thing .dim { fill: var(--shade); stroke: var(--shade); stroke-width: 1.4; opacity: .15; } .post { fill: var(--blade); } .steel { stroke: var(--steel); stroke-width: 1.3; } .thing .pad { stroke-width: 5; }
+.bowl { fill: var(--white); stroke: var(--steel); stroke-width: .8; } .inner { fill: color-mix(in oklab, var(--white), var(--shade) 16%); } .mark { stroke: var(--signal); stroke-width: 1.6; }
+.bubble { fill: color-mix(in srgb, #a9d2d6 82%, transparent); } .ribs { stroke: #f6f8f3; stroke-width: 1; } [data-theme=dark] .bubble { fill: color-mix(in srgb, var(--lamp) 72%, transparent); } [data-theme=dark] .ribs { stroke: #4d3f28; }
 .island text { fill: var(--ink); } .place path, .place .ring { stroke: var(--ink); stroke-width: 1.1; } .place circle { fill: var(--ink); } .place .ring { fill: none; }
 .island .carving { fill: color-mix(in oklab, var(--lo), var(--shade) 62%); } [data-theme=dark] .island .carving { fill: color-mix(in oklab, var(--hi), #fff 10%); }
 

@@ -4,13 +4,13 @@ import { Flag } from './Flag';
 import { ISLANDS } from './geography';
 
 interface Level { z: number; top: string; sides: string[]; wires?: string; pads?: string; trees?: string; water?: string; lines?: string }
-interface Land { box: number[]; levels: Level[]; plates: { top: string; side: string; wires?: string; pads?: string }[]; blocks: { roof: string; left: string; right: string; tiled?: true }[]; ties: string; place: number[]; carving?: number[] }
+interface Land { box: number[]; levels: Level[]; plates: { top: string; side: string; wires?: string; pads?: string }[]; blocks: ({ roof: string; left: string; right: string; tiled?: true; glass?: string; lit?: string; panel?: string; cells?: string; parts?: undefined } | { parts: [name: string, d: string][] })[]; ties: string; place: number[]; carving?: number[] }
 const LANDS = terrain as unknown as Land[];
 /** The drawing's frame, in the island's own units. A flag needs more room above; nothing outside the frame is painted. */
 export const frameOf = (i: number, words = true) => { const [l, t, r, b] = LANDS[i].box, up = words && ISLANDS[i].flag ? 110 : 70; return { x: l - 24, y: t - up, w: r - l + 48, h: b - t + up + 100 }; };
 
 /** The whole island as one shape. Stroked behind the drawing, it shows as an outline around it. */
-const OUTLINES = LANDS.map((l) => [...l.plates.flatMap((p) => [p.top, p.side]), ...l.levels.flatMap((v) => [v.top, ...v.sides]), ...l.blocks.flatMap((b) => [b.roof, b.left, b.right])].join(''));
+const OUTLINES = LANDS.map((l) => [...l.plates.flatMap((p) => [p.top, p.side]), ...l.levels.flatMap((v) => [v.top, ...v.sides]), ...l.blocks.flatMap((b) => (b.parts ? [] : [b.roof, b.left, b.right]))].join(''));
 
 /** One island, back to front: shadow, ground layer, circuit layer, then the terrain slab by slab. */
 export const Island = memo(({ index, words = true }: { index: number; words?: boolean }) => {
@@ -33,7 +33,9 @@ export const Island = memo(({ index, words = true }: { index: number; words?: bo
           {l.wires && <><path className="wire" d={l.wires} /><path className="pad" d={l.pads} /></>}
           {l.trees && <><path className="tree shade" d={l.trees} /><path className="tree" d={l.trees} /></>}
         </g>))}
-      {blocks.map((b) => <g key={b.roof} className={b.tiled ? 'block tiled' : 'block'}><path className="s0" d={b.left} /><path className="s2" d={b.right} /><path className="roof" d={b.roof} /></g>)}
+      {blocks.map((b, i) => (b.parts ? <g key={i} className="thing">{b.parts.map(([name, d], j) => <path key={j} className={name} d={d} />)}</g>
+        : <g key={i} className={b.tiled ? 'block tiled' : 'block'}><path className="s0" d={b.left} /><path className="s2" d={b.right} /><path className="roof" d={b.roof} />
+          {b.glass && <path className="glass" d={b.glass} />}{b.lit && <path className="lit" d={b.lit} />}{b.panel && <><path className="panel" d={b.panel} /><path className="cells" d={b.cells} /></>}</g>))}
       {words && <>
         {carving && g.carving && <text className="carving" transform={`matrix(1 0 0 .62 ${carving[0]} ${carving[1]})`} textAnchor="middle">{g.carving.text}</text>}
         <g className="place" transform={`translate(${place[0]} ${place[1]})`}>{!g.flag && <path d="M0 0v-34" />}{!g.flag && <><circle r="2.6" /><circle className="ring" r="7" /></>}<text x={g.flag ? -11 : 9} y="-29" textAnchor={g.flag && 'end'}>{g.place.text}</text><text className="note" x={g.flag ? -11 : 9} y="-14" textAnchor={g.flag && 'end'}>{g.place.note}</text>{g.flag && <Flag />}</g>

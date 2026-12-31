@@ -225,5 +225,8 @@
       "gallery": [],
       "visible": true
     }
-  ]
+  ],
+  "look": {
+    "theme": "light"
+  }
 }
