@@ -67,17 +67,17 @@
     },
     {
       "id": "bd93fb49",
-      "title": "Network Attacks",
+      "title": "Network security testing",
       "icon": "network",
-      "description": "I'm able to use some powerful set of tools and methods like Airmon-ng, Evil Twin, Bruteforce, Wireshark and Mitm. These allow me to conduct a range of attacks and analysisses on networks, identify vunerabilities and potential entry points for unauthorized access.",
+      "description": "I test networks, with the owner's permission, using tools like Airmon-ng and Wireshark and methods like Evil Twin, brute force and MITM. I look for vulnerabilities and weak entry points so they can be fixed.",
       "includes": [],
       "visible": true
     },
     {
       "id": "72d405d1",
-      "title": "Website Attack",
+      "title": "Web security testing",
       "icon": "auto",
-      "description": "I'm able to use vulnerabilities to my advantage like SQL- and XSS injections, SSRF, No-Redirect, Wordpress vulnerabilities and Web Shells. These allow to gain unauthorized access to Databases, Admin panels and Server Backdoors.",
+      "description": "I test websites, with the owner's permission, for problems like SQL injection, XSS, SSRF and WordPress vulnerabilities, and explain how to fix them.",
       "includes": [],
       "visible": true
     }
@@ -117,7 +117,7 @@
       "category": "Linux & Systems",
       "status": "learning",
       "percent": 30,
-      "years": "1 years",
+      "years": "1 year",
       "description": null,
       "icon": null,
       "projects": [],
@@ -129,7 +129,7 @@
       "category": "Networking",
       "status": "current",
       "percent": 50,
-      "years": "1 months",
+      "years": "1 month",
       "description": null,
       "icon": null,
       "projects": [],
@@ -141,7 +141,7 @@
       "category": "Programming",
       "status": "learning",
       "percent": 20,
-      "years": "1 months",
+      "years": "1 month",
       "description": null,
       "icon": null,
       "projects": [],
@@ -153,7 +153,7 @@
       "category": "Programming",
       "status": "learning",
       "percent": 40,
-      "years": "1 months",
+      "years": "1 month",
       "description": null,
       "icon": null,
       "projects": [],
@@ -211,8 +211,8 @@
   "map": {
     "welcome": {
       "greeting": "Hi, I’m Aadarsha Neupane.",
-      "summary": "I'm passionate  about the system and architecture, how computer actually works and delivers all the services . I also like to break things so that I can fix them later.",
-      "availability": "Open for oppurtunities",
+      "summary": "I'm passionate about the system and architecture, how computer actually works and delivers all the services. I also like to break things so that I can fix them later.",
+      "availability": "Open to opportunities",
       "invite": null
     },
     "checkpoints": [
