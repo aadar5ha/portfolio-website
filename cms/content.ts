@@ -72,7 +72,7 @@ export function problems(c: Content): Problem[] {
     (c[k] as unknown as Obj[]).filter((e) => e.visible).forEach((e) => {
       const name = `${label}: ${e[title] || `untitled ${one}`}`, add = (message: string) => out.push({ where: name, page: k, id: e.id as string, message });
       check(defs, e, k, name, e.id as string);
-      if (k === 'writeups' && !e.body && !e.link) add('Write the text or add a link, or hide this write-up.');
+      if (k === 'writeups' && !e.body && !e.link) add('Write the text or add a link, or hide this entry.');
       if (k === 'education' && e.startYear && e.endYear && (e.endYear as number) < (e.startYear as number)) add('The end year is before the start year.');
       if (k === 'career' && e.start && e.end && (e.end as string) < (e.start as string)) add('The end date is before the start date.');
       if (k === 'projects' && e.start && e.end && (e.end as string) < (e.start as string)) add('The completion date is before the start date.');

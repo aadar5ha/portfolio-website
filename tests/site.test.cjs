@@ -99,10 +99,6 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await type('skills'); await page.waitForTimeout(600);
   const bars = await page.evaluate(() => [...document.querySelectorAll('.skills > li')].map((li) => { const m = li.querySelector('.meter'); return { name: li.querySelector('h3').textContent, says: li.querySelector('.skill-top b')?.textContent, share: m && m.firstElementChild.getBoundingClientRect().width / m.getBoundingClientRect().width, parts: m?.children.length }; }));
   ok('every skill bar is one piece and as long as its percentage', bars.length === c.skills.filter((s) => s.visible).length && bars.every((b) => { const { percent } = c.skills.find((x) => x.name === b.name); return percent ? b.says === `${percent}%` && b.parts === 1 && Math.abs(b.share - percent / 100) < 0.01 : !b.says && b.share === null; }), JSON.stringify(bars));
-  if (c.writeups.some((w) => w.visible && /^```/m.test(w.body ?? ''))) {
-    await type('writeups'); const box = page.locator('.writeups > li').first(); ok('a write-up starts folded', await box.locator('.written').isHidden()); await box.locator('summary').click();
-    ok('a write-up opens, with code kept as typed', await box.locator('.written').isVisible() && /\n\n  # a comment, \*\*not bold\*\*/.test(await box.locator('pre').textContent()) && await box.locator('ol li').count() === 2);
-  }
   await type('education'); ok('a word can open part of a section', await text() === stops[0].title);
   await type('exit'); await closed(page); ok('exit returns to the map', true);
   await page.locator('#checkpoint-2').click(); await page.keyboard.press('Escape'); await closed(page); ok('Escape closes', true);
@@ -155,6 +151,34 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     const { page, context } = await open(1366, 768); ok('every island has its own scenes joined by fibre, and buildings have windows', await page.evaluate(() => { const l = [...document.querySelectorAll('.stop .island')]; return l.every((e) => e.querySelector('.glint') && e.querySelectorAll('.thing').length >= 4) && l.filter((e) => e.querySelector('.glass') && e.querySelector('.lit')).length >= 6; }));
     if (first === 'dark') await page.locator('button[aria-label="Switch to light theme"]').click(); const lamp = () => page.evaluate(() => getComputedStyle(document.querySelector('.lit')).fill), day = await lamp(); await page.locator('button[aria-label="Switch to dark theme"]').click(); ok('windows light up at night', day === 'rgb(134, 183, 189)' && await lamp() === 'rgb(240, 201, 135)', await lamp()); await context.close();
   }
+  /* credentials and write-ups, with made-up entries in place of the real ones */
+  const pic = 'projects/personal-atlas.jpg', w = { platform: null, level: 'none', date: null, link: null, summary: null, body: null, tags: [], gallery: [], visible: true }, k = { issuer: null, date: null, credentialId: null, link: null, description: null, file: null, visible: true };
+  const made = { ...c, map: { ...c.map, checkpoints: c.map.checkpoints.map((s) => ({ ...s, visible: true })) }, writeups: [
+    { ...w, id: 'w1', title: 'First lab', level: 'Medium', body: '#Goal\n- one\n- two\n\n[screenshot 1]\n\n```\nls -la\n\n  # a comment, **not bold**\n```\n\n# Fix\n> a tip\n1. a\n2. b', gallery: [{ file: pic, alt: 'Placed' }, { file: 'favicon.png', alt: '' }] },
+    { ...w, id: 'w2', title: 'A blog', kind: 'Blog', body: 'Some words.' }, { ...w, id: 'w3', title: 'Elsewhere', kind: 'Notes', link: 'https://example.com/notes' }],
+    achievements: [{ ...k, id: 'a1', title: 'With a picture', kind: 'Award', result: '1st place', issuer: 'Someone', file: pic }, { ...k, id: 'a2', title: 'Only words', kind: 'Certificate', description: 'Took part.' }, { ...k, id: 'a3', title: 'A document', kind: 'Certificate', file: 'uploads/x.pdf', link: 'https://example.com/v' }] };
+  for (const [size, w, h] of [SIZES[0], SIZES[4]]) {
+    const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900 }), page = await context.newPage(), t = (n) => `${size}: ${n}`, errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript((d) => { globalThis.portfolioDraft = d; }, made); await page.goto(SITE); await page.waitForSelector('.label');
+    const fits = () => page.evaluate(() => { const box = document.querySelector('.content'); return box.scrollWidth <= box.clientWidth && ![...box.querySelectorAll('button, .links a')].some((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < 40); }); });
+    const cards = () => page.locator('.entries h3').allTextContents().then((l) => l.join()), at = (id) => page.locator(`#checkpoint-${made.map.checkpoints.findIndex((s) => s.id === id) + 1}`);
+    await at('writeups').click(); await page.waitForSelector('.entries'); ok(t('write-ups are cards'), await cards() === 'First lab,A blog,Elsewhere' && await fits(), await cards());
+    await page.getByRole('button', { name: /^Blogs/ }).click(); ok(t('the filter keeps one kind'), await cards() === 'A blog'); await page.getByRole('button', { name: /^All/ }).click();
+    const out = page.getByRole('link', { name: 'Elsewhere' }); ok(t('one that lives elsewhere leads there'), await out.getAttribute('href') === 'https://example.com/notes' && await out.getAttribute('rel') === 'noopener noreferrer');
+    await page.getByRole('button', { name: 'First lab' }).click(); await page.waitForSelector('.article');
+    const read = await page.evaluate(() => { const q = (s) => [...document.querySelectorAll(`.written ${s}`)]; return { title: document.querySelector('.dossier h2').textContent, focus: document.activeElement.id, top: document.querySelector('.content').scrollTop, heads: q('h4').map((e) => e.textContent).join(), lists: q('li').length, quote: q('blockquote').length, code: q('pre')[0].textContent, order: [...document.querySelector('.written').children].map((e) => e.tagName).join() }; });
+    ok(t('a write-up opens for reading'), read.title === 'First lab' && read.focus === 'dossier-title' && !read.top && await fits(), JSON.stringify(read));
+    ok(t('headings, lists, tips and code are shown as meant'), read.heads === 'Goal,Fix' && read.lists === 4 && read.quote === 1 && read.code === 'ls -la\n\n  # a comment, **not bold**', JSON.stringify(read));
+    ok(t('a screenshot stands where the text asks, the others at the end'), read.order === 'H4,UL,FIGURE,PRE,H4,BLOCKQUOTE,OL,FIGURE', read.order);
+    await page.getByRole('button', { name: 'See also: A blog' }).click(); ok(t('leads on to another'), await page.locator('.dossier h2').textContent() === 'A blog');
+    await page.getByRole('button', { name: 'Show all' }).click(); ok(t('back at the cards, where you were'), await cards() === 'First lab,A blog,Elsewhere' && await page.evaluate(() => document.activeElement.textContent) === 'First lab');
+    await page.keyboard.press('Escape'); await closed(page); await at('credentials').click(); await page.waitForSelector('.entries'); const go = await page.locator('.entries .go').allTextContents();
+    ok(t('a certificate is only promised where there is one'), go.map((g) => g.replace(/ →$/, '')).join() === 'View certificate,See details,View certificate' && await fits(), go.join());
+    await page.getByRole('button', { name: 'With a picture' }).click(); await page.waitForSelector('.article'); await page.waitForFunction(() => document.querySelector('.paper-proof img')?.naturalWidth); ok(t('the certificate opens large, with its facts'), (await page.locator('.paper-proof img').boundingBox()).width > Math.min(280, w * 0.6) && /Result1st place/.test(await page.locator('.proof .rows').textContent()) && await fits());
+    await page.getByRole('button', { name: 'Show all' }).click(); await page.getByRole('button', { name: 'A document' }).click(); ok(t('a document has a button, and can be verified'), await page.getByRole('link', { name: 'Open the certificate' }).count() === 1 && await page.getByRole('link', { name: 'Verify at example.com' }).count() === 1 && !await page.locator('.paper-proof').count());
+    ok(t('no errors there'), !errors.length, errors.join()); await context.close();
+  }
+
   /* contrast of the words that matter, in both themes */
   for (const theme of ['light', 'dark']) {
     const v = await open(1366, 768); if (theme !== first) await v.page.locator(`button[aria-label="Switch to ${theme} theme"]`).click();

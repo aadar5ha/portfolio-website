@@ -1,8 +1,9 @@
 import * as D from '../data';
 import { useState } from 'react';
 import type { IconName, SectionId } from '../../cms/schema';
-import { Markdown } from './Markdown';
+import { Markdown, placed, words } from './Markdown';
 import { Icon } from './Icon';
+import { Library } from './Library';
 
 /* One component per section, each laid out for what it holds. They only show what content/site.json provides; no personal details belong here.
    `head` is the section's title and opens the first pane. What matters most in a section sits in a `.key` panel. A field left empty is not shown. */
@@ -93,20 +94,34 @@ function Skills({ head, onOpen }: Props) {
     </li>; })}</ul></section>;
 }
 
+const cut = (text: Maybe) => { const t = text ? words(text) : ''; return t.length > 140 ? `${t.slice(0, 140).replace(/\s+\S*$/, '')}…` : t; };
+const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
+/** What was earned, with its proof: a picture is shown large, a document has a button. */
 function Credentials({ head, onOpen }: Props) {
-  const names = { Certificate: 'Certificates', Academic: 'Academic', Award: 'Awards' };
   if (!D.achievements.length) return <Empty head={head} onOpen={onOpen}>No credentials yet.</Empty>;
-  return <section className="pane">{head}{(['Certificate', 'Academic', 'Award'] as const).map((k) => { const l = D.achievements.filter((c) => c.kind === k); return l.length > 0 && (
-    <div className="group" key={k}><h4>{names[k]}</h4><ul className="cards">{l.map((c) => { const by = joined(c.issuer, month(c.date), c.credentialId && `ID ${c.credentialId}`); return <li className="card" key={c.id}><h3>{c.title}</h3>{by && <p className="soft">{by}</p>}{c.description && <Markdown text={c.description} />}
-      {(c.link || c.file) && <p className="links">{c.link && <Out href={c.link}>Verify<span className="sr"> {c.title}</span></Out>}{c.file && <Out href={c.file}>View certificate<span className="sr">: {c.title}</span></Out>}</p>}</li>; })}</ul></div>); })}</section>;
+  return <Library head={head} plural={{ Certificate: 'Certificates', Academic: 'Academic', Award: 'Awards' }} items={D.achievements.map((c) => {
+    const image = c.file && !/\.(pdf|docx)$/i.test(c.file) ? c.file : null, facts = ([['Result', c.result], ['Issued by', c.issuer], ['Date', month(c.date)], ['Credential ID', c.credentialId]] as [string, Maybe | undefined][]).filter(([, v]) => v);
+    return { id: c.id, kind: c.kind, title: c.title, cover: image, drawing: ({ Certificate: 'certificate', Academic: 'cap', Award: 'medal' } as const)[c.kind], tags: c.tags ?? [], says: cut(c.description), go: c.file ? 'View certificate' : 'See details',
+      facts: (c.result || c.issuer || c.date) && <p className="soft facts">{c.result && <span className="result">{c.result}</span>}{c.issuer && <span>{c.issuer}</span>}{c.date && <span>{month(c.date)}</span>}</p>,
+      page: <div className="proof">{image && <a className="paper-proof" href={image} target="_blank" rel="noopener"><img src={image} alt={`${c.kind}: ${c.title}`} decoding="async" /></a>}
+        <div>{facts.length > 0 && <dl className="key rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}</dl>}{c.description && <div className="written"><Markdown text={c.description} /></div>}</div></div>,
+      links: (c.link || c.file) && <>{c.link && <Out href={c.link}>Verify at {host(c.link)}</Out>}{c.file && <Out href={c.file}>{image ? 'Open full size' : 'Open the certificate'}</Out>}</> };
+  })} />;
 }
 
+const LEVELS = ['Easy', 'Medium', 'Hard'];
+const minutes = (text: string) => `${Math.max(1, Math.round(text.split(/\s+/).length / 200))} min read`;
+/** Write-ups, blogs, guides and notes. One with only a link leads there; the others open here. */
 function Writeups({ head, onOpen }: Props) {
-  if (!D.writeups.length) return <Empty head={head} onOpen={onOpen}>No write-ups yet.</Empty>;
-  return <section className="pane">{head}<ul className="writeups">{D.writeups.map((w) => { const meta = joined(w.platform, w.level === 'none' ? null : w.level, month(w.date)); return (
-    <li key={w.id}><h3>{w.title}</h3>{meta && <p className="soft">{meta}</p>}{w.summary && <p>{w.summary}</p>}{w.tags.length > 0 && <Tags of={w.tags} />}
-      {(w.body || w.gallery.length > 0) && <details><summary className="link">Read the write-up<span className="sr">: {w.title}</span></summary><div className="written">{w.body && <Markdown text={w.body} />}<Gallery of={w.gallery} name={w.title} /></div></details>}
-      {w.link && <p className="links"><Out href={w.link}>Read it at {new URL(w.link).hostname.replace(/^www\./, '')}<span className="sr">: {w.title}</span></Out></p>}</li>); })}</ul></section>;
+  if (!D.writeups.length) return <Empty head={head} onOpen={onOpen}>Nothing written yet.</Empty>;
+  return <Library head={head} plural={{ 'Write-up': 'Write-ups', Blog: 'Blogs', Guide: 'Guides', Notes: 'Notes' }} items={D.writeups.map((w) => {
+    const kind = w.kind ?? 'Write-up', away = !w.body && !w.gallery.length ? w.link : null, used = placed(w.body ?? '');
+    const picture = (n: number) => { const g = w.gallery[n - 1]; return g && <figure key={g.file}><a href={g.file} target="_blank" rel="noopener"><img src={g.file} alt={g.alt || `${w.title}, screenshot ${n}`} loading="lazy" decoding="async" /></a>{g.alt && <figcaption className="soft">{g.alt}</figcaption>}</figure>; };
+    return { id: w.id, kind, title: w.title, cover: w.gallery[0]?.file, drawing: ({ 'Write-up': 'flag', Blog: 'pencil', Guide: 'terminal', Notes: 'book' } as const)[kind], tags: w.tags, says: w.summary ?? cut(w.body), away, go: away ? `Read it at ${host(away)}` : 'Read',
+      facts: <p className="soft facts">{w.platform && <span>{w.platform}</span>}{w.level !== 'none' && <span className="level">{LEVELS.map((l, i) => <i key={l} data-on={i <= LEVELS.indexOf(w.level) || undefined} />)}{w.level}</span>}{w.date && <span>{month(w.date)}</span>}{w.body && <span>{minutes(w.body)}</span>}</p>,
+      page: <div className="written">{w.summary && <p className="lead">{w.summary}</p>}{w.body && <Markdown text={w.body} picture={picture} />}{w.gallery.map((_, i) => !used.includes(i + 1) && picture(i + 1))}</div>,
+      links: w.link && <Out href={w.link}>Also at {host(w.link)}</Out> };
+  })} />;
 }
 
 /** For visitors whose browser has no email program behind `mailto:`. */

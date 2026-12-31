@@ -36,7 +36,7 @@ export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Active
 const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
 
 /** The first one lets the website pick by the words in the title. The drawings are in src/components/Icon.tsx. */
-const ICONS = [['auto', 'Chosen for you'], ['bug', 'Bug'], ['lock', 'Lock'], ['flag', 'Flag'], ['shield', 'Shield'], ['terminal', 'Terminal'], ['code', 'Code'], ['network', 'Network'], ['search', 'Magnifying glass'], ['tools', 'Wrench'], ['book', 'Book'], ['briefcase', 'Briefcase']] as const;
+const ICONS = [['auto', 'Chosen for you'], ['bug', 'Bug'], ['lock', 'Lock'], ['flag', 'Flag'], ['shield', 'Shield'], ['terminal', 'Terminal'], ['code', 'Code'], ['network', 'Network'], ['search', 'Magnifying glass'], ['tools', 'Wrench'], ['book', 'Book'], ['pencil', 'Pencil'], ['medal', 'Medal'], ['certificate', 'Certificate'], ['cap', 'Graduation cap'], ['briefcase', 'Briefcase']] as const;
 export type IconName = (typeof ICONS)[number][0];
 const icon = f('icon', 'Drawing', 'select', { half: true, options: ICONS });
 
@@ -93,20 +93,21 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
   achievements: { key: 'achievements', label: 'Credentials', one: 'credential', title: 'title', intro: 'Certificates, academic results and awards you hold.', blank: { kind: 'Certificate' }, fields: [
     f('title', 'Title', 'text', { required: true, max: 160 }),
     f('kind', 'Type', 'select', { half: true, options: [['Certificate', 'Certificate'], ['Academic', 'Academic'], ['Award', 'Award']] }),
-    f('issuer', 'Issuing organization', 'text', { max: 120, half: true }),
+    f('issuer', 'Issuing organization', 'text', { max: 120, half: true }), f('result', 'Result', 'text', { max: 60, half: true, placeholder: '1st place, Merit, 92%' }),
     f('date', 'Issue date', 'month', { half: true }), f('credentialId', 'Credential ID', 'text', { max: 120, half: true }),
     f('link', 'Verification URL', 'url', { placeholder: 'https://…' }),
-    f('description', 'Description', 'long', { max: 1500 }),
-    f('file', 'Certificate file or image', 'file'), visible,
+    f('description', 'Description', 'long', { max: 1500, help: 'What it was, what you did, and what you learned.' }), f('tags', 'Skills it shows', 'tags'),
+    f('file', 'Certificate file or image', 'file', { help: 'A picture (PNG, JPG) is shown large on the website. A PDF gets a button. Cover your address and ID numbers first.' }), visible,
   ] },
-  writeups: { key: 'writeups', label: 'Write-ups', one: 'write-up', title: 'title', intro: 'How you solved a lab or a CTF challenge, in the order visitors see them. Write only about systems you were allowed to test, and check the rules of the lab first: some ask you to wait before sharing a solution.', blank: { level: 'none' }, fields: [
+  writeups: { key: 'writeups', label: 'Write-ups', one: 'write-up', title: 'title', intro: 'Write-ups, blog posts, guides and notes, in the order visitors see them. Once there are two types, visitors can filter by them. Write only about systems you were allowed to test, and check the rules of a lab first: some ask you to wait before sharing a solution.', blank: { level: 'none' }, fields: [
+    f('kind', 'Type', 'select', { half: true, options: [['Write-up', 'Write-up: how you solved a lab or CTF'], ['Blog', 'Blog: a story or an opinion'], ['Guide', 'Guide: how to do something'], ['Notes', 'Notes: things worth remembering']] }),
     f('title', 'Title', 'text', { required: true, max: 160, placeholder: 'SQL injection in a login form' }),
-    f('platform', 'Lab or event', 'text', { max: 80, half: true, placeholder: 'PortSwigger, TryHackMe, picoCTF' }),
+    f('platform', 'Lab, event or subject', 'text', { max: 80, half: true, placeholder: 'PortSwigger, TryHackMe, Kali Linux' }),
     f('level', 'Difficulty', 'select', { half: true, options: [['none', 'Not shown'], ['Easy', 'Easy'], ['Medium', 'Medium'], ['Hard', 'Hard']] }),
-    f('date', 'Date', 'month', { half: true }), f('link', 'Or a link', 'url', { half: true, placeholder: 'https://…', help: 'For a write-up published somewhere else.' }),
-    f('summary', 'In one or two sentences', 'text', { max: 300 }),
-    f('body', 'The write-up', 'long', { max: 20000, help: 'A good order: the goal, what you tried, what worked, how to fix it. Start a line with # for a heading. Put commands between two lines of ``` to show them as code.' }),
-    f('tags', 'Tools and topics', 'tags'), f('gallery', 'Screenshots', 'gallery', { help: 'Hide passwords, keys and names of other people first.' }), visible,
+    f('date', 'Date', 'month', { half: true }), f('link', 'Or a link', 'url', { half: true, placeholder: 'https://…', help: 'For something published somewhere else.' }),
+    f('summary', 'In one or two sentences', 'text', { max: 300, help: 'Shown on the card. Left empty, the card shows how the text begins.' }),
+    f('body', 'The text', 'long', { max: 20000, help: 'For a write-up, a good order is: the goal, what you tried, what worked, how to fix it. Start a line with # for a heading or > for a tip. Put commands between two lines of ``` to show them as code. A line that says [screenshot 1] puts your first screenshot there.' }),
+    f('tags', 'Tools and topics', 'tags'), f('gallery', 'Screenshots', 'gallery', { help: 'The first one is also the picture on the card. Hide passwords, keys and names of other people first.' }), visible,
   ] },
 };
 
@@ -145,8 +146,8 @@ interface Service extends Entry { title: string; icon?: IconName; description: M
 interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
 export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; percent?: Maybe<number>; years?: Maybe; description: Maybe; icon: Maybe; projects: string[] }
 interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
-interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
-interface Writeup extends Entry { title: string; platform: Maybe; level: 'none' | 'Easy' | 'Medium' | 'Hard'; date: Maybe; link: Maybe; summary: Maybe; body: Maybe; tags: string[]; gallery: { file: string; alt: string }[] }
+interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; result?: Maybe; tags?: string[]; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
+interface Writeup extends Entry { title: string; kind?: 'Write-up' | 'Blog' | 'Guide' | 'Notes'; platform: Maybe; level: 'none' | 'Easy' | 'Medium' | 'Hard'; date: Maybe; link: Maybe; summary: Maybe; body: Maybe; tags: string[]; gallery: { file: string; alt: string }[] }
 interface Checkpoint { id: SectionId; title: string; role: Maybe; intro: Maybe; visible: boolean }
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */

@@ -6,7 +6,7 @@ import { Prompt } from './Prompt';
 /** Words that open a section, besides its own name on the map. Add more freely. */
 const WORDS: Record<SectionId, string[]> = {
   about: ['about', 'profile', 'education', 'cv', 'resume'], projects: ['projects'], services: ['services', 'offers'], skills: ['skills'], experience: ['experience', 'experiences', 'career', 'work'],
-  credentials: ['credentials', 'achievements', 'certificates', 'certifications'], writeups: ['writeups', 'writeup', 'write-ups', 'write-up', 'ctf', 'notes'], contact: ['contact', 'email', 'hire'],
+  credentials: ['credentials', 'achievements', 'certificates', 'certifications'], writeups: ['writeups', 'writeup', 'write-ups', 'write-up', 'ctf', 'notes', 'blog', 'blogs', 'guides'], contact: ['contact', 'email', 'hire'],
 };
 export const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 const FILE = /\.(txt|pdf|docx)$/i;
