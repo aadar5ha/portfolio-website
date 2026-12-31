@@ -183,5 +183,7 @@
     "tagline": "Developer working with Python and Django.",
     "rights": "All rights reserved.",
     "notice": "The design, map and artwork may not be copied or reused without permission."
-  }
+  },
+  "edition": 2,
+  "career": []
 }

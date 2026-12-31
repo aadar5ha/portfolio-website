@@ -2,28 +2,29 @@
 
 # aadar5ha
 
-**A portfolio you explore as a map of floating islands.**
+**A portfolio you explore as a map of six islands.**
 
 [**Visit the website →**](https://www.aadarsha-neupane.com.np)
 
-<img src="docs/images/map-night.jpg" alt="The map at night: floating islands joined by a lit rope bridge, under a moon and stars" width="100%">
+<img src="docs/images/map.jpg" alt="The map: a layered terrain model of an island with a circuit board beneath it, next to the welcome text" width="100%">
 
 </div>
 
-Six islands, one path. Each island opens a terminal window with one part of the story: about me, experience, skills and projects, credentials, documentation and contact.
+Each island opens a panel with one part of the story: about me, experience, skills and projects, credentials, documentation and contact.
 
-| Day | Terminal |
+| Dark theme | Panel |
 | --- | --- |
-| <img src="docs/images/map-day.jpg" alt="The same map by day, with a sun and bright islands"> | <img src="docs/images/terminal.jpg" alt="A terminal window showing skills and projects, with a command line at the bottom"> |
+| <img src="docs/images/map-dark.jpg" alt="The same map in the dark theme"> | <img src="docs/images/panel.jpg" alt="A panel showing projects on the left and skills on the right"> |
 
 ## Highlights
 
-- **The map is the navigation.** Scroll, drag, zoom or use the keyboard. Quick links are there for visitors in a hurry.
-- **A command line that works.** Type `ls`, `cat about-me.txt` or `help`. Every command has a plain-English note, so nobody needs to know Linux.
-- **Drawn in code.** Islands, rivers, forests and peaks are SVG, generated from a short description of each island.
-- **Night and day.** The sun and moon are the switch.
+- **The map is the navigation.** Scroll, drag, zoom or use the keyboard. Links and a menu are there for visitors in a hurry.
+- **Terrain on top, network underneath.** Every island is cut into contour layers from a short description, with a circuit layer below. All of it is SVG drawn by code.
+- **A command line that works.** Type `ls`, `cat about` or `help` in any panel. Nobody needs to know Linux: everything is also a button.
+- **Light on every device.** No endless animations, no map library, and a layout of its own for phones, where panels fill the screen.
+- **Light and dark.** Light first; the choice is remembered.
 - **A private dashboard.** Everything can be edited, previewed and published from the browser.
-- **For everyone.** Keyboard and screen-reader support, reduced motion, and a layout of its own for phones.
+- **For everyone.** Keyboard and screen-reader support, reduced motion and tested contrast.
 
 ## Built with
 
@@ -79,16 +80,20 @@ npm run dev
 | `npm run dev` | The website while you work on it |
 | `npm run build` | Checks the content and the code, then builds into `dist` |
 | `npm test` | Tests the server with sample content and a stand-in for GitHub |
-| `npm run test:browser` | Uses the dashboard in a real browser. First: `npm i --no-save playwright && npx playwright install chromium` |
+| `npm run test:site` | Opens every island at seven screen sizes in a real browser, after a build |
+| `npm run test:browser` | Uses the dashboard in a real browser |
+| `npm run terrain` | Cuts the islands again after a change in `src/map/geography.ts` |
+
+The two browser tests need this once: `npm i --no-save playwright && npx playwright install chromium`.
 
 ## Where things are
 
 | Folder | What is in it |
 | --- | --- |
 | `content/site.json` | Everything visitors read. The dashboard writes it. |
-| `src/map` | The islands, bridges and sky |
-| `src/components` | The terminal windows, command line, header and footer |
-| `src/styles` | Colours, type and the night theme |
+| `src/map` | The islands and the map |
+| `src/components` | The panels, command line, header and footer |
+| `src/styles` | Colours, type and both themes |
 | `admin` | The dashboard's screens |
 | `cms`, `functions` | Content rules, sign-in, drafts, files and publishing |
 | `tests` | Automatic checks |
@@ -97,7 +102,7 @@ npm run dev
 
 - [Using the dashboard](docs/GUIDE.md): editing, files, backups and fixing mistakes
 - [Setting it up](docs/SETUP.md): Cloudflare, GitHub keys and the domain
-- [Changing the design](docs/DESIGN.md): colours, islands and the terminal
+- [Changing the design](docs/DESIGN.md): colours, islands and panels
 
 ## Rights
 

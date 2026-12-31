@@ -37,6 +37,8 @@ Open `/admin/` on your website and sign in with GitHub. You stay signed in for 1
 
 Images: PNG, JPG, WebP. They are resized and lose hidden data such as the place a photo was taken. Documents: PDF or DOCX up to 10 MB.
 
+**First CV:** Documentation → New document → type **CV / Resume** → upload the file → turn on **Show on the public website** → Save draft → Publish. The **Download CV** button then appears at the top of the website. Take your address, phone number and birth date out of the file first.
+
 **New CV:** Documentation → your CV → **Replace** → Save draft → Publish. The old file leaves the website.
 
 Every upload is private until you publish a visible entry that uses it. **Your repository is public and keeps old versions**, so a file that was published once can still be found in its history. Do not publish anything you may need to take back, such as an ID card.

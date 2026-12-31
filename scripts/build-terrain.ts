@@ -1,15 +1,10 @@
-/* Draws the generated layers of the map from src/map/geography.ts.  Run: npm run terrain */
+/* Cuts the islands of src/map/geography.ts into layers.  Run: npm run terrain */
 import { writeFileSync } from 'node:fs';
 import { contours } from 'd3-contour';
-import * as G from '../src/map/geography.ts';
-import { sample, type Pt } from '../src/map/geometry.ts';
+import { ISLANDS, TILT, type Island, type Pt } from '../src/map/geography.ts';
 
-const W = 2000, H = 1250; // extent of the islands' flat plans
 let seed = 20;
 const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const between = (a: number, b: number) => a + (b - a) * rnd();
-const r = (n: number) => String(Math.round(n * 10) / 10);
-const r0 = (n: number) => String(Math.round(n));
 
 /* ---------- noise ---------- */
 const hash = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -19,286 +14,148 @@ const noise = (x: number, y: number) => {
 };
 const fbm = (x: number, y: number) => (noise(x, y) * 4 + noise(x * 2.1 + 9, y * 2.1) * 2 + noise(x * 4.3, y * 4.3 + 5)) / 7 - 0.5;
 
-/* ---------- shapes and distances ---------- */
-const near = (x: number, y: number, lines: readonly (readonly Pt[])[]) => {
-  let m = 1e9;
-  for (const l of lines) for (const p of l) { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < m) m = d; }
-  return Math.sqrt(m);
-};
-const inPoly = (x: number, y: number, p: readonly Pt[]) => {
-  let c = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++)
-    if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
-  return c;
-};
-/** An irregular coastline around an oval. */
-const coastOf = (cx: number, cy: number, rx: number, ry: number, sd: number, rough: number): Pt[] => {
-  const n = Math.max(28, Math.round((rx + ry) / 3));
-  return Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a);
-    const w = Math.sin(a * 3 + sd) * 0.5 + Math.sin(a * 5 + sd * 2.3) * 0.4 + Math.sin(a * 8 + sd * 4.1) * 0.28 + (noise(c * 5 + sd, q * 5 + 40) - 0.5) * 1.1;
-    const box = 1 / (Math.abs(c) ** 2.5 + Math.abs(q) ** 2.5) ** (1 / 2.5), k = box * (1 + w * rough);
-    return [cx + c * rx * k, cy + q * ry * k] as Pt;
-  });
-};
-const coasts = G.ISLANDS.map((i) => coastOf(i.centre[0], i.centre[1], i.radius[0], i.radius[1], i.seed, i.rough));
-const T = G.TILT;
-const layouts = Object.entries(G.LAYOUTS) as [G.LayoutName, G.Layout][];
-/** The pathway of every layout, brought back onto each island's flat plan so nothing is planted on it. */
-const routesOn = (i: number) => layouts.flatMap(([, l]) => [i - 1, i].filter((k) => k >= 0 && k < 5).map((k) => sample(G.pathway(l, k), 9).map(([x, y]) =>
-  [(x - l.islands[i].x) / l.islands[i].s + G.ISLANDS[i].centre[0], (y - l.islands[i].y) / l.islands[i].s / T + G.ISLANDS[i].centre[1]] as Pt)));
-
-const CELL = 8, GW = W / CELL + 5, GH = H / CELL + 6;
-const grid = (f: (x: number, y: number) => number) => {
-  const v: number[] = [];
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) v.push(f((i - 2) * CELL, (j - 2) * CELL));
-  return v;
-};
-
-const simplify = (ring: number[][], tol: number): number[][] => {
-  const keep = new Uint8Array(ring.length); keep[0] = keep[ring.length - 1] = 1;
+/* ---------- outlines ---------- */
+const CELL = 5, W = 1100, H = 860, GW = W / CELL, GH = H / CELL;
+type Ring = Pt[];
+const area = (r: Ring) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+const soften = (r: Ring): Ring => r.flatMap((p, i) => { const q = r[(i + 1) % r.length]; return [[p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]] as Pt[]; });
+const simplify = (r: Ring, tol: number): Ring => {
+  const keep = new Uint8Array(r.length); keep[0] = keep[r.length - 1] = 1;
   const go = (a: number, b: number) => {
-    let m = 0, k = -1; const [ax, ay] = ring[a], [bx, by] = ring[b], L = Math.hypot(bx - ax, by - ay);
-    for (let i = a + 1; i < b; i++) {
-      const [x, y] = ring[i];
-      const d = L < 1e-6 ? Math.hypot(x - ax, y - ay) : Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / L;
-      if (d > m) { m = d; k = i; }
-    }
+    let m = 0, k = -1; const [ax, ay] = r[a], [bx, by] = r[b], L = Math.hypot(bx - ax, by - ay);
+    for (let i = a + 1; i < b; i++) { const [x, y] = r[i], d = L < 1e-6 ? Math.hypot(x - ax, y - ay) : Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / L; if (d > m) { m = d; k = i; } }
     if (m > tol) { keep[k] = 1; go(a, k); go(k, b); }
   };
-  go(0, ring.length - 1);
-  return ring.filter((_, i) => keep[i]);
+  go(0, r.length - 1);
+  return r.filter((_, i) => keep[i]);
 };
-/** Closed ring to a smooth path through edge midpoints. */
-const ringPath = (ring: number[][]) => {
-  const p = simplify(ring, 0.9).slice(0, -1);
-  if (p.length < 4) return '';
-  const mid = (a: number[], b: number[]) => `${r0((a[0] + b[0]) / 2)} ${r0((a[1] + b[1]) / 2)}`;
-  let d = `M${mid(p[p.length - 1], p[0])}`;
-  p.forEach((q, i) => { d += `Q${r0(q[0])} ${r0(q[1])} ${mid(q, p[(i + 1) % p.length])}`; });
-  return d + 'Z';
-};
-const area = (ring: number[][]) => Math.abs(ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
-const isoPath = (values: number[], t: number, min: number) => {
-  const [c] = contours().size([GW, GH]).thresholds([t])(values);
-  return c.coordinates.flatMap((poly) => poly.map((ring) => ring.map(([x, y]) => [(x - 2.5) * CELL, (y - 2.5) * CELL])))
-    .filter((ring) => area(ring) > min).map(ringPath).join('');
-};
-const coastPath = (c: Pt[]) => ringPath([...c, c[0]] as unknown as number[][]);
+/** Evens out sharp notches: every cell becomes the mean of its neighbours, `n` cells each way. */
+const blur = (v: number[], n: number) => v.map((_, k) => { let s = 0, c = 0; const x = k % GW, y = Math.floor(k / GW); for (let j = Math.max(0, y - n); j <= Math.min(GH - 1, y + n); j++) for (let i = Math.max(0, x - n); i <= Math.min(GW - 1, x + n); i++) { s += v[j * GW + i]; c++; } return s / c; });
+/** The outline of everything higher than `t`. */
+const cut = (values: number[], t: number, min: number): Ring[] => contours().size([GW, GH]).thresholds([t])(values)[0].coordinates.flat()
+  .map((ring) => ring.slice(0, -1).map(([x, y]) => [(x - 0.5) * CELL - W / 2, (y - 0.5) * CELL - H / 2] as Pt)).filter((r) => Math.abs(area(r)) > min)
+  .map((r) => simplify(soften(simplify(r, 1.1)), 0.35));
 
-/* ---------- the hanging rock under an island, as shaded facets ---------- */
-const cliff = (coast: Pt[], cx: number, cy: number, depth: number, sd: number) => {
-  const c = coast.map(([x, y]) => [x, cy + (y - cy) * T] as Pt), xs = c.map((p) => p[0]), xl = Math.min(...xs), xr = Math.max(...xs);
-  const front = (x: number) => { let m = -1e9; c.forEach((p, i) => { const q = c[(i + 1) % c.length]; if ((p[0] <= x) !== (q[0] <= x)) m = Math.max(m, p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0])); }); return m; };
-  const n = Math.max(7, Math.round((xr - xl) / 27)), rows = [0, 0.13, 0.36, 0.62, 1], R = (xr - xl) / 2, mid = (xl + xr) / 2;
-  const v = rows.map((t, j) => Array.from({ length: n + 1 }, (_, i): Pt => {
-    const x = mid - (R - 0.5) * Math.cos((Math.PI * i) / n) * 0.55 - (R - 0.5) * (1 - (2 * i) / n) * 0.45, u = (x - mid) / R, top = front(x), body = Math.max(0, 1 - Math.abs(u) ** 2.3) ** 0.75;
-    if (!j) return [x, top];
-    const spike = j === 4 ? 0.62 + 0.62 * hash(i * 3 + sd, 7) * (i % 2 ? 1 : 0.55) : 1, jit = i > 0 && i < n ? 1 : 0;
-    return [mid + (x - mid) * (1 - 0.3 * t ** 1.4) + jit * (hash(i + sd, j) - 0.5) * Math.min(17, 9 * body + 24 * body ** 3), top * (1 - t * 0.35) + front(mid) * t * 0.35 + depth * body * t * spike + jit * (hash(j + sd, i) - 0.5) * 8 * t * body];
-  }));
-  const shades = ['', '', '', '', '', ''];
-  const tri = (a: Pt, b: Pt, q: Pt, row: number, i: number) => {
-    // Light falls from the upper left: facets darken to the right and downwards.
-    const u = (a[0] + b[0] + q[0]) / 3, k = Math.round(1.1 + ((u - mid) / R) * 1.5 + row * 0.55 + (hash(i * 5 + sd, row * 11 + a[0]) - 0.5) * 2.6);
-    shades[Math.max(0, Math.min(5, k))] += `M${r(a[0])} ${r(a[1])}L${r(b[0])} ${r(b[1])}L${r(q[0])} ${r(q[1])}Z`;
-  };
-  for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) {
-    const [a, b, q, e] = [v[j][i], v[j][i + 1], v[j + 1][i + 1], v[j + 1][i]];
-    if ((i + j) % 2) { tri(a, b, q, j, i); tri(a, q, e, j, i + 0.5); } else { tri(a, b, e, j, i); tri(b, q, e, j, i + 0.5); }
-  }
-  const line = (l: Pt[]) => l.map((q) => `${r(q[0])} ${r(q[1])}`).join('L');
-  const lip = v[0].map(([x, y], i): Pt => [x, y + (i === 0 || i === n ? 0 : 7 + 9 * hash(i, sd))]);
-  return { shades, back: `M${line([v[0][0], v[1][0], v[2][0], v[3][0], ...v[4], v[3][n], v[2][n], v[1][n], v[0][n], [mid, cy]])}Z`, outline: `M${line([v[0][0], v[1][0], v[2][0], v[3][0], ...v[4], v[3][n], v[2][n], v[1][n], v[0][n]])}`, lip: `M${line(v[0])}L${line([...lip].reverse())}Z`, bottom: Math.max(...v[4].map((q) => q[1])) };
-};
-
-const island = (I: G.Island, coast: Pt[], index: number) => {
-const routeLines = routesOn(index), up = (y: number) => I.centre[1] + (y - I.centre[1]) * T; // plan to tilted
-const riverLines = I.rivers.map((v) => sample(v.pts, 9)), roadLines = I.roads.map((l) => sample(l, 9)), trailLines = I.trails.map((l) => sample(l, 9));
-const wide = 90, box = [I.centre[0] - I.radius[0] - wide, I.centre[1] - I.radius[1] - wide, I.centre[0] + I.radius[0] + wide, I.centre[1] + I.radius[1] + wide];
-const inBox = (x: number, y: number) => x > box[0] && x < box[2] && y > box[1] && y < box[3];
-const inland = (x: number, y: number) => (inBox(x, y) && inPoly(x, y, coast) ? near(x, y, [coast]) : 0);
-const inPeak = (x: number, y: number, pad = 0) => I.peaks.some(([px, py, w, h]) => { const t = (y - (py - h)) / h; return t > 0 && t < 1.04 && Math.abs(x - px) < (w / 2) * t + pad; });
-const inPond = (x: number, y: number, pad: number) => I.ponds.some((p) => ((x - p.x) / (p.rx + pad)) ** 2 + ((y - p.y) / (p.ry + pad)) ** 2 < 1);
-const height = (x: number, y: number) => {
-  const d = inland(x, y); if (!d) return 0;
-  let h = I.relief * Math.min(1, d / 130) ** 0.8 + 0.06 + fbm(x / 120, y / 120) * 0.2 + fbm(x / 45, y / 45) * 0.05;
-  for (const k of I.hills) h += k.h * Math.exp(-((x - k.x) ** 2 + (y - k.y) ** 2) / (k.r * k.r));
-  if (riverLines.length) h -= 0.13 * Math.exp(-((near(x, y, riverLines) / 48) ** 2));
-  return Math.max(0.01, h * Math.min(1, d / 22));
-};
-const field = grid(height);
-const tints = [0.16, 0.27, 0.39, 0.53, 0.7].map((t) => isoPath(field, t, 500));
-const contourLines = Array.from({ length: 16 }, (_, i) => ({ major: i % 4 === 1, d: isoPath(field, 0.11 + i * 0.055, 350) })).filter((c) => c.d);
-
-/* ---------- hachures ---------- */
-let hachures = '', stipple = '';
-for (let y = Math.max(0, box[1]); y < box[3]; y += 12) for (let x = box[0]; x < box[2]; x += 12) {
-  const px = x + between(-6, 6), py = y + between(-6, 6);
-  const gx = (height(px + 6, py) - height(px - 6, py)) / 12, gy = (height(px, py + 6) - height(px, py - 6)) / 12;
-  const g = Math.hypot(gx, gy);
-  if (inPeak(px, up(py), 4) || inland(px, py) < 7 || inPond(px, py, 6)) continue;
-  if (near(px, py, riverLines) < 16 || near(px, py, routeLines) < 9 || near(px, py, roadLines) < 9) continue;
-  if (g > 0.0033) {
-    const L = Math.min(15, 4 + (g - 0.0033) * 3200), ux = -gx / g, uy = -gy / g;
-    hachures += `M${r(px)} ${r(py)}l${r(ux * L)} ${r(uy * L)}`;
-  } else if (g < 0.0028 && height(px, py) < 0.3 && rnd() < (I.biome === 'shore' ? 0.8 : 0.3)) {
-    stipple += `M${r(px)} ${r(py)}h.1`;
-  }
-}
-
-/* ---------- rivers ---------- */
-const rivers = I.rivers.map((v, k) => {
-  const line = riverLines[k], left: Pt[] = [], right: Pt[] = [];
-  line.forEach((p, i) => {
-    const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const w = (v.w[0] + (v.w[1] - v.w[0]) * (i / line.length)) / 2 * (0.88 + 0.3 * noise(i / 4, k * 7)), nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
-    left.push([p[0] + nx * w, p[1] + ny * w]); right.push([p[0] - nx * w, p[1] - ny * w]);
-  });
-  const seg = (q: Pt[]) => q.map((p) => `${r(p[0])} ${r(p[1])}`).join('L');
-  return { fill: `M${seg(left)}L${seg([...right].reverse())}Z`, banks: `M${seg(left)}M${seg(right)}` };
-});
-
-/* ---------- bridges, wherever a way crosses water ---------- */
-const bridges: { x: number; y: number; a: number; s: number }[] = [];
-for (const line of [...roadLines, ...trailLines]) for (let i = 1; i < line.length; i++)
-  riverLines.forEach((rv, k) => {
-    for (let j = 1; j < rv.length; j++) {
-      const [a, b, c, d] = [line[i - 1], line[i], rv[j - 1], rv[j]];
-      const den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (!den) continue;
-      const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den, u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den;
-      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
-      const w = I.rivers[k].w, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
-      if (bridges.some((q) => Math.hypot(q.x - x, q.y - y) < 18)) continue;
-      if (!inland(x, y)) continue;
-      bridges.push({ x: Math.round(x), y: Math.round(y), a: Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3), s: Math.round(w[0] + (w[1] - w[0]) * (j / rv.length) + 12) });
+/* ---------- drawing: a point on the plan at height z ---------- */
+const n1 = (n: number) => Math.round(n * 10) / 10;
+const at = ([x, y]: Pt, z: number): Pt => [n1(x), n1(y * TILT - z)];
+const line = (l: readonly Pt[]) => l.map((p) => `${p[0]} ${p[1]}`).join('L');
+const shape = (rings: Ring[], z: number) => rings.map((r) => `M${line(r.map((p) => at(p, z)))}Z`).join('');
+/** The sides of a slab that face the viewer, sorted by how much of the light from the upper left they catch. */
+const sides = (rings: Ring[], z: number, thick: number): [string, string, string] => {
+  const out: [string, string, string] = ['', '', ''], turn = Math.sign(area(rings.reduce((a, b) => (Math.abs(area(a)) > Math.abs(area(b)) ? a : b), rings[0])));
+  for (const ring of rings) {
+    const n = ring.length, normal = ring.map((p, i) => { const q = ring[(i + 1) % n], o = ring[(i + n - 1) % n]; return [q, o, p]; }).map(([q, o]) => { const dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1; return (-turn * -dy) / l; });
+    const face = ring.map((p, i) => { const q = ring[(i + 1) % n]; if (turn * -(q[0] - p[0]) <= 0) return -1; const nx = (normal[i] + normal[(i + 1) % n]) / 2; return nx < -0.42 ? 0 : nx > 0.42 ? 2 : 1; });
+    const begin = Math.max(0, face.findIndex((f, i) => f !== face[(i + n - 1) % n]));
+    for (let i = 0; i < n;) {
+      const f = face[(begin + i) % n], run: Pt[] = [ring[(begin + i) % n]];
+      while (i < n && face[(begin + i) % n] === f) { i++; run.push(ring[(begin + i) % n]); }
+      if (f >= 0) { const top = run.map((p) => at(p, z)); out[f] += `M${line(top)}L${line([...top].reverse().map(([x, y]) => [x, n1(y + thick)] as Pt))}Z`; }
     }
-  });
-
-/* ---------- forests ---------- */
-const mx = I.marker[0], my = up(I.marker[1]), lx = mx + I.landmark.dx, ly = my + I.landmark.dy;
-const clear = (x: number, y: number, pad: number) =>
-  inland(x, y) > 11 && near(x, y, riverLines) > 12 + pad && near(x, y, routeLines) > 11 + pad && near(x, y, roadLines) > 9 + pad && near(x, y, trailLines) > 5 + pad && !inPond(x, y, 12) &&
-  !(Math.abs(mx - x) < 128 && up(y) > my - 30 && up(y) < my + 96) && !(Math.abs(lx - x) < 68 * I.landmark.s && up(y) > ly - 70 * I.landmark.s && up(y) < ly + 26) &&
-  !I.settlements.some((q) => Math.abs(q.x - x) < 42 && Math.abs(q.y - 8 - y) < 30) && !I.fields.some((f) => Math.abs(f.x - x) < f.cols * 15 + 10 && Math.abs(f.y - y) < f.rows * 10 + 14) &&
-  !I.labels.some((l) => Math.abs(l.x - x) < l.text.length * 6 + 6 && y > l.y - 16 && y < l.y + 48) && !I.viewpoints.some((v) => Math.abs(v.x + 22 - x) < 46 && y > v.y - 16 && y < v.y + 42) &&
-  !I.spots.some((q) => Math.abs(q.x + 14 - x) < 30 && Math.abs(q.y + 4 - y) < 17) && !inPeak(x, up(y), 6);
-const wood = (x: number, y: number) => {
-  let v = 0; for (const f of I.woods) v += Math.exp(-(((x - f.x) / f.rx) ** 2 + ((y - f.y) / f.ry) ** 2) * 1.1);
-  return v + fbm(x / 45, y / 45) * 0.5;
-};
-const woodField = grid((x, y) => { const d = inland(x, y); return d ? wood(x, y) * Math.min(1, d / 14) : 0; });
-const forestFloor = isoPath(woodField, 0.4, 1200);
-const trees: [number, number, number, number][] = [];
-for (let n = 0; n < 5000 && trees.length < 150; n++) {
-  const x = between(box[0], box[2]), y = between(box[1], box[3]), v = wood(x, y);
-  const lone = v < 0.4 && rnd() < 0.03 && I.biome !== 'alpine';
-  if ((v < 0.46 && !lone) || !clear(x, y, 6)) continue;
-  if (trees.some((t) => Math.hypot(t[0] - x, (t[1] - y) * 1.1) < 16)) continue;
-  const conifer = rnd() < I.conifer ? 1 : 0;
-  trees.push([Math.round(x), Math.round(up(y)), Math.round(between(0.82, 1.18) * 100) / 100, conifer]);
-}
-trees.sort((a, b) => a[1] - b[1]);
-
-/* ---------- mountains ---------- */
-const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const jag = (a: Pt, b: Pt, n: number, amp: number): Pt[] => Array.from({ length: n + 1 }, (_, i) => {
-  const p = lerp(a, b, i / n); return i === 0 || i === n ? p : [p[0] + between(-amp, amp), p[1] + between(-amp, amp) * 0.7];
-});
-const at = (l: Pt[], t: number): Pt => { const f = Math.min(l.length - 1.001, Math.max(0, t) * (l.length - 1)), i = Math.floor(f); return lerp(l[i], l[i + 1], f - i); };
-const P = (l: Pt[]) => l.map((p) => `${r(p[0])} ${r(p[1])}`).join('L');
-const peaks = [...I.peaks].sort((a, b) => a[1] - b[1]).map(([x, base, w, h]) => {
-  const y = up(base);
-  const top: Pt = [x + (h > 200 ? 0 : between(-0.05, 0.05) * w), y - h], n = Math.round(6 + w / 50), amp = w * 0.018;
-  const L = jag(top, [x - w / 2, y], n, amp), R = jag(top, [x + w / 2, y], n, amp), ridge = jag(top, [x + w * 0.07, y + 4], n, amp * 2.1);
-  // Rocky spurs coming off each side of the ridge, then engraver's hatching on the lee side.
-  let ink = '', hatch = '';
-  const lines = Math.round(h / 5.2);
-  for (let i = 2; i < lines; i++) {
-    const t = i / lines, a = at(ridge, t), b = at(R, Math.min(1, t + 0.1)), f = between(0.45, 0.92), e = lerp(a, b, f);
-    hatch += `M${P([a, [e[0], e[1] + h * 0.05]])}`;
-  }
-  for (const t of [0.42, 0.62, 0.8]) {
-    const a = at(ridge, t), b = at(L, Math.min(1, t + 0.16)); ink += `M${P(jag(a, lerp(a, b, between(0.4, 0.66)), 3, amp * 0.8))}`;
-  }
-  for (let i = 0; i < h / 13; i++) {
-    const t = between(0.45, 0.95), a = lerp(at(L, t), at(ridge, t), between(0.1, 0.8)); ink += `M${P([a, [a[0] - w * 0.02, a[1] + h * between(0.04, 0.08)]])}`;
-  }
-  const s = 0.34, zig = (A: Pt, B: Pt, k: number): Pt[] => Array.from({ length: k + 1 }, (_, i) => { const p = lerp(A, B, i / k); return [p[0], p[1] + (i % 2 ? 1 : -1) * h * between(0.02, 0.07)]; });
-  const upto = (l: Pt[], t: number) => { const k = Math.floor(t * (l.length - 1)); return [...l.slice(0, k + 1), at(l, t)]; };
-  const snowL = [...upto(L, s), ...zig(at(L, s), at(ridge, s), 4), ...upto(ridge, s).reverse()];
-  const snowR = [...upto(R, s * 0.9), ...zig(at(R, s * 0.9), at(ridge, s), 4), ...upto(ridge, s).reverse()];
-  return { b: y, h, body: `M${P([...L].reverse())}L${P(R)}L${r(x)} ${r(y + 10)}Z`, shade: `M${P(R)}L${P([...ridge].reverse())}Z`,
-    snowL: `M${P(snowL)}Z`, snowR: `M${P(snowR)}Z`, line: `M${P([...L].reverse())}L${P(R.slice(1))}`, ridge: `M${P(ridge)}`, ink, hatch };
-});
-
-/* ---------- fields ---------- */
-const parcels = I.fields.flatMap((f) => {
-  const out: { d: string; c: number; furrows: string }[] = [], ca = Math.cos(f.a / 57.3), sa = Math.sin(f.a / 57.3);
-  const node = (i: number, j: number): Pt => { const u = (i - f.cols / 2) * 27 + (hash(i + f.x, j) - 0.5) * 9, v = (j - f.rows / 2) * 17 + (hash(i, j + f.y) - 0.5) * 6; return [f.x + u * ca - v * sa, f.y + u * sa + v * ca]; };
-  for (let i = 0; i < f.cols; i++) for (let j = 0; j < f.rows; j++) {
-    if (rnd() < 0.1) continue;
-    const q = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)];
-    if (q.some(([x, y]) => near(x, y, roadLines) < 9 || near(x, y, riverLines) < 12 || inland(x, y) < 6)) continue;
-    let furrows = ''; for (let k = 1; k < 5; k++) furrows += (i + j) % 2 ? `M${P([lerp(q[0], q[1], k / 5), lerp(q[3], q[2], k / 5)])}` : `M${P([lerp(q[0], q[3], k / 5), lerp(q[1], q[2], k / 5)])}`;
-    out.push({ d: `M${P(q)}Z`, c: Math.floor(rnd() * 3), furrows });
   }
   return out;
-});
-
-/* rivers run off the front edge as waterfalls */
-const falls = riverLines.flatMap((l, k) => {
-  const i = l.findIndex((q, j) => j > 0 && inPoly(l[j - 1][0], l[j - 1][1], coast) && !inPoly(q[0], q[1], coast));
-  if (i < 1 || l[i][1] < I.centre[1] + 20) return [];
-  const w = I.rivers[k].w[1] * 0.95, x = (l[i][0] + l[i - 1][0]) / 2, y = up((l[i][1] + l[i - 1][1]) / 2) - 2, L = I.depth * 0.95;
-  return [{ d: `M${r(x - w / 2)} ${r(y)}Q${r(x)} ${r(y - 4)} ${r(x + w / 2)} ${r(y)}L${r(x + w * 0.85)} ${r(y + L)}H${r(x - w * 0.85)}Z`, streaks: [-0.25, 0.05, 0.3].map((f) => `M${r(x + f * w)} ${r(y + 6)}L${r(x + f * w * 1.7)} ${r(y + L * (0.55 + f))}`).join('') }];
-});
-const rock = cliff(coast, I.centre[0], I.centre[1], I.depth, I.seed);
-return { coast: coastPath(coast), rock, falls, tints, contourLines, hachures, stipple, rivers, bridges, forestFloor, trees, peaks, parcels };
 };
+const dot = (p: Pt) => `M${p[0]} ${p[1]}h.1`;
 
-const islands = G.ISLANDS.map((I, k) => island(I, coasts[k], k));
-
-const legs: Record<G.LayoutName, string[]> = { wide: [], tall: [] };
-/** The dashed pathway follows the sag of its bridge. */
-const joinLeg = (line: Pt[], wet: Pt[], sag: Pt[]) => `M${line.map((q) => { const i = wet.indexOf(q); const p = i < 0 ? q : sag[i]; return `${r(p[0])} ${r(p[1])}`; }).join('L')}`;
-
-/* ---------- the chart: bridges, arrows and stray rocks for each layout ---------- */
-const chart = Object.fromEntries(layouts.map(([name, l]) => {
-  const shore = coasts.map((c, i) => c.map((q) => G.onChart(l, i, q)));
-  const spans: string[] = [], posts: number[][] = [], arrows: number[][] = [];
-  for (let k = 0; k < 5; k++) {
-    const line = sample(G.pathway(l, k), 5), wet = line.map((q) => !shore.some((c) => inPoly(q[0], q[1], c)));
-    let run: Pt[] = [], best: Pt[] = [];
-    line.forEach((q, i) => { if (wet[i]) { if (!run.length && i) run.push(line[i - 1]); run.push(q); } else if (run.length) { run.push(q); if (run.length > best.length) best = run; run = []; } });
-    if (best.length < 2) continue;
-    // Planks hang in a shallow sag between the two shores.
-    const sag = best.map(([x, y], i): Pt => [x, y + Math.sin((i / (best.length - 1)) * Math.PI) * 13 * l.islands[k].s]);
-    spans.push(`M${sag.map((q) => `${r(q[0])} ${r(q[1])}`).join('L')}`);
-    for (const q of [sag[0], sag[sag.length - 1]]) posts.push([Math.round(q[0]), Math.round(q[1])]);
-    for (const f of [0.52]) { const i = Math.round(f * (sag.length - 1)), a = sag[i - 2], b = sag[i + 2]; arrows.push([Math.round(sag[i][0]), Math.round(sag[i][1]), Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3)]); }
-    legs[name].push(joinLeg(line, best, sag));
+/* ---------- one island ---------- */
+const DIR = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)] as Pt);
+const build = (I: Island) => {
+  const [rx, ry] = I.radius, land = (x: number, y: number) => 1 - (Math.abs(x / rx) ** 2.3 + Math.abs(y / ry) ** 2.3) + fbm(x / 130 + I.seed * 7, y / 130 + I.seed) * I.rough * 1.5 - 0.12;
+  const raw = (x: number, y: number) => {
+    let h = 0.1 + fbm(x / 95 + I.seed, y / 95 + 40) * 0.22;
+    for (const [hx, hy, r, k] of I.hills) h += k * Math.exp(-((x - hx) ** 2 + (y - hy) ** 2) / (r * r));
+    if (I.peak) {
+      const [px, py, r, k] = I.peak, dx = x - px, dy = (y - py) * 1.15, d = Math.hypot(dx, dy) / r, a = Math.atan2(dy, dx), ridge = Math.abs(Math.sin(a * 2.5 + 0.7 + fbm(x / 80, y / 80) * 1.2));
+      h = Math.max(h, k * Math.max(0, 1 - d * (0.82 + ridge * 0.5)) ** 1.32 + 0.08);
+    }
+    return h * Math.max(0, Math.min(1, 0.05 + land(x, y) / 0.26));
+  };
+  /** Level ground under the buildings and the carving: middle, half width, half depth, height. */
+  const flats: number[][] = [];
+  if (I.blocks.length) {
+    const xs = I.blocks.map((b) => b[0]), ys = I.blocks.map((b) => b[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, pad = 34 + Math.max(...I.blocks.map((b) => Math.max(b[2], b[3]))) / 2;
+    flats.push([x, y, (Math.max(...xs) - Math.min(...xs)) / 2 * 1.25 + pad, (Math.max(...ys) - Math.min(...ys)) / 2 * 1.25 + pad, raw(x, y)]);
   }
-  const rocks = l.rocks.map((q) => { const c = coastOf(0, 0, 58, 40, q.seed, 0.13); return { coast: coastPath(c), rock: cliff(c, 0, 0, 74, q.seed), trees: [[-22, 4, 1], [-4, -6, 0], [18, 5, 1]] }; });
-  return [name, { spans, posts, arrows, rocks, legs: legs[name] }];
-}));
-/** The same path written as steps from point to point, which is about a third shorter. Counted in tenths, so no rounding error builds up. */
-const short = (d: string) => {
-  let x = 0, y = 0, sx = 0, sy = 0, out = '', last = '';
-  for (const [, c, rest] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
-    const n = (rest.match(/-?\d*\.?\d+/g) ?? []).map((v) => Math.round(+v * 10)), up = c.toUpperCase(), size = { M: 2, L: 2, Q: 4, C: 6, H: 1, V: 1, Z: 0 }[up];
-    if (size === undefined) throw new Error(`short() does not know the command ${c}`);
-    if (up === 'Z') { out += 'z'; x = sx; y = sy; last = ''; continue; }
-    for (let i = 0; i < n.length; i += size) {
-      const step = n.slice(i, i + size).map((v, j) => (c !== up ? v : v - (up === 'V' || (up !== 'H' && j % 2) ? y : x)));
-      if (up === 'H') x += step[0]; else if (up === 'V') y += step[0]; else { x += step[size - 2]; y += step[size - 1]; }
-      const cmd = up === 'M' && i ? 'l' : up.toLowerCase(); if (up === 'M' && !i) { sx = x; sy = y; }
-      out += (cmd === last && cmd !== 'm' ? '' : cmd) + step.map((v, j) => { const t = String(v / 10).replace(/^(-?)0\./, '$1.'); return (v < 0 || (!j && cmd !== last) ? '' : ' ') + t; }).join('');
-      last = cmd;
+  if (I.carving) flats.push([I.carving.x, I.carving.y, 215, 30, raw(I.carving.x, I.carving.y)]);
+  const height = (x: number, y: number) => {
+    let h = raw(x, y);
+    for (const [fx, fy, a, b, f] of flats) { const t = Math.max(0, Math.min(1, (1.5 - Math.hypot((x - fx) / a, (y - fy) / b)) / 0.5)); h += (f - h) * t * t * (3 - 2 * t); }
+    return h;
+  };
+  const grid = (f: (x: number, y: number) => number) => Array.from({ length: GW * GH }, (_, k) => f(((k % GW) + 0.5) * CELL - W / 2, (Math.floor(k / GW) + 0.5) * CELL - H / 2));
+  const values = blur(grid(height), 1), coast = cut(blur(blur(grid(land), 4), 3), 0, 5000);
+  const levelAt = (x: number, y: number) => (land(x, y) < 0 ? -1 : Math.max(0, Math.min(I.levels - 1, Math.floor(height(x, y) * I.levels))));
+  const lake = (x: number, y: number, pad = 0) => I.lakes.some(([lx, ly, a, b]) => ((x - lx) / (a + pad)) ** 2 + ((y - ly) / (b + pad)) ** 2 < 1);
+  const ca = Math.cos((I.turn * Math.PI) / 180), sa = Math.sin((I.turn * Math.PI) / 180), built = (x: number, y: number, pad: number) => I.blocks.some(([bx, by, w, d]) => { const u = (x - bx) * ca + (y - by) * sa, v = (y - by) * ca - (x - bx) * sa; return Math.abs(u) < w / 2 + pad && Math.abs(v) < d / 2 + pad; });
+
+  const levels = Array.from({ length: I.levels }, (_, i) => {
+    const rings = i ? cut(values, i / I.levels, 1500) : coast, z = i * I.rise;
+    return { z, top: shape(rings, z), sides: rings.length ? sides(rings, z, i ? I.rise : 30) : ['', '', ''], lines: I.peak ? '' : [1 / 3, 2 / 3].map((t) => shape(cut(values, (i + t) / I.levels, 900), z)).join(''), wires: '', pads: '', trees: '', water: '' };
+  }).filter((l) => l.top);
+  const on = (x: number, y: number) => levels[Math.min(levels.length - 1, Math.max(0, levelAt(x, y)))];
+
+  for (const [x, y, a, b] of I.lakes) { const l = on(x, y); l.water += shape([Array.from({ length: 40 }, (_, i) => { const t = (i / 40) * Math.PI * 2, k = 1 + (noise(Math.cos(t) * 2 + I.seed, Math.sin(t) * 2) - 0.5) * 0.5; return [x + Math.cos(t) * a * k, y + Math.sin(t) * b * k] as Pt; })], l.z); }
+  for (const [x, y, r, n] of I.woods) for (let i = 0, tries = 0; i < n * 3 && tries < n * 27; tries++) {
+    const a = rnd() * Math.PI * 2, d = r * Math.sqrt(rnd()), p: Pt = [x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d];
+    if (land(p[0], p[1]) < 0.1 || lake(p[0], p[1], 10) || built(p[0], p[1], 12)) continue;
+    const l = on(p[0], p[1]); l.trees += dot(at(p, l.z + 2)); i++;
+  }
+  /** A bus of parallel lines with 45 degree bends. Each line ends in a pad where its slab ends. */
+  for (const [x, y, dir, count] of I.circuits) {
+    const base = levelAt(x, y), l = levels[Math.max(0, Math.min(base, levels.length - 1))]; if (!l) continue;
+    const u = DIR[dir], v: Pt = [-u[1], u[0]], bend = rnd() < 0.5 ? 1 : 7, w = DIR[(dir + bend) % 8], first = 50 + rnd() * 40, second = 40 + rnd() * 40, side = bend === 1 ? -1 : 1;
+    for (let k = 0; k < count; k++) {
+      const off = (k - (count - 1) / 2) * 11, shift = side * off * Math.tan(Math.PI / 8); let p: Pt = [x + v[0] * off, y + v[1] * off];
+      const pts: Pt[] = [p], walk = (d: Pt, far: number) => { let q = p; for (let s = 6; s <= far; s += 6) { const t: Pt = [p[0] + d[0] * s, p[1] + d[1] * s]; if (levelAt(t[0], t[1]) < base || land(t[0], t[1]) < 0.09 || lake(t[0], t[1], 8)) { pts.push(q); p = q; return false; } q = t; } p = [p[0] + d[0] * far, p[1] + d[1] * far]; pts.push(p); return true; };
+      if (walk(u, first + shift)) if (walk(w, second)) walk(u, 60 + rnd() * 90);
+      if (pts.length > 1 && Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) > 30) { l.wires += `M${line(pts.map((q) => at(q, l.z)))}`; l.pads += dot(at(p, l.z)); }
     }
   }
-  return out.replace(/^m/, 'M');
+  const blocks: Record<'roof' | 'left' | 'right', string>[] = [];
+  for (const [x, y, w, d, h] of [...I.blocks].sort((a, b) => a[1] - b[1])) {
+    const l = on(x, y), corner = (u: number, v: number): Pt => [x + (u * w * ca) / 2 - (v * d * sa) / 2, y + (u * w * sa) / 2 + (v * d * ca) / 2], c = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)], roof = c.map((p) => at(p, l.z + h));
+    const wall = (a: number, b: number) => `M${line([roof[a], roof[b], at(c[b], l.z), at(c[a], l.z)])}Z`;
+    // Blocks are painted back to front, so each one is written as one group: roof, lit wall, dark wall.
+    const block = { roof: `M${line(roof)}Z`, left: I.turn > 0 ? wall(3, 2) : wall(0, 3), right: I.turn > 0 ? wall(2, 1) : wall(3, 2) };
+    blocks.push(block);
+  }
+
+  const scaled = (k: number) => coast.map((r) => r.map(([x, y]) => [x * k, y * k] as Pt));
+  const plate = (k: number, z: number) => { const r = scaled(k); return { top: shape(r, z), side: sides(r, z, 7).join('') }; };
+  /** Contacts along the front edge of the circuit layer. */
+  let wires = '', pads = '';
+  const edge = scaled(0.955)[0], turn = Math.sign(area(edge));
+  let walked = 0, groups = 0, last = 1e9; const x0 = 60; // the lines lean towards this middle and never cross
+  edge.forEach((p, i) => {
+    const q = edge[(i + 1) % edge.length], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), nx = (turn * dy) / L, ny = (turn * -dx) / L; walked += L;
+    if (ny < 0.62 || walked < 14 || Math.abs(p[0] - last) < 13 || Math.abs(p[0] - x0) < 24) return;
+    walked = 0; last = p[0]; if (++groups % 9 > 5) return; // lines come in groups of six, with a gap between
+    const a: Pt = [p[0] - nx * 9, p[1] - ny * 26], lean = a[0] < x0 ? 1 : -1, b: Pt = [a[0], a[1] - 34];
+    pads += dot(at(a, -84)); wires += `M${line([at(a, -84), at(b, -84), at([b[0] + lean * 60, b[1] - 60], -84)])}`;
+  });
+  const xs = coast.flat().map((p) => p[0]), ys = coast.flat().map((p) => p[1] * TILT), left = coast.flat().reduce((a, b) => (b[0] < a[0] ? b : a)), right = coast.flat().reduce((a, b) => (b[0] > a[0] ? b : a));
+  const top = Math.min(Math.min(...ys), ...(I.peak ? [I.peak[1] * TILT - I.levels * I.rise] : [])), marks = ([k, z]: [number, number], [x, y]: Pt) => at([x * k, y * k], z);
+  return {
+    box: [Math.min(...xs), top, Math.max(...xs), Math.max(...ys) + 136].map(Math.round), levels: levels.map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== ''))),
+    plates: [{ ...plate(0.955, -84), wires, pads }, plate(0.86, -136)],
+    blocks, ties: [left, right].map((p) => `M${line([at(p, -30), marks([0.955, -84], p), marks([0.86, -136], p)])}`).join(''),
+    place: at([I.place.x, I.place.y], on(I.place.x, I.place.y).z), carving: I.carving && at([I.carving.x, I.carving.y], on(I.carving.x, I.carving.y).z),
+  };
 };
-const out = JSON.stringify({ islands, chart }, (_, v) => (typeof v === 'string' && /^M/.test(v) ? short(v) : v));
+
+/** The same path written as steps from point to point, which is shorter. Counted in tenths, so no rounding error builds up. */
+const short = (d: string) => {
+  let x = 0, y = 0, out = '';
+  for (const [, c, rest] of d.matchAll(/([MLhZ])([^MLhZ]*)/g)) {
+    if (c === 'Z') { out += 'z'; continue; }
+    if (c === 'h') { out += 'h.1'; continue; }
+    const [nx, ny] = rest.trim().split(' ').map((v) => Math.round(+v * 10)), t = (v: number) => String(v / 10).replace(/^(-?)0\./, '$1.');
+    if (c === 'M') out += `M${t(nx)} ${t(ny)}`; else { const a = t(nx - x), b = t(ny - y); out += `${/l[^Mzh]*$/.test(out) ? (a[0] === '-' ? '' : ' ') : 'l'}${a}${b[0] === '-' ? '' : ' '}${b}`; }
+    x = nx; y = ny;
+  }
+  return out;
+};
+const islands = ISLANDS.map(build), out = JSON.stringify(islands, (_, v) => (typeof v === 'string' && /^M/.test(v) ? short(v) : v));
 writeFileSync(new URL('../src/map/generated/terrain.json', import.meta.url), out);
-console.log(`terrain.json ${(out.length / 1024).toFixed(0)} KB · ${islands.length} islands · ${islands.reduce((n, i) => n + i.trees.length, 0)} trees · bridges ${layouts.map(([n]) => `${n} ${chart[n].spans.length}`).join(', ')}`);
+console.log(`terrain.json ${(out.length / 1024).toFixed(0)} KB · ${islands.map((i) => i.levels.length).join(', ')} layers`);

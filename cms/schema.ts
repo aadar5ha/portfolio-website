@@ -114,7 +114,7 @@ export const WELCOME: Field[] = [
 export const SECTION_IDS = ['about', 'services', 'projects', 'credentials', 'documents', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Experience', projects: 'Skills and projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
-export const ISLAND_NAMES = ['Green meadow', 'Red quarry', 'Valley', 'Sagarmatha', 'Pine forest', 'Shore'];
+export const ISLAND_NAMES = ['Lake hills', 'Open pit', 'Grid city', 'Sagarmatha', 'Forest archive', 'Harbour'];
 export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
 export const FOOTER: Field[] = [
   f('handle', 'Handle', 'text', { max: 40, half: true }), f('since', 'Copyright from', 'year', { half: true, help: 'The current year is added by itself.' }),

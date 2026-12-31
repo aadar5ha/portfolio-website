@@ -10,13 +10,10 @@ const WORDS: Record<SectionId, string[]> = {
 };
 export const slug = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 const find = (word: string) => { const w = slug(word.replace(/\.txt$/, '')); return checkpoints.findIndex((c) => WORDS[c.id].includes(w) || slug(c.title) === w); };
-/** The buttons under the command line. Sections hidden in the dashboard leave the list by themselves. */
-const QUICK = ['help', 'ls', 'about', 'experience', 'skills', 'projects', 'contact'].filter((w) => w === 'help' || w === 'ls' || find(w) >= 0);
 const HELP = [['ls', 'list every section'], ['cat about', 'open a section; its name alone works too'], ['next, back', 'move along the path'], ['whoami', 'who made this'], ['clear', 'tidy this window'], ['exit', 'go back to the map']];
 
-interface Props { index: number; onOpen: (i: number) => void; onExit: () => void }
-/** A small, safe command line: it only knows the words above and never runs anything. */
-export function Shell({ index, onOpen, onExit }: Props) {
+/** A small, safe command line: it only knows the words above and never runs anything. Returns the line itself and what it printed. */
+export function useShell(index: number, onOpen: (i: number) => void, onExit: () => void) {
   const [lines, setLines] = useState<{ id: number; run: string; out: React.ReactNode }[]>([]), [text, setText] = useState('');
   const count = useRef(0), past = useRef<string[]>([]), at = useRef(0), end = useRef<HTMLDivElement>(null);
   /** `skills` and `education` are the second half of a page. On narrow screens that half is further down, so the page scrolls to it. */
@@ -44,15 +41,12 @@ export function Shell({ index, onOpen, onExit }: Props) {
   };
   const recall = (e: React.KeyboardEvent, d: number) => { const p = past.current; if (!p.length) return; e.preventDefault(); at.current = Math.max(0, Math.min(p.length, at.current + d)); setText(p[at.current] ?? ''); };
 
-  return <>
-    <div className="log" role="log" aria-label="Command output" ref={end}>{lines.map((l) => <div key={l.id}><Prompt run={l.run} /><div className="out">{l.out}</div></div>)}</div>
-    <div className="shell">
-      <form onSubmit={(e) => { e.preventDefault(); run(text); }}>
-        <label htmlFor="command"><span className="sr">Command</span><Prompt /></label><span className="cursor" aria-hidden="true" />
-        <input id="command" value={text} onChange={(e) => setText(e.target.value)} placeholder="type a command" maxLength={80} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
-          onKeyDown={(e) => { if (e.key === 'ArrowUp') recall(e, -1); if (e.key === 'ArrowDown') recall(e, 1); }} />
-      </form>
-      <div className="quick-run" role="group" aria-label="Quick commands">{QUICK.map((w) => <button key={w} type="button" onClick={() => run(w)}>{w}</button>)}</div>
-    </div>
-  </>;
+  return {
+    log: <div className="log" role="log" aria-label="Command output" ref={end}>{lines.map((l) => <div key={l.id}><Prompt run={l.run} /><div className="out">{l.out}</div></div>)}</div>,
+    line: <form className="shell" onSubmit={(e) => { e.preventDefault(); run(text); }}>
+      <label htmlFor="command"><span className="sr">Command</span><Prompt /></label>
+      <input id="command" value={text} onChange={(e) => setText(e.target.value)} placeholder="type help" maxLength={80} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
+        onKeyDown={(e) => { if (e.key === 'ArrowUp') recall(e, -1); if (e.key === 'ArrowDown') recall(e, 1); }} />
+    </form>,
+  };
 }

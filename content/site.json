@@ -1,5 +1,5 @@
 {
-  "edition": 2,
+  "edition": 3,
   "profile": {
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
@@ -103,7 +103,7 @@
       "start": null,
       "end": null,
       "cover": "projects/personal-atlas.jpg",
-      "coverAlt": "Floating islands on a map, joined by rope bridges",
+      "coverAlt": "A layered terrain model of an island with a circuit board beneath it",
       "gallery": [],
       "featured": false,
       "visible": true

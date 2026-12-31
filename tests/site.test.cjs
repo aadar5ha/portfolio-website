@@ -1,0 +1,100 @@
+/* Drives the built website in a real browser. Run `npm run build` first, then: npm run test:site
+   SITE=http://… tests another copy, SHOTS=dir saves pictures. */
+const { chromium } = require('playwright'), { spawn } = require('node:child_process'), { mkdirSync } = require('node:fs'), path = require('node:path');
+const root = path.join(__dirname, '..'), PORT = 4199, SITE = process.env.SITE || `http://localhost:${PORT}/`, SHOTS = process.env.SHOTS;
+let good = 0, bad = 0;
+const ok = (name, pass, note = '') => { pass ? good++ : bad++; if (!pass) console.log(`FAIL  ${name} ${note}`); };
+const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small laptop', 1024, 700], ['tablet', 768, 1024], ['phone', 390, 844], ['small phone', 320, 640], ['phone sideways', 844, 390]];
+
+(async () => {
+  const server = process.env.SITE ? null : spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--port', PORT, '--strictPort'], { cwd: root, stdio: 'ignore' });
+  for (let i = 0; server && i < 50; i++) { try { await fetch(SITE); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const browser = await chromium.launch(), c = await (await fetch(new URL('content.json', SITE)).catch(() => null))?.json().catch(() => null) ?? require('../content/site.json');
+  const stops = c.map.checkpoints.filter((s) => s.visible), cv = c.documents.find((d) => d.visible && d.kind === 'cv' && (d.file || d.link));
+  const open = async (w, h, options = {}) => {
+    const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, ...options }), page = await context.newPage(), errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message)); page.on('requestfailed', (r) => errors.push(`failed ${r.url()}`)); page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+    await page.goto(SITE); await page.waitForSelector('.label'); await page.evaluate(() => document.fonts.ready.then(() => 0)); return { page, errors, context };
+  };
+  const closed = (page) => page.waitForSelector('.dossier', { state: 'detached' });
+
+  const check = async ([size, w, h]) => {
+    const { page, errors, context } = await open(w, h), t = (n) => `${size}: ${n}`;
+    ok(t('light theme first'), await page.evaluate(() => document.documentElement.dataset.theme === 'light' && getComputedStyle(document.documentElement).colorScheme === 'light'));
+    ok(t('every island is there'), await page.locator('.stop .island').count() === stops.length);
+    const view = await page.evaluate(() => { const v = document.querySelector('.viewport'), l = document.querySelector('.land').getBoundingClientRect(); return { side: v.scrollWidth - v.clientWidth, page: document.documentElement.scrollWidth - innerWidth, land: l.width / innerWidth }; });
+    ok(t('no sideways scroll'), view.side <= 0 && view.page <= 0, JSON.stringify(view));
+    ok(t('islands are large'), view.land > (w < 900 ? 0.85 : 0.55), view.land);
+    ok(t('nothing moves by itself'), await page.evaluate(() => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length) === 0);
+    const words = await page.evaluate(() => { const small = [], hit = [], boxes = [...document.querySelectorAll('.welcome > *, .label')].map((e) => [e.className || e.tagName, e.getBoundingClientRect()]);
+      document.querySelectorAll('.label span, .label b').forEach((e) => { const r = e.getBoundingClientRect(), k = r.height / e.offsetHeight; if (parseFloat(getComputedStyle(e).fontSize) * k < 10.4) small.push(`${e.className} ${(parseFloat(getComputedStyle(e).fontSize) * k).toFixed(1)}`); });
+      boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) hit.push(`${a}/${b}`); })); return { small, hit }; });
+    ok(t('map words readable'), !words.small.length, words.small[0]); ok(t('map words do not overlap'), !words.hit.length, words.hit[0]);
+    const link = page.locator('.cv');
+    if (cv) { ok(t('Download CV shows'), await link.isVisible() && /Download\s*CV/.test(await link.textContent())); const r = await page.request.get(new URL(await link.getAttribute('href'), SITE).href); ok(t('the CV opens'), !cv.file || r.ok()); }
+    else ok(t('no dead CV button'), await link.count() === 0);
+    ok(t('header fits'), await page.evaluate(() => [...document.querySelectorAll('.masthead > *, .tools > *')].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) && document.querySelector('.masthead').offsetHeight < 80));
+
+    for (let i = 0; i < stops.length; i++) {
+      const s = stops[i], n = (x) => t(`${s.title}: ${x}`);
+      if (i % 2) await page.locator(`#checkpoint-${i + 1}`).click(); else await page.locator('.land').nth(i).evaluate((e) => e.querySelector('.level .top').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+      await page.waitForSelector('.dossier'); await page.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => 0))).then(() => 0));
+      const m = await page.evaluate(() => { const d = document.querySelector('.dossier'), b = d.getBoundingClientRect(), q = (e) => d.querySelector(e), c = q('.content');
+        const out = [...d.querySelectorAll('.content *')].filter((e) => !e.closest('.sr') && !e.classList.contains('sr') && e.getBoundingClientRect().width && e.getBoundingClientRect().right > c.getBoundingClientRect().right + 1).length;
+        const tiny = [...d.querySelectorAll('.close, .next, .prev, .content button, .content .links a')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map((e) => e.className);
+        const type = [...d.querySelectorAll('.content p, .content dd, .content dt, .content li')].filter((e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 13).length;
+        return { w: b.width / innerWidth, h: b.height / innerHeight, side: c.scrollWidth - c.clientWidth, out, tiny, type, text: q('h2').textContent, top: c.scrollTop, close: q('.close').getBoundingClientRect().bottom <= innerHeight, foot: q('.paper > footer').getBoundingClientRect().bottom <= innerHeight + 1 }; });
+      ok(n('opens with its heading'), s.id === 'projects' ? /Projects|Skills/.test(m.text) : m.text === s.title, m.text);
+      ok(n(w < 900 ? 'fills the screen' : 'leaves the map around it'), w < 900 ? m.w > 0.99 && m.h > 0.99 : m.w > 0.65 && m.w < 0.95 && m.h > 0.8 && m.h < 0.95, `${m.w} ${m.h}`);
+      ok(n('nothing wider than the popup'), m.side <= 0 && !m.out, JSON.stringify(m)); ok(n('easy to tap'), !m.tiny.length, m.tiny.join()); ok(n('readable text'), !m.type); ok(n('buttons on screen'), m.close && m.foot && m.top === 0);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${size.replace(' ', '-')}-${s.id}.png`) });
+      if (h < 700 && await page.evaluate(() => { const c = document.querySelector('.content'); return c.scrollHeight > c.clientHeight + 4; })) { await page.evaluate(() => { document.querySelector('.content').scrollTop = 1e5; }); ok(n('scrolls to its end'), await page.evaluate(() => { const c = document.querySelector('.content'); return c.scrollTop + c.clientHeight >= c.scrollHeight - 2; })); }
+      await page.locator('.close').click(); await closed(page);
+      ok(n('returns to its island'), await page.evaluate((k) => document.activeElement.id === `checkpoint-${k}`, i + 1));
+    }
+    await page.evaluate(() => { const v = document.querySelector('.viewport'); v.scrollTop = v.scrollHeight; }); await page.waitForTimeout(80);
+    ok(t('controls and last label do not collide'), await page.evaluate(() => { const a = document.querySelector('.controls').getBoundingClientRect(), l = [...document.querySelectorAll('.label')].pop(); return [...l.children].every((e) => { const b = e.getBoundingClientRect(); return b.right < a.left || b.bottom < a.top || b.top > a.bottom || b.left > a.right; }); }));
+    ok(t('no errors'), !errors.length, errors.join(' | ')); await context.close();
+  };
+  for (let i = 0; i < SIZES.length; i += 4) await Promise.all(SIZES.slice(i, i + 4).map(check));
+
+  /* one long visit on a desktop */
+  const { page, errors, context } = await open(1366, 768), text = () => page.locator('#dossier-title').textContent(), scroll = () => page.evaluate(() => document.querySelector('.viewport').scrollTop);
+  await page.keyboard.press('Tab'); await page.locator('#checkpoint-1').focus(); await page.keyboard.press('Enter'); await page.waitForSelector('.dossier');
+  for (let i = 1; i < stops.length; i++) await page.locator('.next').click();
+  ok('Next leads to the last section', await text() === stops.at(-1).title); ok('the last button returns to the map', /Back to the map/.test(await page.locator('.next').textContent()));
+  await page.locator('.prev').click(); ok('Previous works', await text() === stops.at(-2).title);
+  await page.keyboard.press('ArrowRight'); ok('arrow keys move', await text() === stops.at(-1).title);
+  await page.locator('.rail button').first().click(); ok('the section list works', await text() === stops[0].title && await page.locator('.rail [aria-current]').count() === 1);
+  const type = async (s) => { await page.locator('#command').fill(s); await page.keyboard.press('Enter'); await page.waitForTimeout(40); };
+  await type('help'); ok('help prints the commands', /list every section/.test(await page.locator('.log').textContent()));
+  await type('ls'); ok('ls lists every section', await page.locator('.names .link').count() === stops.length);
+  await type('<img src=x onerror=alert(1)>'); ok('typed text stays text', await page.locator('.log img').count() === 0 && /I don’t know/.test(await page.locator('.log').textContent()));
+  await type('clear'); ok('clear empties it', (await page.locator('.log').textContent()) === '');
+  await type('cat contact'); ok('cat opens a section', await text() === stops.find((s) => s.id === 'contact').title);
+  await type('sudo ls'); ok('the easter egg answers', /not in the blood/.test(await page.locator('.log').textContent()));
+  await type('exit'); await closed(page); ok('exit returns to the map', true);
+  await page.locator('#checkpoint-2').click(); await page.keyboard.press('Escape'); await closed(page); ok('Escape closes', true);
+  await page.locator('#checkpoint-2').click(); await page.waitForTimeout(250); await page.mouse.click(20, 400); await closed(page); ok('a click beside the popup closes it', true);
+
+  await page.locator('button[aria-label="Reset map position"]').click(); ok('reset returns to the start', await scroll() === 0);
+  await page.locator('button[aria-label="Zoom in"]').click(); ok('zoom in', await page.evaluate(() => { const v = document.querySelector('.viewport'); return v.dataset.zoomed === 'in' && v.scrollWidth > v.clientWidth; }));
+  await page.locator('.viewport').focus(); await page.keyboard.press('0'); ok('0 resets the zoom', await page.evaluate(() => document.querySelector('.viewport').dataset.zoomed) === 'fit');
+  await page.mouse.move(900, 600); await page.mouse.down(); await page.mouse.move(900, 300, { steps: 5 }); await page.mouse.up(); ok('dragging moves the map and opens nothing', await scroll() > 200 && await page.locator('.dossier').count() === 0);
+  await page.locator('button[aria-label="Menu"]').click(); ok('the menu lists every section', await page.locator('.index-panel button').count() === stops.length);
+  await page.keyboard.press('Escape'); ok('Escape closes the menu', await page.locator('.index-panel').isHidden());
+  await page.locator('button[aria-label="Switch to dark theme"]').click(); ok('dark theme', await page.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(11, 19, 23)'));
+  await page.reload(); await page.waitForSelector('.label'); ok('the choice is remembered', await page.evaluate(() => document.documentElement.dataset.theme) === 'dark'); ok('no errors on the long visit', !errors.length, errors.join(' | ')); await context.close();
+
+  /* contrast of the words that matter, in both themes */
+  for (const theme of ['light', 'dark']) {
+    const v = await open(1366, 768); if (theme === 'dark') await v.page.locator('button[aria-label="Switch to dark theme"]').click();
+    const ratios = await v.page.evaluate(() => { const css = getComputedStyle(document.documentElement), lum = (n) => { const x = css.getPropertyValue(n).trim().slice(1), f = x.length === 3 ? [...x].map((d) => d + d).join('') : x; const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255).map((u) => (u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      return [['--ink', '--canvas'], ['--soft', '--canvas'], ['--soft', '--sunken'], ['--accent', '--canvas'], ['--accent', '--sunken'], ['--on-solid', '--solid'], ['--on-solid', '--solid-hot']].map(([a, b]) => { const [p, q] = [lum(a), lum(b)].sort((x, y) => y - x); return [`${a} on ${b}`, (p + 0.05) / (q + 0.05)]; }); });
+    ratios.forEach(([n, r]) => ok(`${theme}: ${n}`, r >= 4.5, r.toFixed(2))); await v.context.close();
+  }
+  const calm = await open(1366, 768, { reducedMotion: 'reduce' }); await calm.page.locator('#checkpoint-1').click(); await calm.page.locator('.close').click(); await closed(calm.page); ok('works with reduced motion', !calm.errors.length); await calm.context.close();
+
+  console.log(`${good} passed, ${bad} failed`); await browser.close(); server?.kill(); process.exit(bad ? 1 : 0);
+})();

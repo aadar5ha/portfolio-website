@@ -2,18 +2,19 @@ import * as D from '../data';
 import type { IconName, SectionId, Skill } from '../../cms/schema';
 import { Markdown } from './Markdown';
 import { Icon } from './Icon';
-import { Prompt } from './Prompt';
 
-/* One component per section. They only lay out what content/site.json provides; no personal details belong here.
-   Each popup is one or two panes on a shared grid, and every pane starts with its command and heading, so the tops line up.
-   `head` is the section's own command and title; it opens the first pane. A field left empty is not shown. */
+/* One component per section, each laid out for what it holds. They only show what content/site.json provides; no personal details belong here.
+   `head` is the section's title and opens the first pane. What matters most in a section sits in a `.key` panel. A field left empty is not shown. */
 
 type Maybe<T = string> = T | null;
 const Out = ({ href, children }: { href: string; children: React.ReactNode }) => <a className="link" href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 const Row = ({ label, children }: { label: React.ReactNode; children: React.ReactNode }) => <div><dt>{label}</dt><dd>{children}</dd></div>;
-/** What `ls` really prints for an empty folder, and then what that means. */
-const Empty = ({ head, children }: { head: React.ReactNode; children: React.ReactNode }) => <section className="pane">{head}<p className="soft">total 0</p><p>{children}</p></section>;
-interface Props { head: React.ReactNode }
+/** Says so plainly when a section has nothing yet, and points to one that has. */
+const Empty = ({ head, onOpen, children }: Props & { children: React.ReactNode }) => {
+  const filled: SectionId = D.projects.length || D.skills.length ? 'projects' : 'about', to = D.checkpoints.find((c) => c.id === filled);
+  return <section className="pane">{head}<div className="key empty"><p>{children}</p>{to && <p className="links"><button type="button" className="link" onClick={() => onOpen(filled)}>See {to.title}</button></p>}</div></section>;
+};
+interface Props { head: React.ReactNode; onOpen: (id: SectionId) => void }
 const Tags = ({ of }: { of: string[] }) => <ul className="tags">{of.map((t) => <li key={t}>{t}</li>)}</ul>;
 const joined = (...parts: Maybe<string>[]) => parts.filter(Boolean).join(', ') || null;
 const month = (m: Maybe) => m && new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -21,21 +22,18 @@ const span = (a: Maybe<string | number>, b: Maybe<string | number>) => (a && b ?
 const isImage = (f: string) => /\.(png|jpg|webp)$/.test(f);
 
 function About({ head }: Props) {
-  const p = D.profile;
-  const facts = ([['Name', p.fullName], ['Status', p.status], ['Location', p.location], ['Studying', p.currentEducation], ['Goals', p.goals], ['Experience', p.experience]] as [string, Maybe][]).filter(([, v]) => v);
+  const p = D.profile, facts = ([['Name', p.fullName], ['Status', p.status], ['Location', p.location], ['Studying', p.currentEducation], ['Goals', p.goals], ['Experience', p.experience]] as [string, Maybe][]).filter(([, v]) => v);
   return <div className="panes">
     <section className="pane">
-      <div className={p.photo ? 'intro with-photo' : 'intro'}>{head}
-        {p.photo && <img className="portrait" src={p.photo} alt={p.fullName} width="168" height="168" />}
-        <div className="words">{p.introduction && <Markdown text={p.introduction} />}{p.biography && <Markdown text={p.biography} />}</div>
-      </div>
-      <dl className="rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}{p.interests.length > 0 && <Row label="Interests"><Tags of={p.interests} /></Row>}</dl>
+      <div className="intro">{p.photo && <img className="portrait" src={p.photo} alt={p.fullName} width="168" height="168" />}{head}</div>
+      {p.introduction && <div className="lead"><Markdown text={p.introduction} /></div>}{p.biography && <Markdown text={p.biography} />}
+      <dl className="key rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}{p.interests.length > 0 && <Row label="Interests"><Tags of={p.interests} /></Row>}</dl>
     </section>
     {D.education.length > 0 && <section className="pane" id="pane-education">
-      <div className="head"><Prompt run="cat education.txt" note="my studies" /><h3>Education</h3></div>
-      <ol className="timeline">{D.education.map((e) => {
-        const years = e.status === 'ongoing' && e.startYear ? `${e.startYear} – ${e.endYear ? `${e.endYear} (expected)` : 'present'}` : span(e.startYear, e.endYear), where = joined(e.institution, e.location), when = joined(years, e.status === 'planned' ? 'Planned' : null);
-        return <li key={e.id} data-now={e.status === 'ongoing' || undefined}><h4>{e.qualification}</h4>{e.field && <p>{e.field}</p>}{where && <p className="soft">{where}</p>}{when && <p className="soft">{when}</p>}{e.description && <Markdown text={e.description} />}{e.image && <p className="links"><Out href={e.image}>View certificate</Out></p>}</li>; })}</ol>
+      <div className="head"><h3>Education</h3></div>
+      <ol className="timeline">{[...D.education].sort((a, b) => Number(b.status === 'ongoing') - Number(a.status === 'ongoing')).map((e) => {
+        const years = e.status === 'ongoing' && e.startYear ? `${e.startYear} – ${e.endYear ? `${e.endYear} (expected)` : 'present'}` : span(e.startYear, e.endYear), where = joined(e.institution, e.location);
+        return <li key={e.id} data-now={e.status === 'ongoing' || undefined}><p className="chip">{{ ongoing: 'Now', completed: 'Completed', planned: 'Planned' }[e.status]}</p><h4>{e.qualification}</h4>{e.field && <p>{e.field}</p>}{where && <p>{where}</p>}{years && <p className="soft">{years}</p>}{e.description && <Markdown text={e.description} />}{e.image && <p className="links"><Out href={e.image}>View certificate</Out></p>}</li>; })}</ol>
     </section>}
   </div>;
 }
@@ -52,8 +50,8 @@ function SkillList({ skills }: { skills: Skill[] }) {
     {plain.length > 0 && <Tags of={plain.map((s) => s.name)} />}
   </div>;
 }
-function Experience({ head }: Props) {
-  if (!D.career.length) return <Empty head={head}>Nothing listed yet.</Empty>;
+function Experience({ head, onOpen }: Props) {
+  if (!D.career.length) return <Empty head={head} onOpen={onOpen}>Nothing listed yet.</Empty>;
   return <section className="pane">{head}<ul className="jobs">{D.career.map((e) => {
     const from = month(e.start), to = month(e.end), when = e.status === 'current' && from ? `${from} – ${to ?? 'present'}` : span(from, to);
     const kind = e.kind === 'none' ? null : e.kind;
@@ -61,8 +59,8 @@ function Experience({ head }: Props) {
 }
 
 /** Projects on one side, skills on the other, like the introduction and education in About me. `head` belongs to the first. */
-function SkillsAndProjects({ head }: Props) {
-  if (!D.skills.length && !D.projects.length) return <Empty head={head}>Nothing here yet.</Empty>;
+function SkillsAndProjects({ head, onOpen }: Props) {
+  if (!D.skills.length && !D.projects.length) return <Empty head={head} onOpen={onOpen}>Nothing here yet.</Empty>;
   const groups = skillGroups.map(([k, name]) => [name, D.skills.filter((s) => s.status === k)] as const).filter(([, l]) => l.length);
   const projects = D.projects.length > 0 && <ul className={D.projects.length > 1 ? 'cards projects' : 'cards projects solo'}>{D.projects.map((p) => { const meta = joined(p.featured ? 'Featured' : null, p.status, span(month(p.start), month(p.end))); return (
     <li className="card" key={p.id}>
@@ -79,25 +77,25 @@ function SkillsAndProjects({ head }: Props) {
         {(p.github || p.demo) && <p className="links">{p.github && <Out href={p.github}>GitHub</Out>}{p.demo && <Out href={p.demo}>Live demo</Out>}</p>}
       </div>
     </li>); })}</ul>;
-  const skills = groups.map(([name, l]) => <div className="skill-group" key={name}><h4>{name}</h4><SkillList skills={l} /></div>);
+  const skills = groups.map(([name, l]) => <div className={name === 'Using now' ? 'skill-group key' : 'skill-group'} key={name}><h4 className="chip">{name}</h4><SkillList skills={l} /></div>);
   if (!projects || !skills.length) return <section className="pane">{head}{projects || skills}</section>;
   return <div className="panes">
     <section className="pane" id="pane-projects">{head}{projects}</section>
-    <section className="pane" id="pane-skills"><div className="head"><Prompt run="ls skills/" note="what I know" /><h3>Skills</h3></div>{skills}</section>
+    <section className="pane" id="pane-skills"><div className="head"><h3>Skills</h3></div>{skills}</section>
   </div>;
 }
 
-function Credentials({ head }: Props) {
+function Credentials({ head, onOpen }: Props) {
   const names = { Certificate: 'Certificates', Academic: 'Academic', Award: 'Awards' };
-  if (!D.achievements.length) return <Empty head={head}>No credentials yet.</Empty>;
+  if (!D.achievements.length) return <Empty head={head} onOpen={onOpen}>No credentials yet.</Empty>;
   return <section className="pane">{head}{(['Certificate', 'Academic', 'Award'] as const).map((k) => { const l = D.achievements.filter((c) => c.kind === k); return l.length > 0 && (
     <div className="group" key={k}><h4>{names[k]}</h4><ul className="cards">{l.map((c) => { const by = joined(c.issuer, month(c.date), c.credentialId && `ID ${c.credentialId}`); return <li className="card" key={c.id}><h3>{c.title}</h3>{by && <p className="soft">{by}</p>}{c.description && <Markdown text={c.description} />}
       {(c.link || c.file) && <p className="links">{c.link && <Out href={c.link}>Verify<span className="sr"> {c.title}</span></Out>}{c.file && <Out href={c.file}>View certificate<span className="sr">: {c.title}</span></Out>}</p>}</li>; })}</ul></div>); })}</section>;
 }
 
-function Documents({ head }: Props) {
-  if (!D.documents.length) return <Empty head={head}>No documents yet.</Empty>;
-  return <section className="pane">{head}<ul className="cards">{D.documents.map((d) => <li className="card" key={d.id}><h3>{d.title}</h3>{d.description && <p>{d.description}</p>}
+function Documents({ head, onOpen }: Props) {
+  if (!D.documents.length) return <Empty head={head} onOpen={onOpen}>No documents yet.</Empty>;
+  return <section className="pane">{head}<ul className="cards">{D.documents.map((d) => <li className={d === D.cv ? 'card key' : 'card'} key={d.id}><h3>{d.title}</h3>{d.description && <p>{d.description}</p>}
     <p className="links">{d.file && (isImage(d.file) ? <Out href={d.file}>View<span className="sr"> {d.title}</span></Out> : <a className="link" href={d.file} download>Download<span className="sr"> {d.title}</span></a>)}{d.link && <Out href={d.link}>Read<span className="sr"> {d.title}</span></Out>}</p></li>)}</ul></section>;
 }
 
@@ -106,12 +104,12 @@ function Contact({ head }: Props) {
   if (!email && !links.length) return <section className="pane">{head}<p>Contact details are not listed yet.</p></section>;
   return <div className="panes">
     <section className="pane">{head}
-      {invitation && <p>{invitation}</p>}
-      {email && <div className="card mail"><h3>Email</h3><a className="link address" href={`mailto:${email}`}>{email}</a></div>}
-      {email && topics.length > 0 && <div className="group"><h4>Start an email about</h4><p className="links">{topics.map((t) => <a key={t} className="link" href={`mailto:${email}?subject=${encodeURIComponent(t)}`}>{t}</a>)}</p></div>}
+      {invitation && <div className="lead"><p>{invitation}</p></div>}
+      {email && <div className="key mail"><h3>Email</h3><a className="address" href={`mailto:${email}`}>{email}</a>
+        {topics.length > 0 && <><h4>Start an email about</h4><p className="links">{topics.map((t) => <a key={t} className="link" href={`mailto:${email}?subject=${encodeURIComponent(t)}`}>{t}</a>)}</p></>}</div>}
     </section>
-    {links.length > 0 && <section className="pane"><div className="head"><Prompt run="ls links/" note="find me elsewhere" /><h3>Links</h3></div>
-      <dl className="rows">{links.map((l) => <Row key={l.id} label={l.label}><Out href={l.url!}>{l.url!.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</Out></Row>)}</dl></section>}
+    {links.length > 0 && <section className="pane"><div className="head"><h3>Links</h3></div>
+      <dl className="rows stacked">{links.map((l) => <Row key={l.id} label={l.label}><Out href={l.url!}>{l.url!.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</Out></Row>)}</dl></section>}
   </div>;
 }
 
