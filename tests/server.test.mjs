@@ -85,14 +85,17 @@ try {
   ok('both sides changed the same field: the dashboard wins', merge({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 3, b: 4 }).a === 2 && merge({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 3, b: 4 }).b === 4);
   const old = clean({ ...held.published, edition: undefined, services: [{ id: 's', title: 'Old' }], career: [{ id: 'q', role: 'Tester', kind: 'Job' }] }); ok('skill levels stay between 1 and 100', clean({ skills: [{ name: 'a', percent: 40 }, { name: 'b', percent: 400 }, { name: 'c', percent: '<b>' }] }).skills.map((x) => x.percent).join() === '40,,');
   ok('older content opens', old.services[0].title === 'Old' && old.edition === 1 && old.career[0].kind === 'none');
-  // ---- from six islands to seven: what the owner has, published and unpublished, moves along
+  // ---- from six islands, and from seven, to eight: what the owner has, published and unpublished, moves along
   {
     const spot = (id, title, visible = true) => ({ id, title, intro: null, visible }), ship = clean(JSON.parse(readFileSync(new URL('../content/site.json', import.meta.url)))), { services, ...six } = structuredClone(ship);
     const before = clean({ ...six, edition: 4, map: { ...ship.map, checkpoints: [spot('about', 'About me'), spot('services', 'Experience'), spot('projects', 'Skills and Projects'), spot('credentials', 'Achievements and Certifications'), spot('documents', 'Documentation'), spot('contact', 'Contact')] } });
     const draft = clean({ ...before, documents: [{ id: 'cv', title: 'My CV', kind: 'cv', visible: false }], career: [{ id: 'x', role: 'Not published yet', visible: true }], map: { ...before.map, checkpoints: before.map.checkpoints.map((x) => (x.id === 'contact' ? { ...x, title: 'Say hello' } : x)) } });
     const now = merge(publicContent(before), draft, ship), names = now.map.checkpoints.filter((x) => x.visible).map((x) => x.title).join();
-    ok('seven islands in the new order, own names kept', names === 'About me,Projects,Services,Skills,Experience,Achievements and Certifications,Say hello', names);
+    ok('eight islands in the new order, own names kept', names === 'About me,Services,Skills,Projects,Experiences,Credentials,Write-ups,Say hello', names);
     ok('services arrive, unpublished work stays', services.length > 0 && now.services.length === services.length && now.documents[0].title === 'My CV' && now.career[0].role === 'Not published yet');
+    const { writeups, ...rest } = structuredClone(ship), seven = clean({ ...rest, edition: 6, map: { ...ship.map, checkpoints: [spot('about', 'About me'), spot('projects', 'Projects'), spot('services', 'Services'), spot('skills', 'Skills'), spot('experience', 'Experience'), spot('credentials', 'Achievements and Certifications'), spot('contact', 'Contact')] } });
+    const mine7 = structuredClone(seven); mine7.skills[0].percent = 77; mine7.map.checkpoints.find((x) => x.id === 'skills').title = 'My skills'; const then = merge(publicContent(seven), mine7, ship);
+    ok('from seven to eight, with the draft kept', then.map.checkpoints.map((x) => x.title + (x.visible ? '' : ' hidden')).join() === 'About me,Services,My skills,Projects,Experiences,Credentials,Write-ups,Contact' && then.skills[0].percent === 77 && Array.isArray(then.writeups), then.map.checkpoints);
   }
   // ---- ending
   ok('logout', (await call('POST', 'auth/logout')).status === 200 && (await get('/api/state', { headers: { cookie } })).status === 401);

@@ -22,7 +22,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   const check = async ([size, w, h]) => {
     const { page, errors, context } = await open(w, h), t = (n) => `${size}: ${n}`;
     ok(t('light theme first'), await page.evaluate(() => document.documentElement.dataset.theme === 'light' && getComputedStyle(document.documentElement).colorScheme === 'light'));
-    ok(t('all seven islands are there'), await page.locator('.stop .island').count() === 7 && stops.length === 7);
+    ok(t('all eight islands are there'), await page.locator('.stop .island').count() === 8 && stops.length === 8);
     const view = await page.evaluate(() => { const v = document.querySelector('.viewport'), l = document.querySelector('.land').getBoundingClientRect(); return { side: v.scrollWidth - v.clientWidth, page: document.documentElement.scrollWidth - innerWidth, land: l.width / innerWidth }; });
     ok(t('no sideways scroll'), view.side <= 0 && view.page <= 0, JSON.stringify(view));
     ok(t('islands are large'), view.land > (w < 900 ? 0.85 : 0.55), view.land);
@@ -83,6 +83,10 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await type('skills'); await page.waitForTimeout(600);
   const bars = await page.evaluate(() => [...document.querySelectorAll('.skills > li')].map((li) => { const m = li.querySelector('.meter'); return { name: li.querySelector('h3').textContent, says: li.querySelector('.skill-top b')?.textContent, share: m && m.firstElementChild.getBoundingClientRect().width / m.getBoundingClientRect().width, parts: m?.children.length }; }));
   ok('every skill bar is one piece and as long as its percentage', bars.length === c.skills.filter((s) => s.visible).length && bars.every((b) => { const { percent } = c.skills.find((x) => x.name === b.name); return percent ? b.says === `${percent}%` && b.parts === 1 && Math.abs(b.share - percent / 100) < 0.01 : !b.says && b.share === null; }), JSON.stringify(bars));
+  if (c.writeups.some((w) => w.visible && /^```/m.test(w.body ?? ''))) {
+    await type('writeups'); const box = page.locator('.writeups > li').first(); ok('a write-up starts folded', await box.locator('.written').isHidden()); await box.locator('summary').click();
+    ok('a write-up opens, with code kept as typed', await box.locator('.written').isVisible() && /\n\n  # a comment, \*\*not bold\*\*/.test(await box.locator('pre').textContent()) && await box.locator('ol li').count() === 2);
+  }
   await type('education'); ok('a word can open part of a section', await text() === stops[0].title);
   await type('exit'); await closed(page); ok('exit returns to the map', true);
   await page.locator('#checkpoint-2').click(); await page.keyboard.press('Escape'); await closed(page); ok('Escape closes', true);
@@ -95,9 +99,11 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     await page.mouse.move(...spot); await page.waitForTimeout(380); const over = await look(); await page.mouse.move(5, 5); await page.waitForTimeout(380); const after = await look();
     ok(`island ${i + 1} grows with an outline on hover`, over.w > rest.w * 1.05 && over.line && over.inside, JSON.stringify(over)); ok(`island ${i + 1} returns afterwards`, !rest.line && !after.line && Math.abs(after.w - rest.w) < 1);
   }
-  for (const i of [0, 2, 6]) { await page.evaluate((k) => document.querySelectorAll('.land')[k].scrollIntoView({ block: 'center' }), i); await page.waitForTimeout(150); ok(`the header marks island ${i + 1}`, await page.locator('.quick [aria-current]').count() === 1 && stops[i].title.startsWith(await page.locator('.quick [aria-current]').textContent())); }
+  for (const i of [0, 2, 5, 7]) { await page.evaluate((k) => document.querySelectorAll('.land')[k].scrollIntoView({ block: 'center' }), i); await page.waitForTimeout(150); ok(`the header marks island ${i + 1}`, await page.locator('.quick [aria-current]').count() === 1 && stops[i].title.startsWith(await page.locator('.quick [aria-current]').textContent())); }
+  for (const w of [1180, 1240, 1300, 1341]) { await page.setViewportSize({ width: w, height: 768 }); ok(`the header stays on one line at ${w}`, await page.evaluate(() => document.querySelector('.masthead').offsetHeight <= 65 && [...document.querySelectorAll('.quick button')].every((b) => b.offsetHeight <= 45 && b.scrollWidth <= b.offsetWidth) && document.documentElement.scrollWidth <= innerWidth && document.querySelector('.tools').getBoundingClientRect().right <= innerWidth)); }
+  await page.setViewportSize({ width: 1366, height: 768 });
   ok('the header lists every island', await page.locator('.quick button').count() === stops.length);
-  await page.locator('#checkpoint-7').click(); await page.waitForSelector('.dossier'); await page.waitForTimeout(300); ok('the open island keeps its outline', await page.evaluate(() => getComputedStyle(document.querySelectorAll('.outline')[6]).visibility === 'visible' && document.querySelectorAll('.stop[data-open]').length === 1)); await page.locator('.close').click(); await closed(page);
+  await page.locator('#checkpoint-8').click(); await page.waitForSelector('.dossier'); await page.waitForTimeout(300); ok('the open island keeps its outline', await page.evaluate(() => getComputedStyle(document.querySelectorAll('.outline')[7]).visibility === 'visible' && document.querySelectorAll('.stop[data-open]').length === 1)); await page.locator('.close').click(); await closed(page);
   const gap = () => page.evaluate(() => document.querySelector('#checkpoint-1').getBoundingClientRect().top - document.querySelector('.welcome').getBoundingClientRect().bottom);
   await page.evaluate(() => { document.querySelector('.viewport').scrollTop = 0; document.querySelector('.welcome p').textContent = 'A much longer introduction. '.repeat(16); }); await page.waitForTimeout(80);
   ok('a long welcome text pushes the map down', await gap() >= 20, await gap());

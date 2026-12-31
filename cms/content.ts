@@ -44,6 +44,7 @@ export function clean(input: unknown): Content {
   // Before edition 5 there were six islands: Experience was called `services`, skills shared the projects island, and documents had their own.
   const old = (out.edition as number) < 5, points = list(map.checkpoints, 12).map(obj).map((p) => (old && p.id === 'services' ? { ...p, id: 'experience' } : p));
   if (old) points.push({ id: 'services', title: 'Services' }, { id: 'skills', title: 'Skills' });
+  if ((out.edition as number) < 7) points.push({ id: 'writeups', title: 'Write-ups' }); // the eighth island arrived with edition 7; it must not start hidden in a saved draft
   const seen = new Map<SectionId, Obj>();
   for (const p of points) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p);
   for (const id of SECTION_IDS) if (!seen.has(id)) seen.set(id, { title: id, visible: false });
@@ -68,6 +69,7 @@ export function problems(c: Content): Problem[] {
       const name = `${label}: ${e[title] || `untitled ${one}`}`, add = (message: string) => out.push({ where: name, page: k, id: e.id as string, message });
       check(defs, e, k, name, e.id as string);
       if (k === 'documents' && !e.file && !e.link) add('Add a file or a link, or hide this document.');
+      if (k === 'writeups' && !e.body && !e.link) add('Write the text or add a link, or hide this write-up.');
       if (k === 'education' && e.startYear && e.endYear && (e.endYear as number) < (e.startYear as number)) add('The end year is before the start year.');
       if (k === 'career' && e.start && e.end && (e.end as string) < (e.start as string)) add('The end date is before the start date.');
       if (k === 'projects' && e.start && e.end && (e.end as string) < (e.start as string)) add('The completion date is before the start date.');

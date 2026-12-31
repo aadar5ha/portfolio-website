@@ -29,7 +29,7 @@ export const PROFILE: Field[] = [
 ];
 
 export interface Collection { key: CollectionKey; label: string; one: string; title: string; fields: Field[]; blank: Record<string, unknown>; intro: string }
-export type CollectionKey = 'education' | 'services' | 'career' | 'skills' | 'projects' | 'achievements' | 'documents';
+export type CollectionKey = 'education' | 'services' | 'career' | 'skills' | 'projects' | 'achievements' | 'writeups' | 'documents';
 
 export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Actively learning'], ['future', 'Future interest']] as const;
 const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
@@ -89,7 +89,7 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('gallery', 'Screenshots', 'gallery'),
     f('featured', 'Featured project', 'toggle'), visible,
   ] },
-  achievements: { key: 'achievements', label: 'Achievements', one: 'achievement', title: 'title', intro: 'Certificates, academic results and awards you hold.', blank: { kind: 'Certificate' }, fields: [
+  achievements: { key: 'achievements', label: 'Credentials', one: 'credential', title: 'title', intro: 'Certificates, academic results and awards you hold.', blank: { kind: 'Certificate' }, fields: [
     f('title', 'Title', 'text', { required: true, max: 160 }),
     f('kind', 'Type', 'select', { half: true, options: [['Certificate', 'Certificate'], ['Academic', 'Academic'], ['Award', 'Award']] }),
     f('issuer', 'Issuing organization', 'text', { max: 120, half: true }),
@@ -97,6 +97,15 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('link', 'Verification URL', 'url', { placeholder: 'https://…' }),
     f('description', 'Description', 'long', { max: 1500 }),
     f('file', 'Certificate file or image', 'file'), visible,
+  ] },
+  writeups: { key: 'writeups', label: 'Write-ups', one: 'write-up', title: 'title', intro: 'How you solved a lab or a CTF challenge, in the order visitors see them. Write only about systems you were allowed to test, and check the rules of the lab first: some ask you to wait before sharing a solution.', blank: { level: 'none' }, fields: [
+    f('title', 'Title', 'text', { required: true, max: 160, placeholder: 'SQL injection in a login form' }),
+    f('platform', 'Lab or event', 'text', { max: 80, half: true, placeholder: 'PortSwigger, TryHackMe, picoCTF' }),
+    f('level', 'Difficulty', 'select', { half: true, options: [['none', 'Not shown'], ['Easy', 'Easy'], ['Medium', 'Medium'], ['Hard', 'Hard']] }),
+    f('date', 'Date', 'month', { half: true }), f('link', 'Or a link', 'url', { half: true, placeholder: 'https://…', help: 'For a write-up published somewhere else.' }),
+    f('summary', 'In one or two sentences', 'text', { max: 300 }),
+    f('body', 'The write-up', 'long', { max: 20000, help: 'A good order: the goal, what you tried, what worked, how to fix it. Start a line with # for a heading. Put commands between two lines of ``` to show them as code.' }),
+    f('tags', 'Tools and topics', 'tags'), f('gallery', 'Screenshots', 'gallery', { help: 'Hide passwords, keys and names of other people first.' }), visible,
   ] },
   documents: { key: 'documents', label: 'Documentation', one: 'document', title: 'title', intro: 'Your CV, technical documents and links to published writing. Visitors find them in About me, and a CV also gets the Download CV button at the top.', blank: { kind: 'technical', visible: false }, fields: [
     f('title', 'Title', 'text', { required: true, max: 120, half: true }),
@@ -117,10 +126,10 @@ export const WELCOME: Field[] = [
   f('greeting', 'Greeting', 'text', { max: 80 }), f('summary', 'What you do', 'text', { max: 240 }),
   f('availability', 'Open to', 'text', { max: 120, help: 'Tell clients and recruiters early, for example freelance work, internships or junior roles. Left empty, it is not shown.' }), f('invite', 'Invitation to explore', 'text', { max: 120 }),
 ];
-export const SECTION_IDS = ['about', 'projects', 'services', 'skills', 'experience', 'credentials', 'contact'] as const;
+export const SECTION_IDS = ['about', 'services', 'skills', 'projects', 'experience', 'credentials', 'writeups', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
-export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile, education and documents', projects: 'Projects', services: 'Services', skills: 'Skills', experience: 'Experience', credentials: 'Achievements', contact: 'Contact and social links' };
-export const ISLAND_NAMES = ['Lake hills', 'Grid city', 'Temple terraces', 'Forest archive', 'Open pit', 'Sagarmatha', 'Harbour'];
+export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile, education and documents', services: 'Services', skills: 'Skills', projects: 'Projects', experience: 'Experience', credentials: 'Credentials', writeups: 'Write-ups', contact: 'Contact and social links' };
+export const ISLAND_NAMES = ['Lake hills', 'Temple terraces', 'Forest archive', 'Grid city', 'Open pit', 'Sagarmatha', 'Rhododendron hills', 'Harbour'];
 export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
 export const FOOTER: Field[] = [
   f('handle', 'Handle', 'text', { max: 40, half: true }), f('since', 'Copyright from', 'year', { half: true, help: 'The current year is added by itself.' }),
@@ -137,12 +146,13 @@ interface Career extends Entry { role: string; organization: Maybe; kind: string
 export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; percent?: Maybe<number>; years?: Maybe; description: Maybe; icon: Maybe; projects: string[] }
 interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
 interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
+interface Writeup extends Entry { title: string; platform: Maybe; level: 'none' | 'Easy' | 'Medium' | 'Hard'; date: Maybe; link: Maybe; summary: Maybe; body: Maybe; tags: string[]; gallery: { file: string; alt: string }[] }
 interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
 export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visible: boolean }
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */
   edition: number;
-  profile: Profile; education: Education[]; services: Service[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
+  profile: Profile; education: Education[]; services: Service[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; writeups: Writeup[]; documents: Doc[];
   contact: { email: Maybe; invitation: Maybe; topics: string[]; links: { id: string; label: string; url: Maybe }[] };
   map: { welcome: { greeting: Maybe; summary: Maybe; availability: Maybe; invite: Maybe }; checkpoints: Checkpoint[] };
   footer: { handle: Maybe; since: Maybe<number>; tagline: Maybe; rights: Maybe; notice: Maybe };

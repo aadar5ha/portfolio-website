@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 /** **bold**, *italic*, `code` and [links](https://…). Text is never treated as HTML, so nothing typed in the dashboard can run as code. */
 function inline(text: string): ReactNode[] {
@@ -11,10 +11,11 @@ function inline(text: string): ReactNode[] {
     return t;
   });
 }
-/** A small, safe part of Markdown: paragraphs, headings (#), lists (- item) and the inline marks above. */
-export const Markdown = ({ text }: { text: string }) => <>{text.split(/\n\s*\n/).filter((b) => b.trim()).map((block, i) => {
+const blocks = (text: string) => text.split(/\n\s*\n/).filter((b) => b.trim()).map((block, i) => {
   const lines = block.trim().split('\n'), head = /^#{1,4}\s+(.+)$/.exec(lines[0]);
   if (head && lines.length === 1) return <h4 key={i}>{inline(head[1])}</h4>;
-  if (lines.every((l) => /^\s*[-*]\s+/.test(l))) return <ul key={i} className="bullets">{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*[-*]\s+/, ''))}</li>)}</ul>;
+  for (const [mark, List] of [[/^\s*[-*]\s+/, 'ul'], [/^\s*\d+[.)]\s+/, 'ol']] as const) if (lines.every((l) => mark.test(l))) return <List key={i} className="bullets">{lines.map((l, j) => <li key={j}>{inline(l.replace(mark, ''))}</li>)}</List>;
   return <p key={i}>{lines.flatMap((l, j) => (j ? [<br key={`b${j}`} />, ...inline(l)] : inline(l)))}</p>;
-})}</>;
+});
+/** A small, safe part of Markdown: paragraphs, headings (#), lists (- item, 1. item), code between two lines of ``` and the inline marks above. */
+export const Markdown = ({ text }: { text: string }) => <>{text.split(/^```.*\n([\s\S]*?)\n?^```[ \t]*$/m).map((part, i) => (i % 2 ? <pre key={i}><code>{part}</code></pre> : <Fragment key={i}>{blocks(part)}</Fragment>))}</>;

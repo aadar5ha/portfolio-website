@@ -156,12 +156,6 @@
         "visible": true
       },
       {
-        "id": "projects",
-        "title": "Projects",
-        "intro": null,
-        "visible": true
-      },
-      {
         "id": "services",
         "title": "Services",
         "intro": "What I do, and what I can help you with.",
@@ -170,6 +164,12 @@
       {
         "id": "skills",
         "title": "Skills",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "projects",
+        "title": "Projects",
         "intro": null,
         "visible": true
       },
@@ -183,6 +183,12 @@
         "id": "credentials",
         "title": "Credentials and achievements",
         "intro": "A record of certificates, academic achievements and awards.",
+        "visible": true
+      },
+      {
+        "id": "writeups",
+        "title": "Write-ups",
+        "intro": null,
         "visible": true
       },
       {
@@ -200,6 +206,24 @@
     "rights": "All rights reserved.",
     "notice": "The design, map and artwork may not be copied or reused without permission."
   },
-  "edition": 5,
-  "career": []
+  "edition": 7,
+  "career": [],
+  "writeups": [
+    {
+      "id": "first",
+      "title": "Sample write-up",
+      "platform": "Sample lab",
+      "level": "Easy",
+      "date": "2026-05",
+      "link": null,
+      "summary": "What the lab was about, in a sentence.",
+      "body": "# The goal\n\nLog in without a password.\n\n# What worked\n\n1. Read the form\n2. Try a quote\n\n```\ncurl https://lab.example/login\n\n  # a comment, **not bold**\n```\n\n# How to fix it\n\nUse `prepared statements`.",
+      "tags": [
+        "SQL injection",
+        "Burp Suite"
+      ],
+      "gallery": [],
+      "visible": true
+    }
+  ]
 }

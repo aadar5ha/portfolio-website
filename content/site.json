@@ -1,5 +1,5 @@
 {
-  "edition": 6,
+  "edition": 7,
   "profile": {
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
@@ -165,7 +165,7 @@
       "id": "aadar5ha-portfolio",
       "name": "aadar5ha portfolio",
       "status": "Ongoing",
-      "summary": "This website: a portfolio explored as a scrolling chart of seven floating islands, each opening a section.",
+      "summary": "This website: a portfolio explored as a scrolling chart of eight floating islands, each opening a section.",
       "details": null,
       "stack": [
         "React",
@@ -185,6 +185,7 @@
     }
   ],
   "achievements": [],
+  "writeups": [],
   "documents": [],
   "contact": {
     "email": "aadarshaneupane400@gmail.com",
@@ -222,12 +223,6 @@
         "visible": true
       },
       {
-        "id": "projects",
-        "title": "Projects",
-        "intro": null,
-        "visible": true
-      },
-      {
         "id": "services",
         "title": "Services",
         "intro": null,
@@ -240,14 +235,26 @@
         "visible": true
       },
       {
+        "id": "projects",
+        "title": "Projects",
+        "intro": null,
+        "visible": true
+      },
+      {
         "id": "experience",
-        "title": "Experience",
+        "title": "Experiences",
         "intro": null,
         "visible": true
       },
       {
         "id": "credentials",
-        "title": "Achievements and Certifications",
+        "title": "Credentials",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "writeups",
+        "title": "Write-ups",
         "intro": null,
         "visible": true
       },

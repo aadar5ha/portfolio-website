@@ -50,6 +50,7 @@ function Experience({ head, onOpen }: Props) {
     return <Job key={e.id} icon={e.icon} title={joined(e.role, e.organization)!} meta={e.status === 'goal' ? joined('Goal', e.location) : joined(kind, when, e.location)} text={e.description} />; })}</ul></section>;
 }
 
+const Gallery = ({ of, name }: { of: { file: string; alt: string }[]; name: string }) => of.length > 0 && <div className="gallery">{of.map((g, i) => <a key={g.file} href={g.file} target="_blank" rel="noopener"><img src={g.file} alt={g.alt || `${name}, screenshot ${i + 1}`} width="320" height="180" loading="lazy" decoding="async" /></a>)}</div>;
 function Projects({ head, onOpen }: Props) {
   if (!D.projects.length) return <Empty head={head} onOpen={onOpen}>No projects yet.</Empty>;
   return <section className="pane">{head}<ul className={D.projects.length > 1 ? 'cards projects' : 'cards projects solo'}>{D.projects.map((p) => { const meta = joined(p.featured ? 'Featured' : null, p.status, span(month(p.start), month(p.end))); return (
@@ -62,7 +63,7 @@ function Projects({ head, onOpen }: Props) {
         {p.stack.length > 0 && <Tags of={p.stack} />}
         {(p.details || p.gallery.length > 0) && <details><summary className="link">More about this project</summary>
           {p.details && <Markdown text={p.details} />}
-          {p.gallery.length > 0 && <div className="gallery">{p.gallery.map((g, i) => <a key={g.file} href={g.file} target="_blank" rel="noopener"><img src={g.file} alt={g.alt || `${p.name}, screenshot ${i + 1}`} width="320" height="180" loading="lazy" decoding="async" /></a>)}</div>}
+          <Gallery of={p.gallery} name={p.name} />
         </details>}
         {(p.github || p.demo) && <p className="links">{p.github && <Out href={p.github}>GitHub</Out>}{p.demo && <Out href={p.demo}>Live demo</Out>}</p>}
       </div>
@@ -88,7 +89,7 @@ function Skills({ head, onOpen }: Props) {
     return <li key={s.id}>
       <div className="skill-top">{s.icon && <img src={s.icon} alt="" width="20" height="20" />}<h3>{s.name}</h3>{s.percent && <b>{s.percent}%</b>}</div>
       {s.percent && <div className="meter" aria-hidden="true"><i style={{ width: `${s.percent}%` }} /></div>}
-      <Tags of={[s.percent && level(s.percent), STAGES[s.status], s.years, several && s.category].filter((t): t is string => !!t)} />
+      <Tags of={[s.percent && level(s.percent), STAGES[s.status], s.years, several && s.category !== s.name && s.category].filter((t): t is string => !!t)} />
       {s.description && <p>{s.description}</p>}{used.length > 0 && <p className="soft">Used in {used.join(', ')}</p>}
     </li>; })}</ul></section>;
 }
@@ -99,6 +100,14 @@ function Credentials({ head, onOpen }: Props) {
   return <section className="pane">{head}{(['Certificate', 'Academic', 'Award'] as const).map((k) => { const l = D.achievements.filter((c) => c.kind === k); return l.length > 0 && (
     <div className="group" key={k}><h4>{names[k]}</h4><ul className="cards">{l.map((c) => { const by = joined(c.issuer, month(c.date), c.credentialId && `ID ${c.credentialId}`); return <li className="card" key={c.id}><h3>{c.title}</h3>{by && <p className="soft">{by}</p>}{c.description && <Markdown text={c.description} />}
       {(c.link || c.file) && <p className="links">{c.link && <Out href={c.link}>Verify<span className="sr"> {c.title}</span></Out>}{c.file && <Out href={c.file}>View certificate<span className="sr">: {c.title}</span></Out>}</p>}</li>; })}</ul></div>); })}</section>;
+}
+
+function Writeups({ head, onOpen }: Props) {
+  if (!D.writeups.length) return <Empty head={head} onOpen={onOpen}>No write-ups yet.</Empty>;
+  return <section className="pane">{head}<ul className="writeups">{D.writeups.map((w) => { const meta = joined(w.platform, w.level === 'none' ? null : w.level, month(w.date)); return (
+    <li key={w.id}><h3>{w.title}</h3>{meta && <p className="soft">{meta}</p>}{w.summary && <p>{w.summary}</p>}{w.tags.length > 0 && <Tags of={w.tags} />}
+      {(w.body || w.gallery.length > 0) && <details><summary className="link">Read the write-up<span className="sr">: {w.title}</span></summary><div className="written">{w.body && <Markdown text={w.body} />}<Gallery of={w.gallery} name={w.title} /></div></details>}
+      {w.link && <p className="links"><Out href={w.link}>Read it at {new URL(w.link).hostname.replace(/^www\./, '')}<span className="sr">: {w.title}</span></Out></p>}</li>); })}</ul></section>;
 }
 
 /** The CV and other papers, below education in About me. */
@@ -124,4 +133,4 @@ function Contact({ head }: Props) {
   </div>;
 }
 
-export const sections: Record<SectionId, React.ComponentType<Props>> = { about: About, projects: Projects, services: Services, skills: Skills, experience: Experience, credentials: Credentials, contact: Contact };
+export const sections: Record<SectionId, React.ComponentType<Props>> = { about: About, projects: Projects, services: Services, skills: Skills, experience: Experience, credentials: Credentials, writeups: Writeups, contact: Contact };
