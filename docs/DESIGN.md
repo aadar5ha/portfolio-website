@@ -4,7 +4,7 @@ Text, pictures and the order of the islands are changed in the dashboard. This p
 
 | Part | Where |
 | --- | --- |
-| Colours of both themes | top of `src/styles/base.css` |
+| Colours of both themes, and the sky blue and lilac light behind the islands (`--sky`, `--lilac`) | top of `src/styles/base.css` |
 | Fonts, sizes, weights and spacing of all text | `src/styles/type.css`, and nowhere else |
 | Which theme opens first | the dashboard, under Settings |
 | Header, menu and CV button | `src/components/Header.tsx` |

@@ -1,11 +1,11 @@
 /* The design system: colours, and the parts shared by the header, map, popups and footer. Type is in type.css. */
 :root {
   color-scheme: light;
-  --canvas: #e6eae5; --surface: #f4f6f1; --raised: #fafbf7; --sunken: #e9ede7; --line: #12212a24; --line-strong: #12212a4d;
-  --ink: #12212a; --soft: #48585f; --accent: #00674f; --signal: #12b886; --solid: #12212a; --on-solid: #f4f6f1; --solid-hot: #00674f;
-  --shade: #12212a; --veil: #12212a66;
+  --canvas: #dbe9f7; --surface: #f2f6fc; --raised: #f9fbfe; --sunken: #e5edf8; --line: #14213d24; --line-strong: #14213d4d;
+  --ink: #14213d; --soft: #46546d; --accent: #00674f; --signal: #12b886; --solid: #14213d; --on-solid: #f2f6fc; --solid-hot: #00674f;
+  --shade: #14213d; --veil: #14213d66; --sky: #6db4f2; --lilac: #a48bea; /* the light behind the islands, by turns */
   /* the circuit layer under every island is dark in both themes */
-  --board: #16303a; --board-side: #0c1f27; --trace: #4f8c86; --plate: #c3cbc5; --plate-side: #a3aea8;
+  --board: #16303a; --board-side: #0c1f27; --trace: #4f8c86; --plate: #c6d1e8; --plate-side: #a3aed0;
   --ease: cubic-bezier(.22, .7, .25, 1);
 }
 :root[data-theme=dark] {

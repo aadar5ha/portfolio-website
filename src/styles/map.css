@@ -5,9 +5,9 @@
 .sizer { position: relative; overflow: hidden; overflow: clip; }
 .world { position: absolute; left: 0; top: 0; height: calc(100% / var(--k)); transform-origin: 0 0; transform: scale(var(--k)); background: url(../map/generated/contours.svg); }
 .world > * { position: absolute; left: 0; top: var(--room); } .net, .air { pointer-events: none; }
-/* behind the islands: a light in each one's own colour, and quiet places where the words stand */
+/* behind the islands: a light, blue as the sky and lilac by turns, in the dark each island's own colour, and quiet places where the words stand */
 /* cut off at the edges of the map: anything that hangs over would let the browser scroll the map out of place */
-.world > .air { top: 0; width: 100%; height: 100%; overflow: hidden; } .air > * { position: absolute; translate: 0 var(--room); } .glow { width: 1800px; height: 1160px; margin: -520px 0 0 -900px; background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 40%, transparent), transparent); } [data-theme=dark] .glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 26%, transparent), transparent); }
+.world > .air { top: 0; width: 100%; height: 100%; overflow: hidden; } .air > * { position: absolute; translate: 0 var(--room); } .glow { width: 1800px; height: 1160px; margin: -520px 0 0 -900px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 46%, transparent), transparent); } .glow:nth-child(odd) { background: radial-gradient(closest-side, color-mix(in srgb, var(--lilac) 38%, transparent), transparent); } [data-theme=dark] .glow.glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 26%, transparent), transparent); }
 .dawn { left: 0; top: calc(0px - var(--room)); width: 860px; height: 260px; background: linear-gradient(var(--canvas), transparent); }
 .quiet { background: radial-gradient(closest-side, var(--canvas) 55%, transparent); }
 .net text { fill: var(--soft); stroke: none; opacity: .7; }
