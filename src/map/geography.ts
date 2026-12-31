@@ -75,5 +75,5 @@ export const ISLANDS: Island[] = [
     blocks: [...pages(70, 40, 92, 5), ...pages(150, 100, 80, 3), ...pages(46, 122, 70, 2)], things: [['dome', -26, 78, 27], ['solar', -146, 84, 2]], circuits: [[190, 60, 1, 4], [20, 90, 3, 3]], place: { text: 'Gurans Danda', note: '2 850 m', x: 250, y: -112 } },
   { biome: 'dune', radius: [440, 325], seed: 47, rough: 0.86, levels: 5, rise: 11, turn: 18, // a harbour with a relay mast
     hills: [[-120, -80, 170, 0.75], [230, -30, 100, 0.4]], lakes: [], bays: [[150, 300, 120, 0.9]], woods: [[-280, 30, 56, 18], [250, 70, 50, 14]],
-    blocks: [[40, 60, 56, 26, 20], [84, 92, 56, 26, 20], [-6, 30, 40, 26, 28]], solar: [1], things: [['mast', 66, -56, 84], ['dish', 112, -34, 17], ['dish', 148, -10, 13]], circuits: [[-120, 40, 3, 4], [110, 60, 1, 5], [-120, 40, 2, 3]], place: { text: 'Naulo Bandar', note: '120 m', x: -120, y: -84 } },
+    blocks: [[40, 60, 56, 26, 20], [84, 92, 56, 26, 20], [-6, 30, 40, 26, 28]], solar: [1], things: [['mast', 66, -56, 84], ['dish', 112, -34, 17], ['dish', 148, -10, 13]], circuits: [[-120, 40, 3, 4], [110, 60, 1, 5], [-120, 40, 2, 3]], place: { text: 'Kalo Danda', note: '120 m', x: -120, y: -84 } },
 ];
