@@ -50,6 +50,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     const link = page.locator('.cv');
     if (cv) { ok(t('Download CV shows'), await link.isVisible() && await link.textContent() === 'CV' && await link.getAttribute('aria-label') === 'Download CV'); const r = await page.request.get(new URL(await link.getAttribute('href'), SITE).href); ok(t('the CV opens under a clear name'), r.ok() && /-CV\.(pdf|docx)$/.test(await link.getAttribute('download'))); }
     else ok(t('no dead CV button'), await link.count() === 0);
+    ok(t('the browser tab has its title, the header only the name'), await page.title() === (c.profile.tabTitle ?? c.profile.displayName) && await page.locator('.masthead h1').textContent() === c.profile.displayName, await page.title());
     ok(t('header fits'), await page.evaluate(() => [...document.querySelectorAll('.masthead > *, .tools > *')].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) && document.querySelector('.masthead').offsetHeight < 80));
 
     for (let i = 0; i < stops.length; i++) {

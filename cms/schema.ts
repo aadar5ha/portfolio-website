@@ -15,7 +15,8 @@ const visible = f('visible', 'Show on the public website', 'toggle', { help: 'Wh
 
 export const PROFILE: Field[] = [
   f('fullName', 'Full name', 'text', { required: true, max: 80, half: true }),
-  f('displayName', 'Display name', 'text', { required: true, max: 40, half: true, help: 'Shown at the top of the map and in the browser tab.' }),
+  f('displayName', 'Display name', 'text', { required: true, max: 40, half: true, help: 'Shown at the top of the map.' }),
+  f('tabTitle', 'Browser tab title', 'text', { max: 60, half: true, help: 'Left empty, the tab shows your display name.' }),
   f('status', 'Current status', 'text', { max: 80, half: true, placeholder: 'Student, freelancer, open to opportunities' }),
   f('location', 'Location', 'text', { max: 80, half: true, placeholder: 'City, Country' }),
   f('currentEducation', 'Current education', 'text', { max: 120, half: true }),
@@ -138,7 +139,7 @@ export const FOOTER: Field[] = [
 /* ---------------------------------------------------------------- the types that follow from it */
 type Maybe<T = string> = T | null;
 interface Entry { id: string; visible: boolean }
-interface Profile { fullName: string; displayName: string; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
+interface Profile { fullName: string; displayName: string; tabTitle: Maybe; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
 interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
 interface Service extends Entry { title: string; icon?: IconName; description: Maybe; includes: string[] }
 interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
