@@ -174,35 +174,11 @@
       "visible": true
     }
   ],
-  "achievements": [
-    {
-      "id": "e2e7f29d",
-      "title": "Google workshop",
-      "kind": "Certificate",
-      "issuer": "Google",
-      "date": null,
-      "credentialId": null,
-      "link": null,
-      "description": "This is the the certificate i got by participating smth",
-      "file": "uploads/6c95c0a1fcb5-screenshot-2026-12-31-22-43-42.webp",
-      "visible": true
-    },
-    {
-      "id": "92650065",
-      "title": "CTFS- 1st Place",
-      "kind": "Award",
-      "issuer": "NEPxCYBER",
-      "date": null,
-      "credentialId": null,
-      "link": null,
-      "description": "happened on 30 dec i got 1st hhaha",
-      "file": "uploads/54e7fd06f233-unnamed.webp",
-      "visible": true
-    }
-  ],
+  "achievements": [],
   "writeups": [
     {
       "id": "48638ea5",
+      "kind": "Write-up",
       "title": "Take screenshots in VM",
       "platform": "VM - Kali",
       "level": "Easy",
