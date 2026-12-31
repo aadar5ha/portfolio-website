@@ -9,4 +9,8 @@ import './styles/dossier.css';
 import './styles/type.css';
 import App from './App';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

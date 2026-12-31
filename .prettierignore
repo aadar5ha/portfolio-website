@@ -1,0 +1,11 @@
+# written by a program, or by the dashboard
+dist
+.wrangler
+package-lock.json
+content/site.json
+cms/server/pages.generated.json
+src/map/generated
+
+# written by hand, line by line
+*.md
+LICENSE

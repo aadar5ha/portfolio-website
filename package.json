@@ -13,7 +13,9 @@
     "check": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-content.ts",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning tests/server.test.mjs",
     "test:site": "node tests/site.test.cjs",
-    "test:browser": "node tests/dashboard.test.cjs"
+    "test:browser": "node tests/dashboard.test.cjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",
@@ -31,6 +33,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "d3-contour": "^4.0.3",
+    "prettier": "3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "wrangler": "^4.177.0"

@@ -112,12 +112,7 @@
       "status": "Ongoing",
       "summary": "This website: a portfolio explored as a scrolling chart of six floating islands, each opening a section.",
       "details": null,
-      "stack": [
-        "React",
-        "TypeScript",
-        "Vite",
-        "SVG"
-      ],
+      "stack": ["React", "TypeScript", "Vite", "SVG"],
       "github": null,
       "demo": null,
       "start": null,
@@ -134,11 +129,7 @@
   "contact": {
     "email": null,
     "invitation": "Have a project to build, a role to fill or an idea to work on together? Send a message.",
-    "topics": [
-      "Collaboration",
-      "Hiring inquiry",
-      "Something else"
-    ],
+    "topics": ["Collaboration", "Hiring inquiry", "Something else"],
     "links": []
   },
   "map": {
@@ -226,10 +217,7 @@
       "link": null,
       "summary": "What the lab was about, in a sentence.",
       "body": "# The goal\n\nLog in without a password.\n\n# What worked\n\n1. Read the form\n2. Try a quote\n\n```\ncurl https://lab.example/login\n\n  # a comment, **not bold**\n```\n\n# How to fix it\n\nUse `prepared statements`.",
-      "tags": [
-        "SQL injection",
-        "Burp Suite"
-      ],
+      "tags": ["SQL injection", "Burp Suite"],
       "gallery": [],
       "visible": true
     }
