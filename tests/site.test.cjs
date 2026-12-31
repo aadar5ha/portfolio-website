@@ -22,7 +22,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   const check = async ([size, w, h]) => {
     const { page, errors, context } = await open(w, h), t = (n) => `${size}: ${n}`;
     ok(t('light theme first'), await page.evaluate(() => document.documentElement.dataset.theme === 'light' && getComputedStyle(document.documentElement).colorScheme === 'light'));
-    ok(t('every island is there'), await page.locator('.stop .island').count() === stops.length);
+    ok(t('all seven islands are there'), await page.locator('.stop .island').count() === 7 && stops.length === 7);
     const view = await page.evaluate(() => { const v = document.querySelector('.viewport'), l = document.querySelector('.land').getBoundingClientRect(); return { side: v.scrollWidth - v.clientWidth, page: document.documentElement.scrollWidth - innerWidth, land: l.width / innerWidth }; });
     ok(t('no sideways scroll'), view.side <= 0 && view.page <= 0, JSON.stringify(view));
     ok(t('islands are large'), view.land > (w < 900 ? 0.85 : 0.55), view.land);
@@ -51,7 +51,7 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
         const tiny = [...d.querySelectorAll('.close, .next, .prev, .content button, .content .links a')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map((e) => e.className);
         const type = [...d.querySelectorAll('.content p, .content dd, .content dt, .content li')].filter((e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 13).length;
         return { w: b.width / innerWidth, h: b.height / innerHeight, side: c.scrollWidth - c.clientWidth, out, tiny, type, text: q('h2').textContent, top: c.scrollTop, close: q('.close').getBoundingClientRect().bottom <= innerHeight, foot: q('.paper > footer').getBoundingClientRect().bottom <= innerHeight + 1 }; });
-      ok(n('opens with its heading'), s.id === 'projects' ? /Projects|Skills/.test(m.text) : m.text === s.title, m.text);
+      ok(n('opens with its heading'), m.text === s.title, m.text);
       ok(n(w < 900 ? 'fills the screen' : 'leaves the map around it'), w < 900 ? m.w > 0.99 && m.h > 0.99 : m.w > 0.65 && m.w < 0.95 && m.h > 0.8 && m.h < 0.95, `${m.w} ${m.h}`);
       ok(n('nothing wider than the popup'), m.side <= 0 && !m.out, JSON.stringify(m)); ok(n('easy to tap'), !m.tiny.length, m.tiny.join()); ok(n('readable text'), !m.type); ok(n('buttons on screen'), m.close && m.foot && m.top === 0);
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${size.replace(' ', '-')}-${s.id}.png`) });
@@ -80,6 +80,10 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
   await type('clear'); ok('clear empties it', (await page.locator('.log').textContent()) === '');
   await type('cat contact'); ok('cat opens a section', await text() === stops.find((s) => s.id === 'contact').title);
   await type('sudo ls'); ok('the easter egg answers', /not in the blood/.test(await page.locator('.log').textContent()));
+  await type('skills'); const bars = await page.evaluate(() => [...document.querySelectorAll('.skills > li')].map((li) => ({ name: li.querySelector('h3').textContent, share: li.querySelector('.meter i').getBoundingClientRect().width / li.querySelector('.meter').getBoundingClientRect().width, steps: li.querySelectorAll('.meter [data-on]').length, says: li.querySelector('.skill-top .soft')?.textContent })));
+  await page.waitForTimeout(600); const filled = await page.evaluate(() => [...document.querySelectorAll('.skills > li')].map((li) => li.querySelector('.meter i').getBoundingClientRect().width / li.querySelector('.meter').getBoundingClientRect().width));
+  ok('every skill has a bar that tells the truth', bars.length === c.skills.filter((s) => s.visible).length && bars.every((b, i) => { const s = c.skills.find((x) => x.name === b.name); return s.percent ? b.says === `${s.percent}%` && Math.abs(filled[i] - s.percent / 100) < 0.01 : !b.says && b.steps === { current: 3, learning: 2, future: 1 }[s.status]; }), JSON.stringify(bars));
+  await type('education'); ok('a word can open part of a section', await text() === stops[0].title);
   await type('exit'); await closed(page); ok('exit returns to the map', true);
   await page.locator('#checkpoint-2').click(); await page.keyboard.press('Escape'); await closed(page); ok('Escape closes', true);
   await page.locator('#checkpoint-2').click(); await page.waitForTimeout(250); await page.mouse.click(20, 400); await closed(page); ok('a click beside the popup closes it', true);
@@ -91,6 +95,9 @@ const SIZES = [['desktop', 1366, 768], ['large desktop', 1920, 1080], ['small la
     await page.mouse.move(...spot); await page.waitForTimeout(380); const over = await look(); await page.mouse.move(5, 5); await page.waitForTimeout(380); const after = await look();
     ok(`island ${i + 1} grows with an outline on hover`, over.w > rest.w * 1.05 && over.line && over.inside, JSON.stringify(over)); ok(`island ${i + 1} returns afterwards`, !rest.line && !after.line && Math.abs(after.w - rest.w) < 1);
   }
+  for (const i of [0, 2, 6]) { await page.evaluate((k) => document.querySelectorAll('.land')[k].scrollIntoView({ block: 'center' }), i); await page.waitForTimeout(150); ok(`the header marks island ${i + 1}`, await page.locator('.quick [aria-current]').count() === 1 && stops[i].title.startsWith(await page.locator('.quick [aria-current]').textContent())); }
+  ok('the header lists every island', await page.locator('.quick button').count() === stops.length);
+  await page.locator('#checkpoint-7').click(); await page.waitForSelector('.dossier'); await page.waitForTimeout(300); ok('the open island keeps its outline', await page.evaluate(() => getComputedStyle(document.querySelectorAll('.outline')[6]).visibility === 'visible' && document.querySelectorAll('.stop[data-open]').length === 1)); await page.locator('.close').click(); await closed(page);
   const gap = () => page.evaluate(() => document.querySelector('#checkpoint-1').getBoundingClientRect().top - document.querySelector('.welcome').getBoundingClientRect().bottom);
   await page.evaluate(() => { document.querySelector('.viewport').scrollTop = 0; document.querySelector('.welcome p').textContent = 'A much longer introduction. '.repeat(16); }); await page.waitForTimeout(80);
   ok('a long welcome text pushes the map down', await gap() >= 20, await gap());

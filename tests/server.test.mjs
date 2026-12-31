@@ -74,16 +74,26 @@ try {
   // ---- content edited in the repository while the dashboard holds unpublished work
   const { clean, merge, publicContent } = await import('../cms/content.ts'), held = (await call('GET', 'state')).d, mine = structuredClone(held.draft), point = (c, id) => c.map.checkpoints.find((x) => x.id === id);
   mine.profile.location = 'Unpublished edit'; mine.skills[0].visible = false; mine.education.push({ ...mine.education[0], id: 'my-new-one', qualification: 'My new entry' }); r = await call('PUT', 'draft', { content: mine, version: held.saved.version });
-  const theirs = structuredClone(publicContent(held.published)), gone = theirs.skills.at(-1).id; theirs.edition += 1; point(theirs, 'projects').title = 'Skills and Projects'; theirs.skills = [...theirs.skills.filter((x) => x.id !== gone), { ...theirs.skills[0], id: 'from-repository', name: 'Repository skill' }];
+  const theirs = structuredClone(publicContent(held.published)), gone = theirs.skills.at(-1).id; theirs.edition += 1; point(theirs, 'projects').title = 'My projects'; theirs.skills = [...theirs.skills.filter((x) => x.id !== gone), { ...theirs.skills[0], id: 'from-repository', name: 'Repository skill' }];
   gh.commit({ 'content/site.json': JSON.stringify(theirs) }); writeFileSync(join(s.dir, 'content/site.json'), JSON.stringify(theirs)); put(await fingerprint(theirs));
   let after; for (let i = 0; i < 40; i++) { after = (await call('GET', 'state')).d; if (after?.published?.edition === theirs.edition) break; await new Promise((z) => setTimeout(z, 500)); }
-  const d2 = after.draft; ok('repository edits arrive in the draft', d2.edition === theirs.edition && point(d2, 'projects').title === 'Skills and Projects' && d2.skills.some((x) => x.id === 'from-repository') && !d2.skills.some((x) => x.id === gone), d2.skills);
+  const d2 = after.draft; ok('repository edits arrive in the draft', d2.edition === theirs.edition && point(d2, 'projects').title === 'My projects' && d2.skills.some((x) => x.id === 'from-repository') && !d2.skills.some((x) => x.id === gone), d2.skills);
   ok('unpublished and hidden work stays', d2.profile.location === 'Unpublished edit' && d2.skills.some((x) => x.id === mine.skills[0].id && !x.visible) && d2.education.some((x) => x.id === 'my-new-one'));
   ok('the website still counts as live', after.deployment.state === 'live', after.deployment);
   r = await call('POST', 'publish', { version: after.saved.version }); const out = JSON.parse(gh.file('content/site.json')); ok('publishing then needs no conflict', r.status === 200 && out.profile.location === 'Unpublished edit' && out.skills.some((x) => x.id === 'from-repository'), r);
   after = (await call('GET', 'state')).d; ok('nothing is left over afterwards', fingerprint && JSON.stringify(after.draft) === JSON.stringify(after.published));
   ok('both sides changed the same field: the dashboard wins', merge({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 3, b: 4 }).a === 2 && merge({ a: 1, b: 1 }, { a: 2, b: 1 }, { a: 3, b: 4 }).b === 4);
-  const old = clean({ ...held.published, edition: undefined, services: [{ id: 's', title: 'Old' }], career: [{ id: 'q', role: 'Tester', kind: 'Job' }] }); ok('older content opens', !('services' in old) && old.edition === 1 && old.career[0].kind === 'none');
+  const old = clean({ ...held.published, edition: undefined, services: [{ id: 's', title: 'Old' }], career: [{ id: 'q', role: 'Tester', kind: 'Job' }] }); ok('skill levels stay between 1 and 100', clean({ skills: [{ name: 'a', percent: 40 }, { name: 'b', percent: 400 }, { name: 'c', percent: '<b>' }] }).skills.map((x) => x.percent).join() === '40,,');
+  ok('older content opens', old.services[0].title === 'Old' && old.edition === 1 && old.career[0].kind === 'none');
+  // ---- from six islands to seven: what the owner has, published and unpublished, moves along
+  {
+    const spot = (id, title, visible = true) => ({ id, title, intro: null, visible }), ship = clean(JSON.parse(readFileSync(new URL('../content/site.json', import.meta.url)))), { services, ...six } = structuredClone(ship);
+    const before = clean({ ...six, edition: 4, map: { ...ship.map, checkpoints: [spot('about', 'About me'), spot('services', 'Experience'), spot('projects', 'Skills and Projects'), spot('credentials', 'Achievements and Certifications'), spot('documents', 'Documentation'), spot('contact', 'Contact')] } });
+    const draft = clean({ ...before, documents: [{ id: 'cv', title: 'My CV', kind: 'cv', visible: false }], career: [{ id: 'x', role: 'Not published yet', visible: true }], map: { ...before.map, checkpoints: before.map.checkpoints.map((x) => (x.id === 'contact' ? { ...x, title: 'Say hello' } : x)) } });
+    const now = merge(publicContent(before), draft, ship), names = now.map.checkpoints.filter((x) => x.visible).map((x) => x.title).join();
+    ok('seven islands in the new order, own names kept', names === 'About me,Projects,Services,Skills,Experience,Achievements and Certifications,Say hello', names);
+    ok('services arrive, unpublished work stays', services.length > 0 && now.services.length === services.length && now.documents[0].title === 'My CV' && now.career[0].role === 'Not published yet');
+  }
   // ---- ending
   ok('logout', (await call('POST', 'auth/logout')).status === 200 && (await get('/api/state', { headers: { cookie } })).status === 401);
   let last; for (let i = 0; i < 25; i++) last = await get('/api/auth/login'); ok('too many sign-ins are slowed down', last.headers.get('location') === '/admin/?problem=slow');

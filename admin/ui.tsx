@@ -76,6 +76,7 @@ function FieldInput({ field: f, value, set }: { field: Field; value: unknown; se
     <label htmlFor={id}>{f.label}{!f.required && !['select'].includes(f.type) && <small>Optional</small>}</label>
     {f.type === 'long' ? <Long {...p} /> : f.type === 'tags' ? <Tags {...p} /> : f.type === 'image' || f.type === 'file' ? <File {...p} /> : f.type === 'gallery' ? <Gallery {...p} /> : f.type === 'url' ? <Url {...p} />
       : f.type === 'select' ? <select id={id} aria-describedby={help} value={text} onChange={(e) => set(e.target.value)}>{f.options!.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        : f.type === 'percent' ? <input id={id} aria-describedby={help} type="number" inputMode="numeric" min={1} max={100} step={5} placeholder="40" value={(value as number) ?? ''} onChange={(e) => set(e.target.value ? Math.max(1, Math.min(100, Math.round(Number(e.target.value)))) : null)} />
         : f.type === 'year' ? <input id={id} aria-describedby={help} type="number" inputMode="numeric" min={1950} max={2100} placeholder="2026" value={(value as number) ?? ''} onChange={(e) => set(e.target.value ? Number(e.target.value) : null)} />
           : <input id={id} aria-describedby={help} type={f.type === 'month' ? 'month' : f.type === 'email' ? 'email' : 'text'} maxLength={f.max} placeholder={f.placeholder} value={text} onChange={(e) => set(e.target.value || (f.required ? '' : null))} />}
     {f.help && <p className="help" id={help}>{f.help}</p>}

@@ -20,6 +20,7 @@ function value(f: Field, v: unknown): unknown {
   switch (f.type) {
     case 'toggle': return f.key === 'visible' ? v !== false : v === true;
     case 'year': return Number.isInteger(v) && (v as number) >= 1950 && (v as number) <= 2100 ? v : null;
+    case 'percent': return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 100 ? v : null;
     case 'month': return typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : null;
     case 'select': return f.options!.some(([o]) => o === v) ? v : f.options![0][0];
     case 'tags': return [...new Set(list(v, 40).map((t) => str(t, 60)).filter(Boolean))];
@@ -40,8 +41,11 @@ export function clean(input: unknown): Content {
   for (const k of Object.keys(COLLECTIONS) as CollectionKey[]) { const used = new Set<string>(); out[k] = list(c[k], 200).map((e) => ({ id: ident(obj(e).id, used), ...fields(COLLECTIONS[k].fields, e) })); }
   const used = new Set<string>(), contact = obj(c.contact), map = obj(c.map);
   out.contact = { ...fields(CONTACT, contact), links: list(contact.links, 20).map((l) => ({ id: ident(obj(l).id, used), ...fields(LINK, l) })) };
+  // Before edition 5 there were six islands: Experience was called `services`, skills shared the projects island, and documents had their own.
+  const old = (out.edition as number) < 5, points = list(map.checkpoints, 12).map(obj).map((p) => (old && p.id === 'services' ? { ...p, id: 'experience' } : p));
+  if (old) points.push({ id: 'services', title: 'Services' }, { id: 'skills', title: 'Skills' });
   const seen = new Map<SectionId, Obj>();
-  for (const p of list(map.checkpoints, 6).map(obj)) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p);
+  for (const p of points) if (SECTION_IDS.includes(p.id as SectionId) && !seen.has(p.id as SectionId)) seen.set(p.id as SectionId, p);
   for (const id of SECTION_IDS) if (!seen.has(id)) seen.set(id, { title: id, visible: false });
   out.map = { welcome: fields(WELCOME, map.welcome), checkpoints: [...seen].map(([id, p]) => ({ id, ...fields(CHECKPOINT, p), visible: p.visible !== false })) };
   out.footer = fields(FOOTER, c.footer);

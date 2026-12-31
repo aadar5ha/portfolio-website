@@ -1,4 +1,5 @@
 import * as D from '../data';
+import { useState } from 'react';
 import type { IconName, SectionId, Skill } from '../../cms/schema';
 import { Markdown } from './Markdown';
 import { Icon } from './Icon';
@@ -11,7 +12,7 @@ const Out = ({ href, children }: { href: string; children: React.ReactNode }) =>
 const Row = ({ label, children }: { label: React.ReactNode; children: React.ReactNode }) => <div><dt>{label}</dt><dd>{children}</dd></div>;
 /** Says so plainly when a section has nothing yet, and points to one that has. */
 const Empty = ({ head, onOpen, children }: Props & { children: React.ReactNode }) => {
-  const filled: SectionId = D.projects.length || D.skills.length ? 'projects' : 'about', to = D.checkpoints.find((c) => c.id === filled);
+  const filled: SectionId = D.projects.length ? 'projects' : 'about', to = D.checkpoints.find((c) => c.id === filled);
   return <section className="pane">{head}<div className="key empty"><p>{children}</p>{to && <p className="links"><button type="button" className="link" onClick={() => onOpen(filled)}>See {to.title}</button></p>}</div></section>;
 };
 interface Props { head: React.ReactNode; onOpen: (id: SectionId) => void }
@@ -29,27 +30,18 @@ function About({ head }: Props) {
       {p.introduction && <div className="lead"><Markdown text={p.introduction} /></div>}{p.biography && <Markdown text={p.biography} />}
       <dl className="key rows">{facts.map(([k, v]) => <Row key={k} label={k}>{v}</Row>)}{p.interests.length > 0 && <Row label="Interests"><Tags of={p.interests} /></Row>}</dl>
     </section>
-    {D.education.length > 0 && <section className="pane" id="pane-education">
-      <div className="head"><h3>Education</h3></div>
+    {(D.education.length > 0 || D.documents.length > 0) && <section className="pane">
+      {D.education.length > 0 && <div id="pane-education"><div className="head"><h3>Education</h3></div>
       <ol className="timeline">{[...D.education].sort((a, b) => Number(b.status === 'ongoing') - Number(a.status === 'ongoing')).map((e) => {
         const years = e.status === 'ongoing' && e.startYear ? `${e.startYear} – ${e.endYear ? `${e.endYear} (expected)` : 'present'}` : span(e.startYear, e.endYear), where = joined(e.institution, e.location);
-        return <li key={e.id} data-now={e.status === 'ongoing' || undefined}><p className="chip">{{ ongoing: 'Now', completed: 'Completed', planned: 'Planned' }[e.status]}</p><h4>{e.qualification}</h4>{e.field && <p>{e.field}</p>}{where && <p>{where}</p>}{years && <p className="soft">{years}</p>}{e.description && <Markdown text={e.description} />}{e.image && <p className="links"><Out href={e.image}>View certificate</Out></p>}</li>; })}</ol>
+        return <li key={e.id} data-now={e.status === 'ongoing' || undefined}><p className="chip">{{ ongoing: 'Now', completed: 'Completed', planned: 'Planned' }[e.status]}</p><h4>{e.qualification}</h4>{e.field && <p>{e.field}</p>}{where && <p>{where}</p>}{years && <p className="soft">{years}</p>}{e.description && <Markdown text={e.description} />}{e.image && <p className="links"><Out href={e.image}>View certificate</Out></p>}</li>; })}</ol></div>}
+      {D.documents.length > 0 && <div id="pane-documents"><div className="head"><h3>Documents</h3></div><Documents /></div>}
     </section>}
   </div>;
 }
 
 /** One line of work: a drawing, what it is, and a few plain sentences. */
 const Job = ({ icon, title, meta, text }: { icon?: IconName; title: string; meta?: Maybe; text: Maybe }) => <li><Icon name={icon} title={title} /><div><h3>{title}</h3>{meta && <p className="soft">{meta}</p>}{text && <Markdown text={text} />}</div></li>;
-const skillGroups = [['current', 'Using now'], ['learning', 'Learning'], ['future', 'Exploring next']] as const;
-/** Skills with a description get their own lines; the others are tags. */
-function SkillList({ skills }: { skills: Skill[] }) {
-  const plain = skills.filter((s) => !s.description && !s.icon && !s.projects.length), rich = skills.filter((s) => !plain.includes(s));
-  return <div className="skill-list">
-    {rich.length > 0 && <dl>{rich.map((s) => { const used = D.projects.filter((p) => s.projects.includes(p.id)).map((p) => p.name); return (
-      <div key={s.id}><dt>{s.icon && <img className="skill-icon" src={s.icon} alt="" width="20" height="20" />}{s.name}</dt>{s.description && <dd>{s.description}</dd>}{used.length > 0 && <dd className="soft">Used in {used.join(', ')}</dd>}</div>); })}</dl>}
-    {plain.length > 0 && <Tags of={plain.map((s) => s.name)} />}
-  </div>;
-}
 function Experience({ head, onOpen }: Props) {
   if (!D.career.length) return <Empty head={head} onOpen={onOpen}>Nothing listed yet.</Empty>;
   return <section className="pane">{head}<ul className="jobs">{D.career.map((e) => {
@@ -58,11 +50,9 @@ function Experience({ head, onOpen }: Props) {
     return <Job key={e.id} icon={e.icon} title={joined(e.role, e.organization)!} meta={e.status === 'goal' ? joined('Goal', e.location) : joined(kind, when, e.location)} text={e.description} />; })}</ul></section>;
 }
 
-/** Projects on one side, skills on the other, like the introduction and education in About me. `head` belongs to the first. */
-function SkillsAndProjects({ head, onOpen }: Props) {
-  if (!D.skills.length && !D.projects.length) return <Empty head={head} onOpen={onOpen}>Nothing here yet.</Empty>;
-  const groups = skillGroups.map(([k, name]) => [name, D.skills.filter((s) => s.status === k)] as const).filter(([, l]) => l.length);
-  const projects = D.projects.length > 0 && <ul className={D.projects.length > 1 ? 'cards projects' : 'cards projects solo'}>{D.projects.map((p) => { const meta = joined(p.featured ? 'Featured' : null, p.status, span(month(p.start), month(p.end))); return (
+function Projects({ head, onOpen }: Props) {
+  if (!D.projects.length) return <Empty head={head} onOpen={onOpen}>No projects yet.</Empty>;
+  return <section className="pane">{head}<ul className={D.projects.length > 1 ? 'cards projects' : 'cards projects solo'}>{D.projects.map((p) => { const meta = joined(p.featured ? 'Featured' : null, p.status, span(month(p.start), month(p.end))); return (
     <li className="card" key={p.id}>
       {p.cover && <img className="cover" src={p.cover} alt={p.coverAlt ?? ''} width="640" height="360" loading="lazy" decoding="async" />}
       <div className="card-text">
@@ -76,13 +66,31 @@ function SkillsAndProjects({ head, onOpen }: Props) {
         </details>}
         {(p.github || p.demo) && <p className="links">{p.github && <Out href={p.github}>GitHub</Out>}{p.demo && <Out href={p.demo}>Live demo</Out>}</p>}
       </div>
-    </li>); })}</ul>;
-  const skills = groups.map(([name, l]) => <div className={name === 'Using now' ? 'skill-group key' : 'skill-group'} key={name}><h4 className="chip">{name}</h4><SkillList skills={l} /></div>);
-  if (!projects || !skills.length) return <section className="pane">{head}{projects || skills}</section>;
-  return <div className="panes">
-    <section className="pane" id="pane-projects">{head}{projects}</section>
-    <section className="pane" id="pane-skills"><div className="head"><h3>Skills</h3></div>{skills}</section>
-  </div>;
+    </li>); })}</ul></section>;
+}
+
+function Services({ head, onOpen }: Props) {
+  if (!D.services.length) return <Empty head={head} onOpen={onOpen}>No services listed yet.</Empty>;
+  const { email } = D.contact;
+  return <section className="pane">{head}<ul className="cards offers">{D.services.map((s) => <li className="card" key={s.id}><Icon name={s.icon} title={s.title} /><h3>{s.title}</h3>{s.description && <Markdown text={s.description} />}{s.includes.length > 0 && <Tags of={s.includes} />}
+    {email && <p className="links"><a className="link" href={`mailto:${email}?subject=${encodeURIComponent(s.title)}`}>Ask about this<span className="sr">: {s.title}</span></a></p>}</li>)}</ul></section>;
+}
+
+/** In the order they are shown, with how many of the three steps each one fills. */
+const STAGES = { current: ['Using now', 3], learning: ['Learning', 2], future: ['Exploring next', 1] } as const;
+const level = (percent: number) => (percent < 45 ? 'Beginner' : percent < 80 ? 'Intermediate' : 'Advanced');
+/** A bar for each skill. It shows the owner's own percentage; without one, the stage the skill is at, in three steps. */
+function Skills({ head, onOpen }: Props) {
+  if (!D.skills.length) return <Empty head={head} onOpen={onOpen}>No skills listed yet.</Empty>;
+  const several = new Set(D.skills.map((s) => s.category)).size > 1, stages = Object.keys(STAGES) as Skill['status'][];
+  return <section className="pane">{head}<ul className="skills">{stages.flatMap((k) => D.skills.filter((s) => s.status === k)).map((s) => {
+    const [stage, steps] = STAGES[s.status], used = D.projects.filter((p) => s.projects.includes(p.id)).map((p) => p.name);
+    return <li key={s.id}>
+      <div className="skill-top">{s.icon && <img src={s.icon} alt="" width="20" height="20" />}<h3>{s.name}</h3>{s.percent && <span className="soft">{s.percent}%</span>}</div>
+      {s.percent ? <div className="meter" aria-hidden="true"><i style={{ width: `${s.percent}%` }} /></div> : <div className="meter steps" aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} data-on={n <= steps || undefined} />)}</div>}
+      <Tags of={[s.percent && level(s.percent), stage, s.years, several && s.category].filter((t): t is string => !!t)} />
+      {s.description && <p>{s.description}</p>}{used.length > 0 && <p className="soft">Used in {used.join(', ')}</p>}
+    </li>; })}</ul></section>;
 }
 
 function Credentials({ head, onOpen }: Props) {
@@ -93,19 +101,22 @@ function Credentials({ head, onOpen }: Props) {
       {(c.link || c.file) && <p className="links">{c.link && <Out href={c.link}>Verify<span className="sr"> {c.title}</span></Out>}{c.file && <Out href={c.file}>View certificate<span className="sr">: {c.title}</span></Out>}</p>}</li>; })}</ul></div>); })}</section>;
 }
 
-function Documents({ head, onOpen }: Props) {
-  if (!D.documents.length) return <Empty head={head} onOpen={onOpen}>No documents yet.</Empty>;
-  return <section className="pane">{head}<ul className="cards">{D.documents.map((d) => <li className={d === D.cv ? 'card key' : 'card'} key={d.id}><h3>{d.title}</h3>{d.description && <p>{d.description}</p>}
-    <p className="links">{d.file && (isImage(d.file) ? <Out href={d.file}>View<span className="sr"> {d.title}</span></Out> : <a className="link" href={d.file} download>Download<span className="sr"> {d.title}</span></a>)}{d.link && <Out href={d.link}>Read<span className="sr"> {d.title}</span></Out>}</p></li>)}</ul></section>;
-}
+/** The CV and other papers, below education in About me. */
+const Documents = () => <ul className="cards">{D.documents.map((d) => <li className={d === D.cv ? 'card key' : 'card'} key={d.id}><h4>{d.title}</h4>{d.description && <p>{d.description}</p>}
+  <p className="links">{d.file && (isImage(d.file) ? <Out href={d.file}>View<span className="sr"> {d.title}</span></Out> : <a className="link" href={d.file} download>Download<span className="sr"> {d.title}</span></a>)}{d.link && <Out href={d.link}>Read<span className="sr"> {d.title}</span></Out>}</p></li>)}</ul>;
 
+/** For visitors whose browser has no email program behind `mailto:`. */
+function Copy({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return <button type="button" className="link" onClick={() => { navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 2000); }).catch(() => {}); }}><span aria-live="polite">{done ? 'Copied' : 'Copy address'}</span></button>;
+}
 function Contact({ head }: Props) {
   const { email, invitation, topics, links } = D.contact;
   if (!email && !links.length) return <section className="pane">{head}<p>Contact details are not listed yet.</p></section>;
   return <div className="panes">
     <section className="pane">{head}
       {invitation && <div className="lead"><p>{invitation}</p></div>}
-      {email && <div className="key mail"><h3>Email</h3><a className="address" href={`mailto:${email}`}>{email}</a>
+      {email && <div className="key mail"><h3>Email</h3><a className="address" href={`mailto:${email}`}>{email}</a><p className="links"><a className="link" href={`mailto:${email}`}>Write an email</a><Copy text={email} /></p>
         {topics.length > 0 && <><h4>Start an email about</h4><p className="links">{topics.map((t) => <a key={t} className="link" href={`mailto:${email}?subject=${encodeURIComponent(t)}`}>{t}</a>)}</p></>}</div>}
     </section>
     {links.length > 0 && <section className="pane"><div className="head"><h3>Links</h3></div>
@@ -113,4 +124,4 @@ function Contact({ head }: Props) {
   </div>;
 }
 
-export const sections: Record<SectionId, React.ComponentType<Props>> = { about: About, services: Experience, projects: SkillsAndProjects, credentials: Credentials, documents: Documents, contact: Contact };
+export const sections: Record<SectionId, React.ComponentType<Props>> = { about: About, projects: Projects, services: Services, skills: Skills, experience: Experience, credentials: Credentials, contact: Contact };

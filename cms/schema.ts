@@ -5,7 +5,7 @@
  *   - the public site gets its types from it.
  * To add a field: add one line here, then show it in src/components/sections.tsx.
  */
-type FieldType = 'text' | 'long' | 'year' | 'month' | 'url' | 'email' | 'select' | 'tags' | 'image' | 'file' | 'gallery' | 'toggle' | 'projects';
+type FieldType = 'text' | 'long' | 'year' | 'percent' | 'month' | 'url' | 'email' | 'select' | 'tags' | 'image' | 'file' | 'gallery' | 'toggle' | 'projects';
 export interface Field {
   key: string; label: string; type: FieldType;
   help?: string; required?: boolean; max?: number; options?: readonly (readonly [value: string, label: string])[]; placeholder?: string; half?: boolean;
@@ -25,11 +25,11 @@ export const PROFILE: Field[] = [
   f('biography', 'Extended biography', 'long', { max: 6000, help: 'Optional. Follows the introduction.' }),
   f('interests', 'Career interests', 'tags'),
   f('goals', 'Goals', 'text', { max: 300 }),
-  f('experience', 'Experience in one line', 'text', { max: 300, help: 'Shown in About me. Your full list is on the Experience page.' }),
+  f('experience', 'Experience in one line', 'text', { max: 300, help: 'Shown in About me. Your full list has its own island.' }),
 ];
 
 export interface Collection { key: CollectionKey; label: string; one: string; title: string; fields: Field[]; blank: Record<string, unknown>; intro: string }
-export type CollectionKey = 'education' | 'career' | 'skills' | 'projects' | 'achievements' | 'documents';
+export type CollectionKey = 'education' | 'services' | 'career' | 'skills' | 'projects' | 'achievements' | 'documents';
 
 export const SKILL_STATUS = [['current', 'Currently used'], ['learning', 'Actively learning'], ['future', 'Future interest']] as const;
 const CATEGORIES = ['Programming', 'Web Development', 'Backend', 'Linux & Systems', 'Networking', 'Cybersecurity', 'Tools & Workflow'].map((c) => [c, c] as const);
@@ -51,6 +51,11 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('description', 'Description', 'long', { max: 1500 }),
     f('image', 'Image or certificate', 'file'), visible,
   ] },
+  services: { key: 'services', label: 'Services', one: 'service', title: 'title', intro: 'What people can ask you for, in the order visitors see them. List only what you can really do today.', blank: {}, fields: [
+    f('title', 'Name', 'text', { required: true, max: 80, half: true, placeholder: 'Web development' }), icon,
+    f('description', 'What people get', 'long', { max: 800, help: 'One or two plain sentences read best.' }),
+    f('includes', 'For example', 'tags', { help: 'Short examples of the work, shown as small tags.' }), visible,
+  ] },
   career: { key: 'career', label: 'Experience', one: 'experience entry', title: 'role', intro: 'Bug bounties, CTFs, internships, freelance work, volunteering, and the role you are aiming for, in the order visitors see them.', blank: { status: 'current', kind: 'none' }, fields: [
     f('role', 'Role', 'text', { required: true, max: 120, half: true, placeholder: 'Bug bounty hunter' }),
     f('organization', 'Company or organization', 'text', { max: 160, half: true }),
@@ -60,11 +65,13 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('location', 'Location', 'text', { max: 80, half: true }), icon,
     f('description', 'What you do, or want to do', 'long', { max: 1500, help: 'Two or three sentences read best. To add a link, write [name](https://…).' }), visible,
   ] },
-  skills: { key: 'skills', label: 'Skills', one: 'skill', title: 'name', intro: 'Move a skill between the three groups as you grow. There are no ratings or percentages.', blank: { status: 'learning', category: 'Programming' }, fields: [
+  skills: { key: 'skills', label: 'Skills', one: 'skill', title: 'name', intro: 'Move a skill between the three groups as you grow. A level and a time are optional: be honest, because people may ask about them.', blank: { status: 'learning', category: 'Programming' }, fields: [
     f('name', 'Name', 'text', { required: true, max: 60, half: true }),
     f('category', 'Category', 'select', { half: true, options: CATEGORIES }),
     f('status', 'Status', 'select', { half: true, options: SKILL_STATUS }),
-    f('description', 'Description', 'text', { max: 300, help: 'What you can do with it, for example the kinds of problem you solve. With a description, the skill gets its own lines; without one it is a small tag.' }),
+    f('percent', 'Level in percent', 'percent', { half: true, help: 'Fills the bar. Below 45 reads Beginner, below 80 Intermediate, from 80 Advanced. Left empty, the bar shows the status in three steps.' }),
+    f('years', 'Experience', 'text', { max: 40, half: true, placeholder: '1 year', help: 'How long you have used it, for example “6 months” or “2 years”.' }),
+    f('description', 'Description', 'text', { max: 300, help: 'What you can do with it, for example the kinds of problem you solve.' }),
     f('icon', 'Icon', 'image', { help: 'Optional. A small square image works best.' }),
     f('projects', 'Projects that use it', 'projects'), visible,
   ] },
@@ -91,7 +98,7 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
     f('description', 'Description', 'long', { max: 1500 }),
     f('file', 'Certificate file or image', 'file'), visible,
   ] },
-  documents: { key: 'documents', label: 'Documentation', one: 'document', title: 'title', intro: 'Your CV, technical documents and links to published writing.', blank: { kind: 'technical', visible: false }, fields: [
+  documents: { key: 'documents', label: 'Documentation', one: 'document', title: 'title', intro: 'Your CV, technical documents and links to published writing. Visitors find them in About me, and a CV also gets the Download CV button at the top.', blank: { kind: 'technical', visible: false }, fields: [
     f('title', 'Title', 'text', { required: true, max: 120, half: true }),
     f('kind', 'Type', 'select', { half: true, options: [['cv', 'CV / Resume'], ['technical', 'Technical documentation'], ['publication', 'Publication or article'], ['other', 'Other']] }),
     f('description', 'Description', 'text', { max: 300 }),
@@ -110,11 +117,10 @@ export const WELCOME: Field[] = [
   f('greeting', 'Greeting', 'text', { max: 80 }), f('summary', 'What you do', 'text', { max: 240 }),
   f('availability', 'Open to', 'text', { max: 120, help: 'Tell clients and recruiters early, for example freelance work, internships or junior roles. Left empty, it is not shown.' }), f('invite', 'Invitation to explore', 'text', { max: 120 }),
 ];
-/** `services` is the id of the experience section; saved content and the island's drawing refer to it. */
-export const SECTION_IDS = ['about', 'services', 'projects', 'credentials', 'documents', 'contact'] as const;
+export const SECTION_IDS = ['about', 'projects', 'services', 'skills', 'experience', 'credentials', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
-export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile and education', services: 'Experience', projects: 'Skills and projects', credentials: 'Achievements', documents: 'Documentation', contact: 'Contact and social links' };
-export const ISLAND_NAMES = ['Lake hills', 'Open pit', 'Grid city', 'Sagarmatha', 'Forest archive', 'Harbour'];
+export const SECTION_NAMES: Record<SectionId, string> = { about: 'Profile, education and documents', projects: 'Projects', services: 'Services', skills: 'Skills', experience: 'Experience', credentials: 'Achievements', contact: 'Contact and social links' };
+export const ISLAND_NAMES = ['Lake hills', 'Grid city', 'Temple terraces', 'Forest archive', 'Open pit', 'Sagarmatha', 'Harbour'];
 export const CHECKPOINT: Field[] = [f('title', 'Name on the map', 'text', { required: true, max: 60, half: true }), f('intro', 'Opening line in the popup', 'text', { max: 240 })];
 export const FOOTER: Field[] = [
   f('handle', 'Handle', 'text', { max: 40, half: true }), f('since', 'Copyright from', 'year', { half: true, help: 'The current year is added by itself.' }),
@@ -126,8 +132,9 @@ type Maybe<T = string> = T | null;
 interface Entry { id: string; visible: boolean }
 interface Profile { fullName: string; displayName: string; status: Maybe; location: Maybe; currentEducation: Maybe; photo: Maybe; shortBio: Maybe; introduction: Maybe; biography: Maybe; interests: string[]; goals: Maybe; experience: Maybe }
 interface Education extends Entry { qualification: string; field: Maybe; institution: Maybe; location: Maybe; startYear: Maybe<number>; endYear: Maybe<number>; status: 'completed' | 'ongoing' | 'planned'; description: Maybe; image: Maybe }
+interface Service extends Entry { title: string; icon?: IconName; description: Maybe; includes: string[] }
 interface Career extends Entry { role: string; organization: Maybe; kind: string; status: 'current' | 'past' | 'goal'; start: Maybe; end: Maybe; location: Maybe; icon?: IconName; description: Maybe }
-export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; description: Maybe; icon: Maybe; projects: string[] }
+export interface Skill extends Entry { name: string; category: string; status: 'current' | 'learning' | 'future'; percent?: Maybe<number>; years?: Maybe; description: Maybe; icon: Maybe; projects: string[] }
 interface Project extends Entry { name: string; status: string; summary: Maybe; details: Maybe; stack: string[]; github: Maybe; demo: Maybe; start: Maybe; end: Maybe; cover: Maybe; coverAlt: Maybe; gallery: { file: string; alt: string }[]; featured: boolean }
 interface Achievement extends Entry { title: string; kind: 'Certificate' | 'Academic' | 'Award'; issuer: Maybe; date: Maybe; credentialId: Maybe; link: Maybe; description: Maybe; file: Maybe }
 interface Doc extends Entry { title: string; kind: 'cv' | 'technical' | 'publication' | 'other'; description: Maybe; file: Maybe; link: Maybe }
@@ -135,7 +142,7 @@ export interface Checkpoint { id: SectionId; title: string; intro: Maybe; visibl
 export interface Content {
   /** Raised by one when content is edited in the repository instead of the dashboard. The dashboard then merges those edits into the draft. */
   edition: number;
-  profile: Profile; education: Education[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
+  profile: Profile; education: Education[]; services: Service[]; career: Career[]; skills: Skill[]; projects: Project[]; achievements: Achievement[]; documents: Doc[];
   contact: { email: Maybe; invitation: Maybe; topics: string[]; links: { id: string; label: string; url: Maybe }[] };
   map: { welcome: { greeting: Maybe; summary: Maybe; availability: Maybe; invite: Maybe }; checkpoints: Checkpoint[] };
   footer: { handle: Maybe; since: Maybe<number>; tagline: Maybe; rights: Maybe; notice: Maybe };

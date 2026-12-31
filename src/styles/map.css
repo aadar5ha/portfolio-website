@@ -18,7 +18,7 @@
 
 /* islands */
 .biome-sage { --a: #7f9a88; --b: #e6ebdc; } .biome-clay { --a: #aa8872; --b: #eee0d3; } .biome-lichen { --a: #989a72; --b: #ebead8; }
-.biome-glacier { --a: #7f98ab; --b: #f3f5f3; } .biome-pine { --a: #55807c; --b: #d5e2d8; } .biome-dune { --a: #9c9097; --b: #ede6e1; }
+.biome-glacier { --a: #7f98ab; --b: #f3f5f3; } .biome-khet { --a: #ad986b; --b: #f0e8d3; } .biome-pine { --a: #55807c; --b: #d5e2d8; } .biome-dune { --a: #9c9097; --b: #ede6e1; }
 [class*=biome-] { --lo: var(--a); --hi: var(--b); }
 [data-theme=dark] [class*=biome-] { --lo: color-mix(in oklab, var(--a) 42%, #0b1317); --hi: color-mix(in oklab, var(--a) 88%, #0b1317); }
 [data-theme=dark] .biome-glacier { --hi: color-mix(in oklab, var(--a) 60%, var(--b)); }
@@ -41,6 +41,7 @@
 .tree { stroke: color-mix(in oklab, var(--lo), #0f2f2a 62%); stroke-width: 6; } .tree.shade { stroke: var(--shade); opacity: .16; transform: translate(4px, 3px); }
 [data-theme=dark] .tree { stroke: color-mix(in oklab, var(--hi) 72%, var(--signal)); } [data-theme=dark] .tree.shade { stroke: #000; opacity: .3; }
 .block { --face: color-mix(in oklab, var(--hi), #fff 40%); } [data-theme=dark] .block { --face: color-mix(in oklab, var(--hi), #fff 26%); } .roof { fill: var(--face); }
+.tiled, [data-theme=dark] .tiled { --face: #b4694f; } [data-theme=dark] .tiled { --face: #8f5341; }
 .island text { fill: var(--ink); } .place path, .place .ring { stroke: var(--ink); stroke-width: 1.1; } .place circle { fill: var(--ink); } .place .ring { fill: none; }
 .island .carving { fill: color-mix(in oklab, var(--lo), var(--shade) 62%); } [data-theme=dark] .island .carving { fill: color-mix(in oklab, var(--hi), #fff 10%); }
 
@@ -50,8 +51,9 @@
 .label .open { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; min-height: 40px; color: var(--accent); } .label .open svg { width: 20px; transition: transform .2s var(--ease); }
 .tall .label { width: 772px; } .tall .label .open { gap: 14px; margin-top: 12px; min-height: 60px; } .tall .label .open svg { width: 1.1em; }
 .tall .place text { transform: translateY(-9px); } .tall .place .note { transform: none; }
-/* the flag keeps its own colours in both themes */
-.flag .cloth { fill: #dc143c; stroke: #003893; stroke-width: .3; stroke-linejoin: miter; paint-order: stroke; } .flag .signs { fill: #f7f8f5; stroke: none; } .tall .flag { transform: scale(1.45); }
+/* the flag keeps its own colours in both themes: crimson, a blue hem outside it, and folds of light and shade over everything */
+.flag .cloth { fill: #dc143c; stroke: none; } .flag .hem { fill: #003893; stroke: #003893; stroke-width: .24; stroke-linejoin: miter; stroke-miterlimit: 6; } .flag .signs { fill: #f7f8f5; stroke: none; } .flag .shade { fill: url(#folds); stroke: url(#folds); stroke-width: .24; stroke-miterlimit: 6; }
+.flag .pole { stroke: #46545b; stroke-width: 2.2; } .flag .pole.lit { stroke: #dfe5e4; stroke-width: .8; } .flag .knob { fill: #c9b27a; } .flag .foot { fill: var(--shade); opacity: .22; } .tall .flag { transform: scale(1.45); }
 
 /* Beside an island, the arrow of a label points at it. */
 .wide li:first-child .label { margin-top: var(--drop); } .wide li:nth-child(even) .open { flex-direction: row-reverse; } .wide li:nth-child(even) .open svg { rotate: 180deg; } /* it turns before it moves, so it still moves towards the island */
@@ -63,7 +65,8 @@
   .stop:hover { z-index: 1; } .stop:hover .land { transform: scale(1.06); } .stop:hover .outline { opacity: 1; visibility: visible; }
   .stop:hover .signal .wire { stroke: var(--signal); } .stop:hover .open svg { transform: translateX(5px); }
 }
-.stop:has(:focus-visible) .signal .wire { stroke: var(--signal); }
+/* The island whose popup is open keeps its outline behind it. */
+.stop[data-open] .outline { opacity: 1; visibility: visible; } .stop[data-open] .signal .wire, .stop:has(:focus-visible) .signal .wire { stroke: var(--signal); }
 
 .controls { position: sticky; z-index: 1; left: calc(100cqw - 62px); bottom: 18px; width: 44px; margin-top: -132px; display: grid; border-radius: 10px; overflow: hidden; background: var(--raised); border: 1px solid var(--line); cursor: default; }
 .controls button { display: grid; place-items: center; height: 44px; } .controls button + button { border-top: 1px solid var(--line); } .controls button:hover { background: var(--sunken); } .controls button:focus-visible { outline-offset: -3px; } .controls svg { width: 19px; }

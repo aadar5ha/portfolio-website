@@ -61,7 +61,7 @@ const dot = (p: Pt) => `M${p[0]} ${p[1]}h.1`;
 /* ---------- one island ---------- */
 const DIR = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)] as Pt);
 const build = (I: Island) => {
-  const [rx, ry] = I.radius, land = (x: number, y: number) => 1 - (Math.abs(x / rx) ** 2.3 + Math.abs(y / ry) ** 2.3) + fbm(x / 130 + I.seed * 7, y / 130 + I.seed) * I.rough * 1.5 - 0.12;
+  const [rx, ry] = I.radius, land = (x: number, y: number) => 1 - (Math.abs(x / rx) ** 2.3 + Math.abs(y / ry) ** 2.3) + fbm(x / 130 + I.seed * 7, y / 130 + I.seed) * I.rough * 1.5 - 0.12 - (I.bays ?? []).reduce((s, [bx, by, r, k]) => s + k * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (r * r)), 0);
   const raw = (x: number, y: number) => {
     let h = 0.1 + fbm(x / 95 + I.seed, y / 95 + 40) * 0.22;
     for (const [hx, hy, r, k] of I.hills) h += k * Math.exp(-((x - hx) ** 2 + (y - hy) ** 2) / (r * r));
@@ -91,7 +91,7 @@ const build = (I: Island) => {
 
   const levels = Array.from({ length: I.levels }, (_, i) => {
     const rings = i ? cut(values, i / I.levels, 1500) : coast, z = i * I.rise;
-    return { z, top: shape(rings, z), sides: rings.length ? sides(rings, z, i ? I.rise : 30) : ['', '', ''], lines: I.peak ? '' : [1 / 3, 2 / 3].map((t) => shape(cut(values, (i + t) / I.levels, 900), z)).join(''), wires: '', pads: '', trees: '', water: '' };
+    return { z, top: shape(rings, z), sides: rings.length ? sides(rings, z, i ? I.rise : 30) : ['', '', ''], lines: I.peak || (I.levels > 10 && !i) ? '' : [1 / 3, 2 / 3].map((t) => shape(cut(values, (i + t) / I.levels, 900), z)).join(''), wires: '', pads: '', trees: '', water: '' };
   }).filter((l) => l.top);
   const on = (x: number, y: number) => levels[Math.min(levels.length - 1, Math.max(0, levelAt(x, y)))];
 
@@ -112,13 +112,15 @@ const build = (I: Island) => {
       if (pts.length > 1 && Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) > 30) { l.wires += `M${line(pts.map((q) => at(q, l.z)))}`; l.pads += dot(at(p, l.z)); }
     }
   }
-  const blocks: Record<'roof' | 'left' | 'right', string>[] = [];
-  for (const [x, y, w, d, h] of [...I.blocks].sort((a, b) => a[1] - b[1])) {
-    const l = on(x, y), corner = (u: number, v: number): Pt => [x + (u * w * ca) / 2 - (v * d * sa) / 2, y + (u * w * sa) / 2 + (v * d * ca) / 2], c = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)], roof = c.map((p) => at(p, l.z + h));
-    const wall = (a: number, b: number) => `M${line([roof[a], roof[b], at(c[b], l.z), at(c[a], l.z)])}Z`;
+  const blocks: { roof: string; left: string; right: string; tiled?: true }[] = [];
+  for (const [x, y, w, d, h, from = 0, slope] of [...I.blocks].sort((a, b) => a[1] - b[1])) {
+    const z = on(x, y).z + from, corners = (k: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): Pt => [x + ((u * w * ca - v * d * sa) * k) / 2, y + ((u * w * sa + v * d * ca) * k) / 2]), c = corners(1).map((p) => at(p, z)), roof = corners(slope ?? 1).map((p) => at(p, z + h));
+    const quad = (a: number, b: number) => [roof[a], roof[b], c[b], c[a]], wall = (a: number, b: number) => `M${line(quad(a, b))}Z`;
+    // The far sides of a gentle roof can be seen over its top.
+    const far = slope === undefined ? '' : [[0, 1], [I.turn > 0 ? 3 : 1, I.turn > 0 ? 0 : 2]].filter(([a, b]) => area(quad(a, b)) < 0).map(([a, b]) => wall(a, b)).join('');
     // Blocks are painted back to front, so each one is written as one group: roof, lit wall, dark wall.
-    const block = { roof: `M${line(roof)}Z`, left: I.turn > 0 ? wall(3, 2) : wall(0, 3), right: I.turn > 0 ? wall(2, 1) : wall(3, 2) };
-    blocks.push(block);
+    const block = { roof: far + `M${line(roof)}Z`, left: I.turn > 0 ? wall(3, 2) : wall(0, 3), right: I.turn > 0 ? wall(2, 1) : wall(3, 2) };
+    blocks.push(slope === undefined ? block : { ...block, tiled: true });
   }
 
   const scaled = (k: number) => coast.map((r) => r.map(([x, y]) => [x * k, y * k] as Pt));

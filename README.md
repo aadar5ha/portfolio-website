@@ -2,7 +2,7 @@
 
 # aadar5ha
 
-**A portfolio you explore as a map of six islands.**
+**A portfolio you explore as a map of seven islands.**
 
 [**Visit the website →**](https://www.aadarsha-neupane.com.np)
 
@@ -10,11 +10,11 @@
 
 </div>
 
-Each island opens a panel with one part of the story: about me, experience, skills and projects, credentials, documentation and contact.
+Each island opens a panel with one part of the story: about me, projects, services, skills, experience, achievements and contact.
 
 | Dark theme | Panel |
 | --- | --- |
-| <img src="docs/images/map-dark.jpg" alt="The same map in the dark theme"> | <img src="docs/images/panel.jpg" alt="A panel showing projects on the left and skills on the right"> |
+| <img src="docs/images/map-dark.jpg" alt="The same map in the dark theme"> | <img src="docs/images/panel.jpg" alt="The skills panel, with a bar for each skill"> |
 
 ## Highlights
 

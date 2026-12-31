@@ -10,7 +10,7 @@ import { CollectionPage, ContactPage, MapPage, Overview, PreviewPage, ProfilePag
 import { StoreProvider, useStore } from './store';
 import { Confirm } from './ui';
 
-const NAV: [path: string, label: string][] = [['overview', 'Overview'], ['profile', 'Profile'], ['education', 'Education'], ['career', 'Experience'], ['skills', 'Skills'], ['projects', 'Projects'], ['achievements', 'Achievements'], ['documents', 'Documentation'], ['contact', 'Contact & Social Links'], ['map', 'Map Navigation'], ['preview', 'Preview Website'], ['publish', 'Publish Changes'], ['settings', 'Settings']];
+const NAV: [path: string, label: string][] = [['overview', 'Overview'], ['profile', 'Profile'], ['education', 'Education'], ['projects', 'Projects'], ['services', 'Services'], ['skills', 'Skills'], ['career', 'Experience'], ['achievements', 'Achievements'], ['documents', 'Documentation'], ['contact', 'Contact & Social Links'], ['map', 'Map Navigation'], ['preview', 'Preview Website'], ['publish', 'Publish Changes'], ['settings', 'Settings']];
 const read = () => { const [page, id] = location.hash.replace(/^#\/?/, '').split('/'); return { page: page || 'overview', id: id || undefined }; };
 
 function Shell() {

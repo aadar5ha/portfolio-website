@@ -1,5 +1,5 @@
 {
-  "edition": 4,
+  "edition": 5,
   "profile": {
     "fullName": "Aadarsha Neupane",
     "displayName": "aadar5ha",
@@ -42,6 +42,42 @@
       "visible": true
     }
   ],
+  "services": [
+    {
+      "id": "web-development",
+      "title": "Web development",
+      "icon": "code",
+      "description": "Websites that work well on phones and computers, like the one you are looking at.",
+      "includes": [
+        "Portfolio websites",
+        "Responsive pages"
+      ],
+      "visible": true
+    },
+    {
+      "id": "backend-development",
+      "title": "Backend development",
+      "icon": "network",
+      "description": "The part of a website that visitors do not see: signing in, saving data and managing content.",
+      "includes": [
+        "APIs",
+        "Databases",
+        "Dashboards"
+      ],
+      "visible": true
+    },
+    {
+      "id": "technical-support",
+      "title": "Technical and IT support",
+      "icon": "tools",
+      "description": "Practical help with computers and software, explained in plain words.",
+      "includes": [
+        "Setup",
+        "Troubleshooting"
+      ],
+      "visible": true
+    }
+  ],
   "career": [],
   "skills": [
     {
@@ -49,6 +85,8 @@
       "name": "Web and API security",
       "category": "Cybersecurity",
       "status": "future",
+      "percent": null,
+      "years": null,
       "description": "How logins, access control and cross-site scripting (XSS) go wrong, and how to fix them",
       "icon": null,
       "projects": [],
@@ -59,6 +97,8 @@
       "name": "Red teaming",
       "category": "Cybersecurity",
       "status": "future",
+      "percent": null,
+      "years": null,
       "description": "Finding weak spots on Linux and Windows, and how attackers gain higher access",
       "icon": null,
       "projects": [],
@@ -69,6 +109,8 @@
       "name": "AI security",
       "category": "Cybersecurity",
       "status": "learning",
+      "percent": null,
+      "years": null,
       "description": "How prompt injection tricks AI assistants, and how to guard against it",
       "icon": null,
       "projects": [],
@@ -79,6 +121,8 @@
       "name": "Defence",
       "category": "Cybersecurity",
       "status": "learning",
+      "percent": null,
+      "years": null,
       "description": "Spotting suspicious activity, looking into malware and responding to incidents",
       "icon": null,
       "projects": [],
@@ -90,7 +134,7 @@
       "id": "aadar5ha-portfolio",
       "name": "aadar5ha portfolio",
       "status": "Ongoing",
-      "summary": "This website: a portfolio explored as a scrolling chart of six floating islands, each opening a section.",
+      "summary": "This website: a portfolio explored as a scrolling chart of seven floating islands, each opening a section.",
       "details": null,
       "stack": [
         "React",
@@ -147,26 +191,32 @@
         "visible": true
       },
       {
-        "id": "services",
-        "title": "Experience",
+        "id": "projects",
+        "title": "Projects",
         "intro": null,
         "visible": true
       },
       {
-        "id": "projects",
-        "title": "Skills and Projects",
+        "id": "services",
+        "title": "Services",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "skills",
+        "title": "Skills",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "experience",
+        "title": "Experience",
         "intro": null,
         "visible": true
       },
       {
         "id": "credentials",
         "title": "Achievements and Certifications",
-        "intro": null,
-        "visible": true
-      },
-      {
-        "id": "documents",
-        "title": "Documentation",
         "intro": null,
         "visible": true
       },

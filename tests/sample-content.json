@@ -67,31 +67,41 @@
     {
       "id": "web-development",
       "title": "Web development",
-      "detail": "Websites and web applications, from structure to working pages.",
+      "icon": "auto",
+      "description": "Websites and web applications, from structure to working pages.",
+      "includes": [],
       "visible": true
     },
     {
       "id": "backend-development",
       "title": "Backend development",
-      "detail": "The server side of an application: data, logic and the interfaces between them.",
+      "icon": "auto",
+      "description": "The server side of an application: data, logic and the interfaces between them.",
+      "includes": [],
       "visible": true
     },
     {
       "id": "python-and-django",
       "title": "Python and Django",
-      "detail": "Applications built with Python and the Django framework.",
+      "icon": "auto",
+      "description": "Applications built with Python and the Django framework.",
+      "includes": [],
       "visible": true
     },
     {
       "id": "programming",
       "title": "Programming",
-      "detail": "Writing clear, working code for a defined task.",
+      "icon": "auto",
+      "description": "Writing clear, working code for a defined task.",
+      "includes": [],
       "visible": true
     },
     {
       "id": "technical-problem-solving",
       "title": "Technical problem-solving",
-      "detail": "Tracing a problem to its cause and working out a fix.",
+      "icon": "auto",
+      "description": "Tracing a problem to its cause and working out a fix.",
+      "includes": [],
       "visible": true
     }
   ],
@@ -146,14 +156,26 @@
         "visible": true
       },
       {
+        "id": "projects",
+        "title": "Projects",
+        "intro": null,
+        "visible": true
+      },
+      {
         "id": "services",
         "title": "Services",
         "intro": "What I do, and what I can help you with.",
         "visible": true
       },
       {
-        "id": "projects",
-        "title": "Projects",
+        "id": "skills",
+        "title": "Skills",
+        "intro": null,
+        "visible": true
+      },
+      {
+        "id": "experience",
+        "title": "Experience",
         "intro": null,
         "visible": true
       },
@@ -161,12 +183,6 @@
         "id": "credentials",
         "title": "Credentials and achievements",
         "intro": "A record of certificates, academic achievements and awards.",
-        "visible": true
-      },
-      {
-        "id": "documents",
-        "title": "Documentation",
-        "intro": "Papers kept on file, ready to read or download.",
         "visible": true
       },
       {
@@ -184,6 +200,6 @@
     "rights": "All rights reserved.",
     "notice": "The design, map and artwork may not be copied or reused without permission."
   },
-  "edition": 2,
+  "edition": 5,
   "career": []
 }

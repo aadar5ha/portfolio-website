@@ -18,7 +18,7 @@ export default function App() {
   return (
     <div className="atlas">
       <Header onSelect={select} />
-      <main><AtlasMap map={map} name={name} onSelect={select} /></main>
+      <main><AtlasMap map={map} name={name} open={active} onSelect={select} /></main>
       {active !== null && <Dossier index={active} phone={phone} onMove={select} onClosed={closed} />}
     </div>
   );

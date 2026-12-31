@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { checkpoints, profile, projects, skills } from '../data';
+import { checkpoints, profile } from '../data';
 import { ISLANDS } from '../map/geography';
 import { Island } from '../map/Island';
 import { sections } from './sections';
@@ -13,8 +13,6 @@ interface Props { index: number; phone: boolean; onMove: (i: number) => void; on
 export function Dossier({ index, phone, onMove, onClosed }: Props) {
   const dialog = useRef<HTMLDialogElement>(null), pressedOutside = useRef(false), timer = useRef(0), [closing, setClosing] = useState(false);
   const c = checkpoints[index], Section = sections[c.id], prev = checkpoints[index - 1], next = checkpoints[index + 1];
-  // The popup with projects and skills has a heading for each, so the first is just "Projects", whatever the island is called.
-  const heading = c.id === 'projects' && skills.length > 0 && projects.length > 0 ? 'Projects' : c.title;
 
   useEffect(() => { const d = dialog.current!; if (!d.open) d.showModal(); return () => clearTimeout(timer.current); }, []);
   const close = useCallback(() => { setClosing(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => dialog.current?.close(), still() ? 0 : FADE); }, []);
@@ -32,7 +30,7 @@ export function Dossier({ index, phone, onMove, onClosed }: Props) {
         {!phone && <div className="rail"><Island key={index} index={index} words={false} />
           <nav aria-label="Sections"><ol>{checkpoints.map((p, i) => <li key={p.id}><button type="button" aria-current={i === index || undefined} onClick={() => onMove(i)}><span className="no" aria-hidden="true">0{i + 1}</span>{p.title}</button></li>)}</ol></nav></div>}
         <div className="content" tabIndex={0} role="region" aria-label={c.title}>
-          <div className="page" key={index}><Section onOpen={(id) => { const i = checkpoints.findIndex((p) => p.id === id); if (i >= 0) onMove(i); }} head={<header className="head"><h2 id="dossier-title">{heading}</h2>{c.intro && <p>{c.intro}</p>}</header>} /></div>
+          <div className="page" key={index}><Section onOpen={(id) => { const i = checkpoints.findIndex((p) => p.id === id); if (i >= 0) onMove(i); }} head={<header className="head"><h2 id="dossier-title">{c.title}</h2>{c.intro && <p>{c.intro}</p>}</header>} /></div>
           {log}{phone && line}
         </div>
         <footer>
