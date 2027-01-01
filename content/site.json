@@ -204,7 +204,7 @@
       "date": null,
       "link": null,
       "summary": null,
-      "body": "#Process\n-download iso of distro you want to install ( Linux Mint, Fedora with KDE, Ubuntu prefered if it's your first time )\n-get a bootable pendrive \n-get rufus or balena etcher and merge those to make the pendrive bootable \n-go to bios / ufei settings ( f2 f12 Del )\n-turn off the secure boot if inabled and try to place usb in top of boot managaer \n-sucessfully load into grub \n-install on drive \n-use whole disk or get partition if want to dual boot\n-enjoy",
+      "body": "#Process\n- download iso of distro you want to install ( Linux Mint, Fedora with KDE, Ubuntu prefered if it's your first time )\n- get a bootable pendrive \n- get rufus or balena etcher and merge those to make the pendrive bootable \n- go to bios / ufei settings ( f2 f12 Del )\n- turn off the secure boot if inabled and try to place usb in top of boot managaer \n- sucessfully load into grub \n- install on drive \n- use whole disk or get partition if want to dual boot\n- enjoy",
       "tags": [],
       "gallery": [
         {
