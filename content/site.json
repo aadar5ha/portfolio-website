@@ -9,7 +9,7 @@
     "currentEducation": null,
     "photo": "uploads/7b7a14b51871-unnamed.webp",
     "shortBio": null,
-    "introduction": "I’m Aadarsha Neupane, a tech enthusiast. I like to keep myself relevant by solving Capture The Flags and following the latest IT developments. I also keep myself busy by listening to music, gaming and documentations.",
+    "introduction": "I’m Aadarsha Neupane, a tech enthusiast. I like to keep myself relevant by solving Capture The Flags and following the latest IT developments.",
     "biography": null,
     "interests": [],
     "goals": null,
@@ -190,6 +190,25 @@
       "gallery": [
         {
           "file": "uploads/d09a0b7f9979-screenshot-2026-12-31-22-43-42.webp",
+          "alt": ""
+        }
+      ],
+      "visible": true
+    },
+    {
+      "id": "d0ad05b9",
+      "kind": "Guide",
+      "title": "Install Linux",
+      "platform": null,
+      "level": "Easy",
+      "date": null,
+      "link": null,
+      "summary": null,
+      "body": "download iso\nget a bootable pendrive \nget rufus or balena etcher and merge those to make the pendrive bootable \ngo to bios / ufei settings \noff the secure boot if inabled and try to place usb in top of boot managaer \nsucessfully load into grub \ninstall \nenjoy",
+      "tags": [],
+      "gallery": [
+        {
+          "file": "uploads/77021d1b7bb5-images.webp",
           "alt": ""
         }
       ],
