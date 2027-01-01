@@ -178,7 +178,7 @@
   "writeups": [
     {
       "id": "48638ea5",
-      "kind": "Write-up",
+      "kind": "Guide",
       "title": "Take screenshots in VM",
       "platform": "VM - Kali",
       "level": "Easy",
@@ -204,7 +204,7 @@
       "date": null,
       "link": null,
       "summary": null,
-      "body": "download iso\nget a bootable pendrive \nget rufus or balena etcher and merge those to make the pendrive bootable \ngo to bios / ufei settings \noff the secure boot if inabled and try to place usb in top of boot managaer \nsucessfully load into grub \ninstall \nenjoy",
+      "body": "-download iso of distro you want to install ( Linux Mint, Fedora with KDE, Ubuntu prefered if it's your first time )\n-get a bootable pendrive \n-get rufus or balena etcher and merge those to make the pendrive bootable \n-go to bios / ufei settings ( f2 f12 Del )\n-turn off the secure boot if inabled and try to place usb in top of boot managaer \n-sucessfully load into grub \n-install on drive \n-use whole disk or get partition if want to dual boot\n-enjoy",
       "tags": [],
       "gallery": [
         {
