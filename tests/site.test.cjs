@@ -49,7 +49,7 @@ const SIZES = [
   const cv = c.cv;
   const first = c.look?.theme === 'dark' ? 'dark' : 'light';
   const other = first === 'light' ? 'dark' : 'light';
-  const CANVAS = { light: 'rgb(223, 225, 249)', dark: 'rgb(11, 19, 23)' };
+  const CANVAS = { light: 'rgb(244, 246, 243)', dark: 'rgb(11, 19, 23)' };
   const open = async (w, h, options = {}) => {
     const context = await browser.newContext({
       viewport: { width: w, height: h },

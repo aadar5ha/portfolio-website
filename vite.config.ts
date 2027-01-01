@@ -24,7 +24,7 @@ export default defineConfig({
       transformIndexHtml: (html) =>
         html
           .replace('%THEME%', dark ? 'dark' : 'light')
-          .replace('%CANVAS%', dark ? '#0b1317' : '#dfe1f9')
+          .replace('%CANVAS%', dark ? '#0b1317' : '#f4f6f3')
           .replaceAll('%HOME%', home)
           .replaceAll('%NAME%', esc(profile.fullName))
           .replaceAll('%TITLE%', esc(profile.tabTitle ?? profile.displayName))

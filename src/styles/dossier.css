@@ -226,7 +226,7 @@
 .chip {
   padding: 5px 10px;
   border-radius: 5px;
-  background: var(--sunken);
+  background: var(--tag);
 }
 .key .tags li {
   background: var(--surface);

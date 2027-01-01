@@ -33,7 +33,17 @@
   height: calc(100% / var(--k));
   transform-origin: 0 0;
   transform: scale(var(--k));
+}
+/* the contour lines: one drawing for both themes, fainter by day */
+.world::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: url(../map/generated/contours.svg);
+  opacity: 0.62;
+}
+[data-theme='dark'] .world::before {
+  opacity: 1;
 }
 .world > * {
   position: absolute;
@@ -44,7 +54,7 @@
 .air {
   pointer-events: none;
 }
-/* behind the islands: a light, blue as the sky and lilac by turns, in the dark each island's own colour, and quiet places where the words stand */
+/* behind the islands: a faint light in each island's own colour, and quiet places where the words stand */
 /* cut off at the edges of the map: anything that hangs over would let the browser scroll the map out of place */
 .world > .air {
   top: 0;
@@ -60,12 +70,9 @@
   width: 1800px;
   height: 1160px;
   margin: -520px 0 0 -900px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 34%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 17%, transparent), transparent);
 }
-.glow:nth-child(odd) {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--lilac) 40%, transparent), transparent);
-}
-[data-theme='dark'] .glow.glow {
+[data-theme='dark'] .glow {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--a) 26%, transparent), transparent);
 }
 .dawn {
@@ -88,11 +95,11 @@
 .cable .halo {
   stroke: var(--signal);
   stroke-width: 30;
-  opacity: 0.07;
+  opacity: 0.045;
 }
 .cable .near {
   stroke-width: 17;
-  opacity: 0.13;
+  opacity: 0.09;
 }
 [data-theme='dark'] .cable .halo {
   opacity: 0.09;
@@ -306,7 +313,7 @@
 }
 .outline {
   stroke: var(--signal);
-  stroke-width: 7px;
+  stroke-width: 4.5px;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
   opacity: 0;

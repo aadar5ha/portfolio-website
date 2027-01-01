@@ -1,46 +1,56 @@
 /* The islands: ground, water, plants, buildings, scenes, small print and the flag. Names of parts come from Island.tsx and scripts/terrain/scenery.ts. */
+/* Each island has its own colours. By day: the lowest ground and the summit. At night one colour, which is darkened towards the sky. */
 .biome-sage {
-  --a: #7f9a88;
-  --b: #e6ebdc;
+  --a: #86a27c;
+  --b: #e3ebcf;
+  --night: #7f9a88;
 }
 .biome-clay {
-  --a: #aa8872;
-  --b: #eee0d3;
+  --a: #b58c6c;
+  --b: #f2e3d0;
+  --night: #aa8872;
 }
 .biome-lichen {
-  --a: #989a72;
-  --b: #ebead8;
+  --a: #a2a268;
+  --b: #eeedd3;
+  --night: #989a72;
 }
 .biome-glacier {
-  --a: #7f98ab;
-  --b: #f3f5f3;
+  --a: #7f9ca6;
+  --b: #f5f8f5;
+  --night: #7f98ab;
 }
 .biome-khet {
-  --a: #ad986b;
-  --b: #f0e8d3;
+  --a: #b79c5e;
+  --b: #f4ebcf;
+  --night: #ad986b;
 }
 .biome-pine {
-  --a: #55807c;
-  --b: #d5e2d8;
+  --a: #4f8674;
+  --b: #d2e4d2;
+  --night: #55807c;
 }
 .biome-bloom {
-  --a: #7d9270;
-  --b: #e3e8d2;
+  --a: #7f9d66;
+  --b: #e7eecf;
+  --night: #7d9270;
 }
 .biome-dune {
-  --a: #9c9097;
-  --b: #ede6e1;
+  --a: #98917f;
+  --b: #ece8dc;
+  --night: #9c9097;
 }
 [class*='biome-'] {
   --lo: var(--a);
   --hi: var(--b);
 }
 [data-theme='dark'] [class*='biome-'] {
-  --lo: color-mix(in oklab, var(--a) 42%, #0b1317);
-  --hi: color-mix(in oklab, var(--a) 88%, #0b1317);
+  --a: var(--night);
+  --lo: color-mix(in oklab, var(--night) 42%, #0b1317);
+  --hi: color-mix(in oklab, var(--night) 88%, #0b1317);
 }
 [data-theme='dark'] .biome-glacier {
-  --hi: color-mix(in oklab, var(--a) 60%, var(--b));
+  --hi: color-mix(in oklab, var(--night) 60%, #f3f5f3);
 }
 .land {
   position: absolute;
@@ -111,7 +121,7 @@
   fill: color-mix(in oklab, var(--face), var(--shade) 46%);
 }
 .water {
-  fill: color-mix(in oklab, var(--lo), #1f5a68 62%);
+  fill: color-mix(in oklab, var(--lo), var(--lake) 78%);
   stroke: color-mix(in oklab, var(--face), var(--shade) 34%);
   stroke-width: 1.6;
 }
@@ -140,6 +150,9 @@
   stroke: var(--shade);
   opacity: 0.16;
   transform: translate(4px, 3px);
+}
+[data-theme='dark'] .water {
+  fill: color-mix(in oklab, var(--lo), #1f5a68 62%);
 }
 [data-theme='dark'] .tree {
   stroke: color-mix(in oklab, var(--hi) 72%, var(--signal));
@@ -186,6 +199,7 @@
   --steel: #45565d;
   --white: #f6f8f3;
   --blade: #4d5f66;
+  --lake: #3b919c;
 }
 [data-theme='dark'] .island {
   --pane: #132830;
@@ -254,10 +268,12 @@
   --wall: color-mix(in oklab, var(--hi), #fff 40%);
   --ground: color-mix(in oklab, var(--lo), var(--hi) 34%);
   --glow: #35cf9d;
+  --path: #008a6b;
 }
 [data-theme='dark'] .island {
   --wall: color-mix(in oklab, var(--hi), #fff 24%);
   --glow: #4fe3b0;
+  --path: #4fe3b0;
 }
 .wall {
   --m: var(--wall);
@@ -382,12 +398,15 @@
   stroke: color-mix(in oklab, var(--ground), #fff 13%);
 }
 .halo {
-  stroke: var(--glow);
+  stroke: var(--path);
   stroke-width: 5.5;
+  opacity: 0.16;
+}
+[data-theme='dark'] .halo {
   opacity: 0.2;
 }
 .ray {
-  stroke: var(--glow);
+  stroke: var(--path);
   stroke-width: 1.5;
 }
 .glint {
@@ -442,6 +461,9 @@
 }
 /* water, and the light in the gorge */
 .stream .body {
+  fill: #2c9d9f;
+}
+[data-theme='dark'] .stream .body {
   fill: color-mix(in oklab, #2f97a0, var(--signal) 30%);
 }
 .stream .pool {

@@ -1,30 +1,31 @@
 /* The design system: colours, and the parts shared by the header, map, popups and footer. Type is in type.css. */
 :root {
   color-scheme: light;
-  --canvas: #dfe1f9;
-  --surface: #f2f0fc;
-  --raised: #faf9fe;
-  --sunken: #e6e3f8;
-  --band: #dcd5f7;
-  --line: #1d1c4024;
-  --line-strong: #1d1c404d;
-  --ink: #1d1c40;
-  --soft: #4d4d70;
-  --accent: #00674f;
-  --signal: #12b886;
-  --solid: #1d1c40;
-  --on-solid: #f2f0fc;
-  --solid-hot: #00674f;
-  --shade: #1d1c40;
-  --veil: #1d1c4066;
-  --sky: #7fb0f5;
-  --lilac: #a27fec; /* the light behind the islands, by turns */
-  /* the circuit layer under every island is dark in both themes */
-  --board: #16303a;
-  --board-side: #0c1f27;
-  --trace: #4f8c86;
-  --plate: #cbc8ec;
-  --plate-side: #a9a2d6;
+  /* day: a printed map in morning light. No purple anywhere: the shade is a deep green */
+  --canvas: #f4f6f3;
+  --surface: #fdfefc;
+  --raised: #fafcfa;
+  --sunken: #edf2ee;
+  --tag: #e2ece6;
+  --field: #e8efeb;
+  --band: #fafbf9;
+  --line: #0f3d2a24;
+  --line-strong: #0f3d2a52;
+  --ink: #172521;
+  --soft: #52615b;
+  --accent: #00745c;
+  --signal: #009b78;
+  --solid: #00634f;
+  --on-solid: #f6faf7;
+  --solid-hot: #004c3d;
+  --shade: #142e28;
+  --veil: #1725216b;
+  /* the circuit layer under every island is dark in both themes, and so is the base it stands on */
+  --board: #163b3d;
+  --board-side: #0e2729;
+  --trace: #5b9a90;
+  --plate: #47625f;
+  --plate-side: #263e40;
   --ease: cubic-bezier(0.22, 0.7, 0.25, 1);
 }
 :root[data-theme='dark'] {
@@ -33,6 +34,8 @@
   --surface: #111c21;
   --raised: #18262c;
   --sunken: #0d171b;
+  --tag: #0d171b;
+  --field: #0d171b;
   --band: #111c21;
   --line: #dcebe424;
   --line-strong: #dcebe44d;
