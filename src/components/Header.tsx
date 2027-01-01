@@ -101,10 +101,7 @@ function ThemeButton() {
   const label = `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`;
   return (
     <button type="button" className="tool" aria-label={label} title={label} onClick={toggle}>
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="7" />
-        <path className="half" d="M10 3a7 7 0 0 1 0 14Z" />
-      </svg>
+      <Glyph name={theme === 'light' ? 'moon' : 'sun'} />
     </button>
   );
 }

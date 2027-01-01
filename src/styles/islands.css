@@ -54,9 +54,13 @@
 }
 .land {
   position: absolute;
-  content-visibility: auto;
   pointer-events: none;
   transition: transform 0.28s var(--ease);
+}
+.model {
+  position: absolute;
+  inset: 0;
+  content-visibility: auto;
 }
 .island {
   display: block;
@@ -109,6 +113,9 @@
 }
 .cast {
   fill: var(--shade);
+  opacity: 0.16;
+}
+[data-theme='dark'] .cast {
   opacity: 0.13;
 }
 .s0 {
@@ -124,6 +131,14 @@
   fill: color-mix(in oklab, var(--lo), var(--lake) 78%);
   stroke: color-mix(in oklab, var(--face), var(--shade) 34%);
   stroke-width: 1.6;
+}
+.shine {
+  stroke: #eefaf8;
+  stroke-width: 1.5;
+  opacity: 0.42;
+}
+[data-theme='dark'] .shine {
+  opacity: 0.13;
 }
 .wire {
   stroke: color-mix(in oklab, var(--face), var(--shade) 48%);
@@ -229,7 +244,8 @@
   stroke-width: 1.4;
   opacity: 0.15;
 }
-.post {
+.post,
+.rotor {
   fill: var(--blade);
 }
 .steel {
@@ -409,6 +425,10 @@
   stroke: var(--path);
   stroke-width: 1.5;
 }
+/* drawn on a dark screen, a line needs the brighter green */
+.screen ~ .ray {
+  stroke: var(--glow);
+}
 .glint {
   stroke: #f2fff9;
   stroke-width: 4.4;
@@ -513,6 +533,70 @@
 }
 .tag .left rect {
   x: calc(var(--n) * -0.6em - 14px);
+}
+/* what a tagged place is for: shown while it is pointed at, or while the island's name has the keyboard */
+.tag .reach {
+  fill: none;
+}
+/* Only once the island has grown under the pointer: a sign over its edge would slip away from under it otherwise. */
+.stop:hover .tag .reach,
+.stop:hover .tag :not(.role) > rect {
+  pointer-events: all;
+  cursor: pointer;
+}
+.tag .role {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+.tag .role rect {
+  pointer-events: none;
+  x: 0;
+  y: 1.05em;
+  width: calc(var(--m) * 0.6em + 14px);
+  height: 1.9em;
+  opacity: 1;
+  fill: var(--raised);
+  stroke: var(--line-strong);
+  stroke-width: 0.8;
+}
+.tag .role text {
+  transform: translate(7px, 2.35em);
+  text-anchor: start;
+}
+.tag .role.above rect {
+  y: -2.95em;
+}
+.tag .role.above text {
+  transform: translate(7px, -1.65em);
+}
+.tag .role .key {
+  fill: var(--soft);
+}
+.tag .role.turned {
+  transform: translateX(calc((var(--n) - var(--m)) * 0.6em));
+}
+.tag .left > .role {
+  transform: translateX(calc(var(--m) * -0.6em - 14px));
+}
+.tag .left > .role.turned {
+  transform: translateX(calc(var(--n) * -0.6em - 14px));
+}
+@media (hover: hover) {
+  .tag:hover .role {
+    opacity: 1;
+    visibility: visible;
+  }
+  .tag:hover .ring {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+}
+.stop:has(.label:focus-visible) .role {
+  opacity: 1;
+  visibility: visible;
 }
 .bubble {
   fill: color-mix(in srgb, #a9d2d6 82%, transparent);

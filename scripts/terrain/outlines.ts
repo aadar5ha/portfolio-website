@@ -143,6 +143,12 @@ export const bend = (ring: Ring, per: number) => {
   }
   return `${d}z`;
 };
+/** Does a point lie inside a closed shape? */
+export const inside = (r: readonly Pt[], x: number, y: number) =>
+  r.reduce((odd, p, i) => {
+    const q = r[(i + 1) % r.length];
+    return p[1] < y !== q[1] < y && x < p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) ? !odd : odd;
+  }, false);
 export const dot = (p: Pt) => `M${p[0]} ${p[1]}h.1`;
 
 /** How far a point is from a line. */

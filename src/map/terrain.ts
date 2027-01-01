@@ -11,6 +11,7 @@ interface Saved {
   trees?: string;
   water?: string;
   lines?: string;
+  shine?: string;
 }
 interface Plate {
   top: string;
@@ -31,6 +32,8 @@ export type Block =
       parts?: undefined;
     }
   | { parts: [name: string, d: string][] };
+/** What it is, its box, its shape. */
+export type Moving = [kind: string, x: number, y: number, w: number, h: number, d: string];
 interface Shared {
   rim: number[][];
   ports: number[][];
@@ -43,7 +46,11 @@ interface Shared {
   nodes?: string;
   stream?: Record<'pool' | 'body' | 'foam' | 'streaks', string>;
   rift?: string[];
-  tags?: { text: string; at: number[]; to: number[] }[];
+  /** Small things that move, each drawn as a layer of its own. */
+  alive: Moving[];
+  /** The circuit lines beside the left and the right socket. */
+  sparks: Moving[];
+  tags?: { text: string; role: string; at: number[]; to: number[] }[];
 }
 
 /** How far the sides reach down: the lowest slab, the slabs above it (each island has its own), the layers underneath. */
@@ -130,7 +137,7 @@ export type Land = Shared & {
 
 const SAVED = saved as unknown as SavedLand[];
 /** Where things are on each island, for the layout and the cables. Costs nothing: no sides are worked out. */
-export const PLANS: readonly Pick<Shared, 'box' | 'place' | 'rim' | 'ports'>[] = SAVED;
+export const PLANS: readonly Pick<Shared, 'box' | 'place' | 'rim' | 'ports' | 'sparks' | 'alive'>[] = SAVED;
 
 const ready: Land[] = [];
 const prepare = ({ levels, plates, ...rest }: SavedLand): Land => ({

@@ -60,6 +60,7 @@ const Level = ({ of: level, height, rise }: { of: Land['levels'][number]; height
     <path className="top" d={level.top} />
     {level.lines && <path className="lines" d={level.lines} />}
     {level.water && <path className="water" d={level.water} />}
+    {level.shine && <path className="shine" d={level.shine} />}
     {level.wires && <Circuit wires={level.wires} pads={level.pads} />}
     {level.trees && (
       <>
@@ -98,17 +99,29 @@ function Building({ of: block }: { of: Block }) {
   );
 }
 
-/** A small sign on a line, pointing at something on the island. */
-function Tag({ of: { text, at, to } }: { of: NonNullable<Land['tags']>[number] }) {
+/** A small sign on a line, pointing at something on the island. Its role shows while it is pointed at, or while the island's name has the keyboard. */
+function Tag({
+  of: { text, role, at, to },
+  index,
+}: {
+  of: NonNullable<Land['tags']>[number];
+  index: number;
+}) {
   const [dx, dy] = to;
   const way = Math.sign(dx);
   const line = `M0 0L${dx} ${dy}h${way * 14}`;
+  const end = at[0] + dx + way * 14;
+  const [west, , east] = PLANS[index].box;
+  const wide = (role.length + 6) * 12 + 14; // at its largest, on tablets
+  // Near the edge of the drawing the role opens the other way, so it is never cut off. It opens away from the place itself.
+  const turned = way < 0 ? end - wide < west : end + wide > east;
   return (
     <g
       className="tag"
       transform={`translate(${at[0]} ${at[1]})`}
-      style={{ '--n': text.length } as CSSProperties}
+      style={{ '--n': text.length, '--m': role.length + 6 } as CSSProperties}
     >
+      <circle className="reach" r="34" />
       <path className="under" d={line} />
       <path d={line} />
       <circle className="disc" r="7.5" />
@@ -119,6 +132,12 @@ function Tag({ of: { text, at, to } }: { of: NonNullable<Land['tags']>[number] }
         <text x={way * 8} y=".33em" textAnchor={way < 0 ? 'end' : undefined}>
           {text}
         </text>
+        <g className={`role${turned ? ' turned' : ''}${dy < 0 ? ' above' : ''}`}>
+          <rect />
+          <text>
+            <tspan className="key">Role</tspan> {role}
+          </text>
+        </g>
       </g>
     </g>
   );
@@ -159,10 +178,10 @@ function Words({ index }: { index: number }) {
           {carving.text}
         </text>
       )}
-      {tags?.map((tag) => (
-        <Tag key={tag.text} of={tag} />
-      ))}
       <PlaceName index={index} />
+      {tags?.map((tag) => (
+        <Tag key={tag.text} of={tag} index={index} />
+      ))}
     </>
   );
 }

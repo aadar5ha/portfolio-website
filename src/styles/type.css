@@ -193,6 +193,7 @@ body {
 
 /* JetBrains Mono. Ligatures off: a command must look the way it is typed. */
 .no,
+.progress,
 .soft,
 .tags li,
 .content .chip,
@@ -212,9 +213,13 @@ body {
   font-variant-ligatures: none;
   letter-spacing: 0;
 }
-.no {
+.no,
+.progress {
   font-size: 12px;
   line-height: 1;
+}
+.scroll-hint {
+  font-size: 13px;
 }
 .soft {
   font-size: var(--meta);

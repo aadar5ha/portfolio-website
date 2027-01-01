@@ -10,6 +10,8 @@ type Spot = [x: number, y: number];
 export interface Cable {
   d: string;
   from: Spot;
+  /** The side of the island it leaves from: 0 left, 1 right. */
+  socket: 0 | 1;
   length: number;
   frames: Keyframe[];
 }
@@ -29,7 +31,8 @@ const lay = (name: LayoutName): Cable[] =>
   LAYOUTS[name].islands.slice(1).map((b, i) => {
     const a = LAYOUTS[name].islands[i];
     const side = name === 'wide' ? Math.sign(b.x - a.x) : 1;
-    const port = PLANS[i].ports[side < 0 ? 0 : 1];
+    const socket = side < 0 ? 0 : 1;
+    const port = PLANS[i].ports[socket];
     const [ex, ey] = entry(i + 1, side);
     const from: Spot = [a.x + port[0] * a.s, a.y + port[1] * a.s];
     const end: Spot = [b.x + ex * b.s, b.y + ey * b.s];
@@ -82,6 +85,7 @@ const lay = (name: LayoutName): Cable[] =>
     return {
       d: `${d}L${end[0]} ${end[1] + 50}`,
       from,
+      socket,
       length,
       frames: frames.sort((p, q) => (p.offset as number) - (q.offset as number)),
     };

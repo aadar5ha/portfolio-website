@@ -107,6 +107,9 @@
   background: var(--raised);
   color: var(--ink);
 }
+.rail [aria-current] .no {
+  color: var(--accent);
+}
 .content {
   overflow: hidden auto;
   overscroll-behavior: contain;

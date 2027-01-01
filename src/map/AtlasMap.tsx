@@ -1,10 +1,12 @@
-import { memo, startTransition, useEffect, useState } from 'react';
+import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import { Footer } from '../components/Footer';
 import { Glyph } from '../components/Glyph';
+import { useHere } from '../hooks/useHere';
 import type { useScrollMap } from '../hooks/useScrollMap';
 import { Cables, Packets } from './Cables';
 import { ISLANDS } from './geography';
 import { LAYOUTS, PEAK, type LayoutName } from './layout';
+import { cablesOf } from './routes';
 import { Stop } from './Stop';
 import { Welcome } from './Welcome';
 
@@ -76,9 +78,36 @@ const Network = memo(({ name }: { name: LayoutName }) => {
   );
 });
 
+/** Fades for good once the visitor has scrolled. The map region says the same to screen readers. */
+function ScrollHint() {
+  const [gone, setGone] = useState(false);
+  const hint = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (gone) return;
+    const frame = hint.current!.closest('.viewport')!;
+    const onScroll = () => frame.scrollTop > 60 && setGone(true);
+    frame.addEventListener('scroll', onScroll, { passive: true });
+    return () => frame.removeEventListener('scroll', onScroll);
+  }, [gone]);
+  return (
+    <p ref={hint} className="scroll-hint" data-gone={gone || undefined} aria-hidden="true">
+      Scroll to explore
+      <Glyph name="down" />
+    </p>
+  );
+}
+
+/** Which island is on screen, out of how many. The header marks the same one by name. */
+const Progress = () => (
+  <span className="progress" aria-hidden="true">
+    {String(useHere() + 1).padStart(2, '0')} / {String(ISLANDS.length).padStart(2, '0')}
+  </span>
+);
+
 type MapApi = ReturnType<typeof useScrollMap>['api'];
 const Controls = ({ api }: { api: MapApi }) => (
   <div className="controls" role="group" aria-label="Map controls">
+    <Progress />
     <button type="button" onClick={() => api.zoomBy(ZOOM_STEP)} aria-label="Zoom in">
       <Glyph name="plus" />
     </button>
@@ -105,10 +134,12 @@ export function AtlasMap({
 }) {
   const { w, islands } = LAYOUTS[name];
   const painted = usePainted();
+  const cables = cablesOf(name);
   return (
     <div
       ref={frame}
       className="viewport"
+      data-rest={open !== null || undefined}
       role="region"
       tabIndex={0}
       aria-label="Map of islands. Scroll to explore, plus and minus to zoom, zero to return to the start."
@@ -127,6 +158,8 @@ export function AtlasMap({
                   index={i}
                   place={place}
                   drawn={painted || i < DRAWN_FIRST}
+                  alive={painted}
+                  socket={cables[i]?.socket ?? null}
                   open={i === open}
                   onSelect={onSelect}
                 />
@@ -135,6 +168,7 @@ export function AtlasMap({
             <Packets name={name} rest={open !== null} />
           </div>
         </div>
+        {name === 'wide' && <ScrollHint />}
         <Controls api={api} />
       </div>
       <Footer onTop={api.reset} />

@@ -1,5 +1,6 @@
 /* One island: from its short description in src/map/geography.ts to the shapes of its slabs, plants, circuits and buildings. */
 import { TILT, type Island, type Pt } from '../../src/map/geography.ts';
+import { aliveIn, around, type Alive } from './alive.ts';
 import { drawObject, poly } from './objects.ts';
 import {
   CELL,
@@ -9,6 +10,7 @@ import {
   GH,
   type Ring,
   area,
+  inside,
   simplify,
   blur,
   outline,
@@ -182,6 +184,7 @@ export const buildIsland = (I: Island) => {
       pads: '',
       trees: '',
       water: '',
+      shine: '',
     };
   }).filter((l) => l.top);
   const on = (x: number, y: number) => levels[Math.min(levels.length - 1, Math.max(0, levelAt(x, y)))];
@@ -250,6 +253,18 @@ export const buildIsland = (I: Island) => {
       ],
       l.z,
     );
+    // daylight on the water: short strokes along the far left bank, and one further out
+    for (const [from, to, k] of [
+      [3.35, 4.25, 0.74],
+      [3.55, 3.95, 0.56],
+      [0.5, 0.95, 0.66],
+    ])
+      l.shine += `M${line(
+        Array.from({ length: 7 }, (_, i) => {
+          const t = from + ((to - from) * i) / 6;
+          return at([x + Math.cos(t) * a * k, y + Math.sin(t) * b * k], l.z);
+        }),
+      )}`;
   }
   for (const [x, y, r, n] of I.woods)
     for (let i = 0, tries = 0; i < n * 3 && tries < n * 27; tries++) {
@@ -479,6 +494,7 @@ export const buildIsland = (I: Island) => {
   /** Contacts along the front edge of the circuit layer. */
   let wires = '';
   let pads = '';
+  const contacts: Pt[][] = [];
   const edge = scaled(0.955)[0];
   const turn = Math.sign(area(edge));
   let walked = 0;
@@ -508,7 +524,9 @@ export const buildIsland = (I: Island) => {
     const lean = a[0] < x0 ? 1 : -1;
     const b: Pt = [a[0], a[1] - 34];
     pads += dot(at(a, -84));
-    wires += `M${line([at(a, -84), at(b, -84), at([b[0] + lean * 60, b[1] - 60], -84)])}`;
+    const wire = [at(a, -84), at(b, -84), at([b[0] + lean * 60, b[1] - 60], -84)];
+    wires += `M${line(wire)}`;
+    contacts.push(wire);
   });
   /** For the cables (src/map/routes.ts): the skyline of the island, and a socket at each end of its circuit layer. */
   const rim = Array.from({ length: 19 }, (_, i) => i * 40 - 360).map((x) => [
@@ -524,6 +542,23 @@ export const buildIsland = (I: Island) => {
       0.9 *
       (side < 0 ? Math.min(...coast.flat().map((p) => p[0])) : Math.max(...coast.flat().map((p) => p[0])));
     return at([x, across([edge], x)[1]], -84);
+  });
+  /** The circuit lines nearest to each socket, as far as the land above lets them be seen. They light up when something arrives there. */
+  const brink = coast.map((r) => r.map((p) => at(p, 0)));
+  const hidden = ([x, y]: Pt) => [0, 10, 20, 31].some((down) => brink.some((r) => inside(r, x, y - down)));
+  const sparks = ports.map(([x]): Alive => {
+    const lines = [...contacts]
+      .sort((a, b) => Math.abs(a[0][0] - x) - Math.abs(b[0][0] - x))
+      .slice(0, 3)
+      .map(([a, b, c]) => {
+        const way = [0, 0.25, 0.5, 0.75, 1].map((t): Pt => [
+          n1(b[0] + (c[0] - b[0]) * t),
+          n1(b[1] + (c[1] - b[1]) * t),
+        ]);
+        const end = way.findIndex(hidden);
+        return [a, ...(hidden(b) ? [[a[0], n1(a[1] - 6)] as Pt] : end < 0 ? way : way.slice(0, end))];
+      });
+    return ['spark', ...around(lines.flat(), 2), lines.map((l) => `M${line(l)}`).join('')] as Alive;
   });
   /** Water runs over the slabs and falls onto the circuit layer. */
   const stream =
@@ -582,13 +617,16 @@ export const buildIsland = (I: Island) => {
   const right = coast.flat().reduce((a, b) => (b[0] > a[0] ? b : a));
   const top = Math.min(Math.min(...ys), ...(I.peak ? [I.peak[1] * TILT - I.levels * I.rise] : []));
   const marks = ([k, z]: [number, number], [x, y]: Pt) => at([x * k, y * k], z);
+  const standing = [...blocks, ...things].sort((a, b) => a.y - b.y).map(({ y, ...b }) => b);
   return {
     rim,
     ports,
+    sparks,
     box: [Math.min(...xs), top, Math.max(...xs), Math.max(...ys) + 136].map(Math.round),
     levels: levels.map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== ''))),
     plates: [{ ...plate(0.955, -84), wires, pads }, plate(0.86, -136)],
-    blocks: [...blocks, ...things].sort((a, b) => a.y - b.y).map(({ y, ...b }) => b),
+    blocks: standing,
+    alive: aliveIn(standing),
     ties: [left, right]
       .map((p) => `M${line([at(p, -30), marks([0.955, -84], p), marks([0.86, -136], p)])}`)
       .join(''),
@@ -596,8 +634,9 @@ export const buildIsland = (I: Island) => {
     ...(stream && { stream }),
     ...(rift && { rift }),
     ...(I.tags && {
-      tags: I.tags.map(({ text, x, y, up, to }) => ({
+      tags: I.tags.map(({ text, role, x, y, up, to }) => ({
         text,
+        role,
         at: at([x, y], (land(x, y) < 0 ? 0 : on(x, y).z) + up),
         to,
       })),

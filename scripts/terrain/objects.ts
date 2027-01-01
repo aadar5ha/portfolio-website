@@ -47,7 +47,7 @@ const turbine = ({ x, y, s, rel }: Spot): Part[] => {
       ),
     ],
     [
-      'post',
+      'rotor',
       [0, 1, 2]
         .map((i) => {
           const a = from + (i * Math.PI * 2) / 3;
@@ -85,7 +85,7 @@ const mast = ({ s, rel }: Spot): Part[] => {
         ]),
       )}M${line(rel(brace))}`,
     ],
-    ['pad', dot(rel([[0, -s - 1]])[0])],
+    ['pad beacon', dot(rel([[0, -s - 1]])[0])],
   ];
 };
 

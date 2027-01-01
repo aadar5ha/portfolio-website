@@ -87,8 +87,8 @@ export interface Island {
   stream?: Pt[];
   /** A gorge that cuts the island in two: its line, how wide and how deep. */
   rift?: { line: Pt[]; width: number; depth: number };
-  /** Names with a thin line to what they mean: the spot, how high above the ground, and how far the line leads to the side and up. */
-  tags?: { text: string; x: number; y: number; up: number; to: Pt }[];
+  /** Names with a thin line to what they mean: the spot, how high above the ground, and how far the line leads to the side and up. Pointing at one shows its role. */
+  tags?: { text: string; role: string; x: number; y: number; up: number; to: Pt }[];
   place: { text: string; note: string; x: number; y: number };
   /** Nepal's flag on the summit. */
   flag?: true;
@@ -168,8 +168,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Relay 01', x: 262, y: -84, up: 47, to: [30, -22] },
-      { text: 'Data center', x: 160, y: 272, up: -14, to: [20, 46] },
+      { text: 'Relay 01', role: 'Communication', x: 262, y: -84, up: 47, to: [30, -22] },
+      { text: 'Data center', role: 'Infrastructure', x: 160, y: 272, up: -14, to: [20, 46] },
     ],
     place: { text: 'Bisauni', note: '1 320 m', x: -74, y: -168 },
   },
@@ -226,8 +226,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Firewall', x: 86, y: 194, up: 12, to: [40, 40] },
-      { text: 'Wi-Fi lab', x: 128, y: -190, up: 20, to: [-22, 0] },
+      { text: 'Firewall', role: 'Protection', x: 86, y: 194, up: 12, to: [40, 40] },
+      { text: 'Wi-Fi lab', role: 'Wireless', x: 128, y: -190, up: 20, to: [-22, 0] },
     ],
     place: { text: 'Lamo Khet', note: '1 390 m', x: -186, y: -132 },
   },
@@ -290,8 +290,8 @@ export const ISLANDS: Island[] = [
       [196, 226],
     ],
     tags: [
-      { text: 'Linux lab', x: -70, y: 20, up: 38, to: [-40, -50] },
-      { text: 'Network', x: 188, y: 0, up: 28, to: [44, -40] },
+      { text: 'Linux lab', role: 'Systems', x: -70, y: 20, up: 38, to: [-40, -50] },
+      { text: 'Network', role: 'Connections', x: 188, y: 0, up: 28, to: [44, -40] },
     ],
     place: { text: 'Hariyo Ban', note: '1 725 m', x: 222, y: -112 },
   },
@@ -369,8 +369,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Build lab', x: -176, y: -10, up: 28, to: [-34, -46] },
-      { text: 'Test bench', x: 236, y: 0, up: 26, to: [32, -20] },
+      { text: 'Build lab', role: 'Development', x: -176, y: -10, up: 28, to: [-34, -46] },
+      { text: 'Test bench', role: 'Testing', x: 236, y: 0, up: 26, to: [32, -20] },
     ],
     place: { text: 'Dobato', note: '905 m', x: 262, y: -128 },
   },
@@ -425,8 +425,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Data mine', x: 118, y: 30, up: 50, to: [14, -50] },
-      { text: 'Log archive', x: 24, y: 282, up: -14, to: [30, 46] },
+      { text: 'Data mine', role: 'Collection', x: 118, y: 30, up: 50, to: [14, -50] },
+      { text: 'Log archive', role: 'Records', x: 24, y: 282, up: -14, to: [30, 46] },
     ],
     place: { text: 'Khani', note: '1 480 m', x: -86, y: -84 },
   },
@@ -475,8 +475,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Key vault', x: -30, y: 128, up: 38, to: [-76, -30] },
-      { text: 'Chain of trust', x: 142, y: 124, up: 26, to: [40, -40] },
+      { text: 'Key vault', role: 'Key storage', x: -30, y: 128, up: 38, to: [-76, -30] },
+      { text: 'Chain of trust', role: 'Verification', x: 142, y: 124, up: 26, to: [40, -40] },
     ],
     place: { text: 'Sagarmatha', note: '8848.86 m', x: 0, y: -62 },
     flag: true,
@@ -537,8 +537,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Library', x: 40, y: 20, up: 50, to: [-60, -26] },
-      { text: 'Open notebook', x: 44, y: 190, up: 6, to: [40, 44] },
+      { text: 'Library', role: 'Reference', x: 40, y: 20, up: 50, to: [-60, -26] },
+      { text: 'Open notebook', role: 'Notes', x: 44, y: 190, up: 6, to: [40, 44] },
     ],
     place: { text: 'Gurans Danda', note: '2 850 m', x: 250, y: -112 },
   },
@@ -598,8 +598,8 @@ export const ISLANDS: Island[] = [
       ],
     ],
     tags: [
-      { text: 'Mail room', x: -118, y: 100, up: 30, to: [-46, -44] },
-      { text: 'Uplink', x: 134, y: -30, up: 50, to: [40, -20] },
+      { text: 'Mail room', role: 'Messages', x: -118, y: 100, up: 30, to: [-46, -44] },
+      { text: 'Uplink', role: 'Communication', x: 134, y: -30, up: 50, to: [40, -20] },
     ],
     place: { text: 'Kalo Danda', note: '120 m', x: -120, y: -84 },
   },

@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { look } from '../data';
+import { lessMotion } from '../scroll';
 
 type Theme = 'light' | 'dark';
 /** What a first-time visitor sees: chosen in the dashboard under Settings. */
@@ -23,26 +25,41 @@ const stored = (): Theme => {
   }
 };
 
+/** The last choice, also while the picture is still turning. */
+let wanted: Theme;
+let turned = 0;
+/**
+ * Day turns to night, or back: the browser fades from a picture of the old theme to the living page, so nothing is built anew, scrolled or stopped.
+ * `data-turning` lets the header go first and the lamps come on last (alive.css). Without support for it, or with less motion, the theme simply changes.
+ */
+const turn = (change: () => void) => {
+  if (!document.startViewTransition || lessMotion()) return change();
+  const root = document.documentElement;
+  root.dataset.turning = '';
+  clearTimeout(turned);
+  turned = window.setTimeout(() => delete root.dataset.turning, 1200);
+  // a second press cuts the first fade short, which is no error
+  document.startViewTransition(change).ready.catch(() => {});
+};
+
 /** Light or dark. The visitor's last choice is remembered in their own browser. */
 export function useTheme() {
   const [theme, set] = useState<Theme>(() => {
-    const t = stored();
-    apply(t);
-    return t;
+    wanted = stored();
+    apply(wanted);
+    return wanted;
   });
-  const toggle = useCallback(
-    () =>
-      set((t) => {
-        const next = t === 'light' ? 'dark' : 'light';
-        apply(next);
-        try {
-          localStorage.setItem(KEY, `${next}@${DEFAULT}`);
-        } catch {
-          /* storage unavailable: the choice lasts for this visit */
-        }
-        return next;
-      }),
-    [],
-  );
+  const toggle = useCallback(() => {
+    const next = (wanted = wanted === 'light' ? 'dark' : 'light');
+    turn(() => {
+      apply(next);
+      flushSync(() => set(next));
+    });
+    try {
+      localStorage.setItem(KEY, `${next}@${DEFAULT}`);
+    } catch {
+      /* storage unavailable: the choice lasts for this visit */
+    }
+  }, []);
   return { theme, toggle };
 }

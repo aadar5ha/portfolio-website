@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Glyph } from '../components/Glyph';
 import { checkpoints, slug } from '../data';
+import { Alive, Spark } from './Alive';
 import { ISLANDS } from './geography';
 import { frameOf, Island } from './Island';
 import type { Place } from './layout';
@@ -10,6 +11,8 @@ export function Stop({
   index,
   place,
   drawn,
+  alive,
+  socket,
   open,
   onSelect,
 }: {
@@ -17,6 +20,10 @@ export function Stop({
   place: Place;
   /** False for a moment at the start: the islands on the first screen are drawn before the others. */
   drawn: boolean;
+  /** What moves on it comes after the first picture too. */
+  alive: boolean;
+  /** On which side a cable leaves it: 0 left, 1 right. The last island has none. */
+  socket: 0 | 1 | null;
   /** Its popup is open. */
   open: boolean;
   onSelect: (i: number) => void;
@@ -41,6 +48,7 @@ export function Stop({
     >
       <div
         className="land"
+        data-alive={alive || undefined}
         style={{
           left: x + frame.x * s,
           top: y + frame.y * s,
@@ -49,7 +57,9 @@ export function Stop({
         }}
         onClick={() => onSelect(index)}
       >
-        {drawn && <Island index={index} outlined={touched || open} />}
+        <div className="model">{drawn && <Island index={index} outlined={touched || open} />}</div>
+        {alive && <Alive index={index} />}
+        {socket !== null && <Spark index={index} side={socket} />}
       </div>
       <button
         type="button"

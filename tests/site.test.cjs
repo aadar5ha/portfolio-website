@@ -69,6 +69,15 @@ const SIZES = [
     return { page, errors, context };
   };
   const closed = (page) => page.waitForSelector('.dossier', { state: 'detached' });
+  const turnTo = async (page, theme) => {
+    await page.locator(`button[aria-label="Switch to ${theme} theme"]`).click();
+    await page.waitForFunction(
+      (theme) =>
+        document.documentElement.dataset.theme === theme &&
+        !document.documentElement.hasAttribute('data-turning'),
+      theme,
+    );
+  };
 
   const check = async ([size, w, h]) => {
     const { page, errors, context } = await open(w, h);
@@ -90,7 +99,7 @@ const SIZES = [
         return (
           g.length === l.length &&
           getComputedStyle(g[0]).pointerEvents === 'none' &&
-          /contours/.test(getComputedStyle(document.querySelector('.world')).backgroundImage) &&
+          /contours/.test(getComputedStyle(document.querySelector('.world'), '::before').backgroundImage) &&
           g.every((e, i) => {
             const a = e.getBoundingClientRect();
             const b = l[i].getBoundingClientRect();
@@ -112,6 +121,23 @@ const SIZES = [
         land: l.width / innerWidth,
       };
     });
+    const roles = await page.evaluate(() => {
+      const wide = document.querySelector('.viewport').clientWidth;
+      return [...document.querySelectorAll('.role')]
+        .map((r) => {
+          const box = r.querySelector('rect').getBoundingClientRect();
+          const text = r.querySelector('text').getBoundingClientRect();
+          const land = r.closest('.land').getBoundingClientRect();
+          const fits = text.left >= box.left && text.right <= box.right;
+          const shown =
+            box.left >= Math.max(0, land.left) &&
+            box.right <= Math.min(wide, land.right) &&
+            box.top >= land.top;
+          return fits && shown ? '' : r.textContent;
+        })
+        .filter(Boolean);
+    });
+    ok(t('the role of every tagged place would fit, and is never cut off'), !roles.length, roles.join(' | '));
     ok(t('no sideways scroll'), view.side <= 0 && view.page <= 0, JSON.stringify(view));
     ok(t('islands are large'), view.land > (w < 900 ? 0.85 : 0.55), view.land);
     const moving = () =>
@@ -122,6 +148,9 @@ const SIZES = [
           .map((a) => ({
             packet: !!a.effect.target.closest('.packets'),
             run: a.playState === 'running',
+            // parts of an island: they only live while the island is on screen or next to it
+            part: !!a.effect.target.closest('.alive'),
+            near: a.effect.target.checkVisibility({ contentVisibilityAuto: true }),
             cheap: a.effect
               .getKeyframes()
               .every((f) =>
@@ -137,14 +166,19 @@ const SIZES = [
     });
     await page.waitForTimeout(250);
     const live = await moving();
-    const going = live.filter((a) => a.run).length;
+    const packets = live.filter((a) => a.packet && !a.part);
+    const going = packets.filter((a) => a.run).length;
+    const parts = live.filter((a) => a.part && a.near).length;
     ok(
-      t('only the packets move, only where they are seen, and cheaply'),
-      live.length === (stops.length - 1) * 3 &&
-        live.every((a) => a.packet && a.cheap) &&
-        going >= 3 &&
-        going <= 9,
-      going,
+      t('the packets move only where they are seen'),
+      // three packets and the light at the socket for each cable
+      packets.length === (stops.length - 1) * 4 && going >= 4 && going <= 12,
+      `${packets.length} ${going}`,
+    );
+    ok(
+      t('everything that moves by itself is a packet or a small part of an island, and is cheap'),
+      live.every((a) => (a.packet || a.part) && a.cheap) && parts > 0 && parts < 70,
+      parts,
     );
     await page.evaluate(() => {
       document.querySelector('.viewport').scrollTop = 0;
@@ -152,7 +186,7 @@ const SIZES = [
     const cross = await page.evaluate(() => {
       const words = [
         ...document.querySelectorAll(
-          '.welcome > *, .label .name, .label .node, .label .open, .place text, .flag, .tag rect',
+          '.welcome > *, .label .name, .label .node, .label .open, .place text, .flag, .tag :not(.role) > rect',
         ),
       ].map((e) => [
         (e.matches('rect') ? e.nextSibling : e).textContent.slice(0, 14) || 'flag',
@@ -176,7 +210,7 @@ const SIZES = [
     const names = await page.evaluate(() => {
       const all = [
         ...document.querySelectorAll(
-          '.tag rect, .place, .flag .cloth, .welcome > *, .label .name, .label .node, .label .open',
+          '.tag :not(.role) > rect, .place, .flag .cloth, .welcome > *, .label .name, .label .node, .label .open',
         ),
       ].map((e) => [
         e.matches('rect') ? e.nextSibling.textContent : e.textContent.slice(0, 14) || 'flag',
@@ -344,7 +378,12 @@ const SIZES = [
           );
       await page.waitForSelector('.dossier');
       await page.evaluate(() =>
-        Promise.all(document.getAnimations().map((x) => x.finished.catch(() => 0))).then(() => 0),
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((x) => x.effect.getTiming().iterations !== Infinity)
+            .map((x) => x.finished.catch(() => 0)),
+        ).then(() => 0),
       );
       const m = await page.evaluate(() => {
         const d = document.querySelector('.dossier');
@@ -697,7 +736,12 @@ const SIZES = [
   await page.keyboard.press('Escape');
   ok('Escape closes the menu', await page.locator('.index-panel').isHidden());
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.locator(`button[aria-label="Switch to ${other} theme"]`).click();
+  await page.waitForTimeout(200);
+  const keep = await page.evaluate(() => {
+    window.island = document.querySelector('.land .island');
+    return document.querySelector('.viewport').scrollTop;
+  });
+  await turnTo(page, other);
   ok(
     'the other theme',
     await page.evaluate(
@@ -705,6 +749,16 @@ const SIZES = [
         document.documentElement.dataset.theme === other &&
         getComputedStyle(document.body).backgroundColor === canvas,
       [other, CANVAS[other]],
+    ),
+  );
+  ok(
+    'the turn from day to night keeps the place, the islands and the keyboard where they were',
+    await page.evaluate(
+      (keep) =>
+        document.querySelector('.viewport').scrollTop === keep &&
+        window.island === document.querySelector('.land .island') &&
+        /theme/.test(document.activeElement.ariaLabel),
+      keep,
     ),
   );
   await page.reload();
@@ -780,7 +834,7 @@ const SIZES = [
         () =>
           document
             .getAnimations()
-            .filter((a) => a.playState === 'running' && a.effect.target.closest('.packets')).length,
+            .filter((a) => a.playState === 'running' && a.effect.target.closest('.packets, .alive')).length,
       );
     await page.waitForTimeout(200);
     const before = await run();
@@ -790,7 +844,7 @@ const SIZES = [
     await page.keyboard.press('Escape');
     await page.waitForTimeout(700);
     ok(
-      'the packets rest while a popup is open, and go on after it',
+      'packets and islands rest while a popup is open, and go on after it',
       before > 0 && during === 0 && (await run()) > 0,
       `${before} ${during}`,
     );
@@ -798,14 +852,94 @@ const SIZES = [
     const calm = await open(1366, 768, { reducedMotion: 'reduce' });
     await calm.page.waitForTimeout(300);
     ok(
-      'less motion: packets are shown, standing still',
+      'less motion: packets are shown, and nothing moves',
       await calm.page.evaluate(
         () =>
           document.getAnimations().every((a) => a.playState !== 'running') &&
           document.querySelectorAll('.packets [data-on] i').length >= 3,
       ),
     );
+    await calm.page.locator(`button[aria-label="Switch to ${other} theme"]`).click();
+    ok(
+      'less motion: the theme changes at once',
+      await calm.page.evaluate(
+        (other) =>
+          document.documentElement.dataset.theme === other &&
+          !document.documentElement.hasAttribute('data-turning'),
+        other,
+      ),
+    );
     await calm.context.close();
+  }
+  {
+    /* the corner of the map, and the roles of the tagged places */
+    const { page, errors, context } = await open(1366, 768);
+    const hint = () => page.evaluate(() => getComputedStyle(document.querySelector('.scroll-hint')).opacity);
+    const progress = () => page.evaluate(() => document.querySelector('.progress').textContent);
+    ok(
+      'the first screen says that the map scrolls',
+      (await hint()) === '1' && (await progress()) === '01 / 08',
+    );
+    await page.evaluate(() => document.querySelectorAll('.land')[2].scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(700);
+    ok('the hint is gone once somebody has scrolled', (await hint()) === '0', await hint());
+    ok('the corner shows which island is on screen', (await progress()) === '03 / 08', await progress());
+    ok(
+      'it is the one the header marks',
+      (await page.locator('.quick [aria-current]').innerText()) === stops[2].title,
+    );
+    await page.evaluate(() => (document.querySelector('.viewport').scrollTop = 0));
+    await page.waitForTimeout(600);
+    ok('the hint does not come back', (await hint()) === '0');
+    const seen = (i) =>
+      page.evaluate(
+        (i) =>
+          [...document.querySelectorAll(`.stop:nth-child(${i}) .role`)].filter((r) =>
+            r.checkVisibility({ visibilityProperty: true }),
+          ).length,
+        i,
+      );
+    ok('roles are hidden at first', (await seen(1)) === 0);
+    const middle = (what, n = 0) =>
+      page.evaluate(
+        ([what, n]) => {
+          const r = document.querySelectorAll(what)[n].getBoundingClientRect();
+          return [r.left + r.width / 2, r.top + r.height / 2];
+        },
+        [what, n],
+      );
+    await page.mouse.move(...(await middle('.land')));
+    await page.waitForTimeout(400);
+    ok('pointing at the island alone shows none', (await seen(1)) === 0);
+    await page.mouse.move(...(await middle('.reach')));
+    await page.waitForTimeout(250);
+    ok('pointing at a building shows its role, and only that one', (await seen(1)) === 1);
+    const sign = await middle('.tag :not(.role) > rect');
+    await page.mouse.move(...sign);
+    await page.waitForTimeout(450);
+    ok('so does its sign, which stays under the pointer', (await seen(1)) === 1);
+    await page.mouse.click(...sign);
+    ok('a press there opens the island', await page.waitForSelector('.dossier').then(() => true));
+    await page.keyboard.press('Escape');
+    await closed(page);
+    await page.mouse.move(5, 5);
+    await page.locator('#checkpoint-1').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(350);
+    ok('the keyboard shows the roles of an island', (await seen(1)) === 2, await seen(1));
+    ok('no errors around the corner', !errors.length, errors.join(' | '));
+    await context.close();
+    const phone = await open(390, 844);
+    ok(
+      'phones keep the corner small',
+      await phone.page.evaluate(
+        () =>
+          !document.querySelector('.scroll-hint') &&
+          getComputedStyle(document.querySelector('.progress')).display === 'none',
+      ),
+    );
+    await phone.context.close();
   }
   {
     // before the program runs: a dark phone must not flash white
@@ -846,10 +980,10 @@ const SIZES = [
         );
       }),
     );
-    if (first === 'dark') await page.locator('button[aria-label="Switch to light theme"]').click();
+    if (first === 'dark') await turnTo(page, 'light');
     const lamp = () => page.evaluate(() => getComputedStyle(document.querySelector('.lit')).fill);
     const day = await lamp();
-    await page.locator('button[aria-label="Switch to dark theme"]').click();
+    await turnTo(page, 'dark');
     ok(
       'windows light up at night',
       day === 'rgb(134, 183, 189)' && (await lamp()) === 'rgb(240, 201, 135)',
@@ -1044,7 +1178,7 @@ const SIZES = [
   /* contrast of the words that matter, in both themes */
   for (const theme of ['light', 'dark']) {
     const v = await open(1366, 768);
-    if (theme !== first) await v.page.locator(`button[aria-label="Switch to ${theme} theme"]`).click();
+    if (theme !== first) await turnTo(v.page, theme);
     const ratios = await v.page.evaluate(() => {
       const css = getComputedStyle(document.documentElement);
       const lum = (n) => {
@@ -1063,6 +1197,12 @@ const SIZES = [
         ['--accent', '--sunken'],
         ['--on-solid', '--solid'],
         ['--on-solid', '--solid-hot'],
+        ['--ink', '--tag'],
+        ['--soft', '--field'],
+        ['--accent', '--field'],
+        ['--accent', '--raised'],
+        ['--soft', '--raised'],
+        ['--here', '--band'],
       ].map(([a, b]) => {
         const [p, q] = [lum(a), lum(b)].sort((x, y) => y - x);
         return [`${a} on ${b}`, (p + 0.05) / (q + 0.05)];

@@ -1,0 +1,191 @@
+/* Small things that move on the islands (Alive.tsx). Slow, out of step with each other, and only on the islands that are on screen.
+   They lie above all the islands (z-index), so the browser can keep the islands together as one picture. */
+.alive {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content-visibility: auto;
+  pointer-events: none;
+}
+.alive svg {
+  position: absolute;
+  overflow: visible;
+  stroke: none;
+}
+.rotor path {
+  fill: #4d5f66;
+}
+[data-theme='dark'] .rotor path {
+  fill: #c3d0ce;
+}
+.rotor {
+  animation: turn calc(15s + var(--beat) * 0.9s) linear infinite;
+}
+/* every step is written out: without the first one the processor would have to do the work, not the graphics chip */
+@keyframes turn {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* the map shows the moving blades as soon as they are there, the small island in a popup its own still ones */
+.land[data-alive] .island .rotor {
+  display: none;
+}
+
+/* at night only: a red lamp on every mast */
+.beacon {
+  display: none;
+  background: radial-gradient(closest-side, #ffb3a3 9%, #ff5a48 17%, #ff4a3a4d 34%, transparent);
+  animation: warn calc(3.6s + var(--beat) * 0.13s) ease-in-out infinite;
+}
+[data-theme='dark'] .beacon {
+  display: block;
+}
+@keyframes warn {
+  0%,
+  55%,
+  100% {
+    opacity: 0.25;
+  }
+  22% {
+    opacity: 1;
+  }
+}
+/* at night only: the light around a building. It does not move */
+.spill {
+  opacity: 0;
+  background: radial-gradient(closest-side, #f0c98733, #f0c98714 52%, transparent);
+}
+.cool {
+  background: radial-gradient(closest-side, #4fe3b026, #4fe3b00f 52%, transparent);
+}
+[data-theme='dark'] .spill {
+  opacity: 1;
+}
+/* a window goes dark for a while: the dark glass lies over it, and is invisible the rest of the time */
+.window {
+  display: none;
+  opacity: 0;
+  animation: dim calc(34s + var(--beat) * 5s) linear calc(var(--beat) * -6.1s) infinite;
+}
+[data-theme='dark'] .window {
+  display: block;
+}
+.window path {
+  fill: #132830;
+}
+@keyframes dim {
+  0%,
+  56%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+  59%,
+  91% {
+    opacity: 0.82;
+  }
+}
+/* status lights and lines on screens, each at its own pace */
+.blink {
+  opacity: 0;
+  animation: flicker calc(2.9s + var(--beat) * 0.57s) step-end calc(var(--beat) * -1.3s) infinite;
+}
+.blink path {
+  fill: #102a31;
+}
+@keyframes flicker {
+  0%,
+  41%,
+  68%,
+  100% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 0.8;
+  }
+  61% {
+    opacity: 0.45;
+  }
+}
+/* the lighthouse */
+.lighthouse {
+  display: none;
+  opacity: 0;
+  animation: sweep 7s ease-in-out infinite;
+}
+[data-theme='dark'] .lighthouse {
+  display: block;
+}
+.lighthouse path {
+  fill: #4fe3b0;
+}
+@keyframes sweep {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.22;
+  }
+}
+/* the circuit beside a socket, when a packet arrives there (Cables.tsx) */
+.alive .spark {
+  opacity: 0;
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.6;
+}
+/* while a popup is open everything rests */
+[data-rest] .alive svg {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alive svg {
+    animation: none !important;
+  }
+  [data-theme='dark'] .beacon {
+    opacity: 0.6;
+  }
+}
+
+/* Day turns to night (useTheme.ts). The sky and the land fade over, the header is there sooner, and the lamps are the last to come on. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: ease-in-out;
+}
+::view-transition-group(header),
+::view-transition-old(header),
+::view-transition-new(header) {
+  animation-duration: 0.35s;
+  animation-timing-function: ease-in-out;
+}
+[data-turning] .masthead {
+  view-transition-name: header;
+}
+[data-turning] .lit,
+[data-turning] .halo {
+  transition:
+    fill 0.45s,
+    opacity 0.45s;
+}
+[data-turning] .spill {
+  transition: opacity 0.45s;
+}
+[data-theme='dark'][data-turning] .lit,
+[data-theme='dark'][data-turning] .halo {
+  transition-duration: 0.6s;
+  transition-delay: 0.3s;
+}
+[data-theme='dark'][data-turning] .spill {
+  transition-duration: 0.7s;
+  transition-delay: 0.4s;
+}
