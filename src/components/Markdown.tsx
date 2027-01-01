@@ -5,6 +5,8 @@ import { Fragment, type ReactNode } from 'react';
  *
  *   # Heading          - item          > tip          **bold**   `code`
  *   [screenshot 1]     1. item         ```            *italic*   [link](https://…)
+ *
+ * "-item" without the space works too. Options of a command, such as -p or -sV, keep their dash.
  */
 
 type Kind = 'heading' | 'bullets' | 'numbers' | 'tip' | 'picture' | 'text';
@@ -24,7 +26,16 @@ const PICTURE = /^\[(?:screenshot|picture|image) (\d+)\]$/i;
 /** Code stands between two lines of ```. Splitting by this puts the code at every odd place. */
 const CODE = /^```.*\n([\s\S]*?)\n?^```[ \t]*$/m;
 const LINK = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/;
+/** A dash right before a word. */
+const TIGHT = /^(\s*)-(?=\p{L}[\p{L}\p{M}])/gmu;
+/** A dash before a single letter, or before small and large letters mixed: an option, not a list. */
+const OPTION = /^\s*-(?:\p{L}(?![\p{L}\p{M}'’])|\p{L}*\p{Ll}\p{Lu})/mu;
 const INLINE = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g;
+
+const PARAGRAPHS = /\n\s*\n/;
+
+/** Gives "-item" the space that makes it a list. A paragraph with options in it stays as it was written. */
+const spaced = (paragraph: string) => (OPTION.test(paragraph) ? paragraph : paragraph.replace(TIGHT, '$1- '));
 
 function kindOf(line: string): Kind {
   if (HEADING.test(line) && !HASHTAG.test(line)) return 'heading';
@@ -37,10 +48,10 @@ function kindOf(line: string): Kind {
 
 /** Lines of the same kind belong together. A blank line, or a line of another kind, starts something new. */
 function blocksOf(text: string): Block[] {
-  return text.split(/\n\s*\n/).flatMap((paragraph) => {
+  return text.split(PARAGRAPHS).flatMap((paragraph) => {
     const blocks: Block[] = [];
     if (!paragraph.trim()) return blocks;
-    for (const raw of paragraph.trim().split('\n')) {
+    for (const raw of spaced(paragraph).trim().split('\n')) {
       const line = raw.trimEnd();
       const kind = kindOf(line);
       const last = blocks.at(-1);
@@ -120,7 +131,10 @@ export const Markdown = ({ text, picture }: { text: string; picture?: ShowPictur
 /** The words alone, for a short preview: no headings, pictures or code. List items are joined with commas. */
 export function words(text: string) {
   const plain = text.split(CODE).filter((_, i) => i % 2 === 0);
-  const lines = plain.join('\n').split('\n');
+  const lines = plain
+    .flatMap((part) => part.split(PARAGRAPHS).map(spaced))
+    .join('\n')
+    .split('\n');
   return lines
     .filter((line) => !['heading', 'picture'].includes(kindOf(line.trimEnd())))
     .map((line) => {

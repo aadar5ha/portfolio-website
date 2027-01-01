@@ -1028,7 +1028,13 @@ const SIZES = [
           { file: 'favicon.png', alt: '' },
         ],
       },
-      { ...w, id: 'w2', title: 'A blog', kind: 'Blog', body: 'Some words.' },
+      {
+        ...w,
+        id: 'w2',
+        title: 'A blog',
+        kind: 'Blog',
+        body: '#Steps\n-download it\n- install it\n-enjoy\n\nNmap:\n-p the ports\n-sV the versions\n-script one of its scripts\n\n```\n-not a list\n```',
+      },
       { ...w, id: 'w3', title: 'Elsewhere', kind: 'Notes', link: 'https://example.com/notes' },
     ],
     achievements: [
@@ -1074,7 +1080,8 @@ const SIZES = [
           box.scrollWidth <= box.clientWidth &&
           ![...box.querySelectorAll('button, .links a')].some((e) => {
             const r = e.getBoundingClientRect();
-            return r.width && (r.height < 40 || r.width < 40);
+            // rounded: while the popup slides in, 40 can read as 39.99
+            return r.width && (Math.round(r.height) < 40 || Math.round(r.width) < 40);
           })
         );
       });
@@ -1137,6 +1144,20 @@ const SIZES = [
     );
     await page.getByRole('button', { name: 'See also: A blog' }).click();
     ok(t('leads on to another'), (await page.locator('.dossier h2').textContent()) === 'A blog');
+    const dashes = await page.evaluate(() => ({
+      items: [...document.querySelectorAll('.written ul')].map((l) =>
+        [...l.children].map((i) => i.textContent),
+      ),
+      text: document.querySelector('.written p').innerText,
+      code: document.querySelector('.written pre').textContent,
+    }));
+    ok(
+      t('a list needs no space after its dash, and options of a command keep theirs'),
+      JSON.stringify(dashes.items) === '[["download it","install it","enjoy"]]' &&
+        dashes.text === 'Nmap:\n-p the ports\n-sV the versions\n-script one of its scripts' &&
+        dashes.code === '-not a list',
+      JSON.stringify(dashes),
+    );
     await page.getByRole('button', { name: 'Show all' }).click();
     ok(
       t('back at the cards, where you were'),
