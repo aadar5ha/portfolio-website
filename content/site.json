@@ -292,8 +292,8 @@
   },
   "map": {
     "welcome": {
-      "greeting": "Hi, I’m Aadarsha Neupane,",
-      "summary": "a cybersecurity enthusiast passionate about ethical hacking, Linux, and technology.",
+      "greeting": "Hi, I’m Aadarsha Neupane",
+      "summary": "a self-taught cybersecurity enthusiast, passionate about ethical hacking, Linux, and technology.",
       "availability": null,
       "invite": null
     },
@@ -337,7 +337,7 @@
         "id": "credentials",
         "title": "Credentials",
         "role": "Certificate Authority",
-        "intro": null,
+        "intro": "Giving up is not in the blood sir, not in the blood.",
         "visible": true
       },
       {
